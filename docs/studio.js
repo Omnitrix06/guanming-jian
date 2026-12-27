@@ -23,23 +23,34 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
  const length=picker('vLength','判词篇幅',['四句 · 短笺','八句 · 长笺'],v.size===8?1:0);
  const choose=picker('vTopic','所问之事',G.topics,G.topics.indexOf(topic));
  dialog(joint?'十门会判':'判词与行运',
- '<form id="vForm"><p class="fine">'+(joint?'前五门看出生时刻，后五门看问事当下。周易和六爻共用一次掷钱，以便对读。日期用公历，北京时间。':'篇幅只改变叙述详略。'+(time?'四柱子平可按选定时刻查看流年、流月与十年运。':'问事盘沿用填写的时刻和卦象。'))+'</p>'+
- (joint?clock('vBirth','出生时刻',birth)+clock('vAsk','问事时刻',q)+'<button type="button" class="play" id="vNow">用当前时间</button>':'')+
- '<div class="vPair">'+length+choose+'</div>'+
- (time?setSex+'<p class="fine">只用于按年干阴阳决定大运顺逆。未选时仍可看流年和流月。</p>':'')+
- (joint?'<div class="row"><b>六爻 · 从初爻到上爻</b><button type="button" id="tossAll" class="play">模拟掷钱</button></div><div id="jointYao">'+
+ '<form id="vForm">'+
+ (joint?'<div class="vLead"><p>生辰看长线，问事看当下。</p><button type="button" id="jointExample">查看会判示例</button></div>'+
+ '<div class="vPair clocks">'+clock('vBirth','出生时刻',birth)+'<div>'+clock('vAsk','问事时刻',q)+'<button type="button" class="play" id="vNow">用当前时间</button></div></div>'+
+ '<p class="fine">两项均填公历北京时间，行运参看问事时刻。</p>':
+ '<p class="fine">篇幅只改变叙述详略。'+(time?'四柱子平可按选定时刻查看流年、流月与十年运。':'问事盘沿用填写的时刻和卦象。')+'</p>')+
+ '<div class="vPair'+(time?' withSex':'')+'">'+length+choose+(time?setSex:'')+'</div>'+
+ (time?'<p class="fine">排运参数用于确定大运顺逆。不排大运时仍可看流年和流月。</p>':'')+
+ (joint?'<div class="row"><b>六爻<small>从初爻到上爻</small></b><button type="button" id="tossAll">模拟掷钱</button></div><div id="jointYao">'+
  Array.from({length:6},(_,i)=>picker('jy'+i,'初二三四五上'[i]+'爻',['–','6','7','8','9'],values[i]>=6?values[i]-5:0)).join('')+
- '</div><p class="fine">可手填。6 为老阴，7 为少阳，8 为少阴，9 为老阳。交运参看时刻默认用问事时间。</p>':time?clock('vAt','参看时刻 · 公历北京时间',v.at||now()):'')+
- '<p id="vError" role="alert"></p><button type="submit" class="primary">'+(joint?'生成会判':'应用设置')+'</button>'+
- (joint?'<button type="button" id="jointExample">先看一份会判示例</button>':'')+'</form>');
+ '</div><div id="castStatus" class="fine" role="status"></div><p class="fine">周易和六爻共用一卦。也可手填，6 老阴、7 少阳、8 少阴、9 老阳。</p>':time?clock('vAt','参看时刻 · 公历北京时间',v.at||now()):'')+
+ '<p id="vError" role="alert"></p><button type="submit" class="primary"><span></span>'+(joint?'生成会判':'应用设置')+'<span></span></button></form>');
  const fail=message=>{$('vError').textContent=message;$('vError').scrollIntoView({block:'nearest'})};
  if(joint){
   $('vNow').onclick=()=>$('vAsk').value=stamp(now());
   $('jointExample').onclick=()=>{close();sample($('vTopic').value,$('vLength').selectedIndex?8:4)};
+  const showCast=()=>{
+   const names=Array.from({length:6},(_,i)=>['待定','老阴','少阳','少阴','老阳'][$('jy'+i).selectedIndex]);
+   const count=names.filter(n=>n!=='待定').length;
+   $('castStatus').innerHTML=count?names.map(n=>'<span>'+n+'</span>').join(''):'';
+   $('tossAll').textContent=count===6?'重新掷钱':'模拟掷钱';
+   $('vError').textContent='';
+  };
+  $('jointYao').onchange=showCast;
+  showCast();
   $('tossAll').onclick=()=>{
    const bytes=crypto.getRandomValues(new Uint8Array(18));
    for(let i=0;i<6;i++)$('jy'+i).selectedIndex=1+(bytes[3*i]&1)+(bytes[3*i+1]&1)+(bytes[3*i+2]&1);
-   $('vError').textContent='';
+   showCast();
   };
  }
  $('vForm').onsubmit=e=>{
@@ -59,8 +70,8 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
 }
 const sources=refs=>'<div class="refLinks">'+refs.map(([s,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+s+'</a>').join(' ')+'</div>';
 function group(g,caption,rows){
- return '<section class="vGroup"><h3>'+caption+'<span>'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
- rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b>'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
+ return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
+ rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
 }
 function cycles(v,r){
  if(!r.period)return '';

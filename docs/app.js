@@ -4,6 +4,12 @@
  const $=id=>document.getElementById(id);
  const pad=n=>String(n).padStart(2,'0');
  const icons={
+  landscape:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 16l5-6 6 8m-2-3 4-5 5 7M14 6.6a1.5 1.5 0 1 0 .01 0',
+  single:'M5 21q2 0 2-2V5a2 2 0 0 0-4 0v14q0 2 2 2h14q2 0 2-2V5q0-2-2-2H5M11 7v9m4-9v6m3-6v8',
+  joint:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM12 6a6 6 0 1 0 .01 0ZM12 6a3 3 0 0 1 0 6 3 3 0 0 0 0 6M12 9h.01M12 15h.01',
+  switch:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  tune:'M3 7h4m5 0h9M3 17h9m5 0h4M9.5 4.5a2.5 2.5 0 1 0 .01 0Zm5 10a2.5 2.5 0 1 0 .01 0Z',
+  page:'M13 3H5v18h14V9Zm0 0v6h6M8 13h8m-8 4h5',
   book:'M12 6C8 3 5 4 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3 0-6-1-10 2v15M5 8l4 1M15 9l4-1',
   scroll:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 0 2-2V5a2 2 0 1 0-4 0v14a2 2 0 0 0 2 2M11 7h6m-6 4h6m-6 4h3',
   lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2ZM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
@@ -21,6 +27,28 @@
  };
  const icon=name=>'<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
  document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+ // 先天八卦，以乾居上。盘纹只作装饰，不参与推算。
+ const trigrams=[7,6,5,4,0,1,2,3].map((n,i)=>{
+   const lines=[0,1,2].map(k=>'<path d="M-8 '+(-21-k*4)+(n&(1<<k)?'h16':'h6m4 0h6')+'"/>').join('');
+   return '<g transform="rotate('+45*i+')" stroke-width="2.5">'+lines+'</g>';
+ }).join('');
+ const ring=(r,w=1)=>'<circle r="'+r+'" stroke-width="'+w+'"/>';
+ const dial=document.querySelector('.compass');
+ dial.innerHTML=ring(37,1.6)+ring(34,.75)+trigrams+ring(15.5,1.2)+
+   '<path fill="currentColor" stroke="none" d="M0-15a15 15 0 0 0 0 30A7.5 7.5 0 0 1 0 0a7.5 7.5 0 0 0 0-15"/><circle cy="-7.5" r="2" fill="#faf6e7" stroke="none"/><circle cy="7.5" r="2" fill="currentColor"/>';
+ const ticks=Array.from({length:120},(_,i)=>'<path transform="rotate('+3*i+')" d="M0-263v'+(i%5?5:12)+'"/>').join('');
+ const filigree=Array.from({length:8},(_,i)=>'<g transform="rotate('+(22.5+45*i)+')"><path fill="currentColor" d="M0-280l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><circle cy="-267" r="16"/></g>').join('');
+ $('halo').innerHTML=ring(288,.8)+ring(267,1.5)+ticks+ring(247,.8)+ring(242,.8)+filigree;
+ const picture=()=>document.body.classList.contains('inkWash')?$('ink'):$('qing');
+ function landscape(){
+   const muted=document.body.classList.toggle('inkWash');
+   const b=document.querySelector('[data-action="landscape"]');
+   b.title='切换到'+(muted?'青绿千山':'淡墨松鹤');
+   b.setAttribute('aria-label',b.title);
+   const image=document.querySelector('.verse img');
+   if(image)image.src=picture().src;
+   tell(muted?'淡墨松鹤':'青绿千山');
+ }
  const state={lunar:false,topic:'综合',result:null,side:0,sample:false};
  const reading=$('reading'), drawer=$('drawer'), STORE='guanming.cards.v1';
  let timer;
@@ -229,6 +257,7 @@
  function showHome(){
    $('notice').hidden=true;
    document.body.classList.remove('readMode');
+   guideItems=[];
    reading.hidden=true;
    $('home').hidden=false;
    $('choose').innerHTML=topics(false);
@@ -295,7 +324,7 @@
     <div class="actions"><button type="button" data-action="favorite">${icon('save')}<span id="favorite">收藏</span></button>
     <button type="button" data-action="copy">${icon('copy')}复制全文</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
     ${split}<div class="resultGrid"><section class="paper verse">
-    <img src="${$('painting').getAttribute('src')}" alt="">
+    <img src="${picture().getAttribute('src')}" alt="">
     <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
     <h2>${r.title}<span class="seal">观命</span></h2>
     <blockquote>${r.poem}</blockquote>
@@ -305,10 +334,56 @@
     ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">原笺</button>'}</div>
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
-    <p class="overall"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
+    <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
     ${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p></article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
+   readingGuide();
    markFavorite();
+ }
+ // 从本次实际出现的内容构造目录，避免把没有行运的门类引到空页。
+ let guideItems=[],scheduled=false;
+ function updateGuide(){
+   scheduled=false;
+   if(reading.hidden||!guideItems.length)return;
+   const available=guideItems.filter(item=>item.b.offsetWidth);
+   const atBottom=Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-1;
+   const focused=atBottom&&available.find(({target})=>target===document.activeElement&&target.getBoundingClientRect().top>=50);
+   const now=focused||available.filter(({target})=>target.getBoundingClientRect().top<=84).at(-1)||available[0];
+   for(const item of guideItems){
+     const value=item===now?'location':'false';
+     if(item.b.getAttribute('aria-current')!==value)item.b.setAttribute('aria-current',value);
+   }
+ }
+ function trackGuide(){
+   if(scheduled||reading.hidden)return;
+   scheduled=true;requestAnimationFrame(updateGuide);
+ }
+ window.addEventListener('scroll',trackGuide,{passive:true});
+ window.addEventListener('resize',trackGuide);
+ function readingGuide(){
+   const guide=document.createElement('div');
+   guide.className='guide';
+   guide.setAttribute('role','navigation');
+   guide.setAttribute('aria-label','命笺目录');
+   const sections=[['.resultGrid','判词','判词解读'],['.notes','解读'],['#meeting','对读','十门对读'],['.cycles','行运','四柱行运'],['.reviewNote','取法','判词取法'],['details.paper:not(.cycles,.reviewNote,.cross)','排盘','排盘依据'],['.cross','典籍','典籍对读']];
+   guideItems=[];
+   for(const [query,label,full] of sections){
+     const target=reading.querySelector(query);
+     if(!target)continue;
+     const b=document.createElement('button');
+     b.type='button';
+     b.innerHTML='<span>'+label+'</span><span>'+(full||label)+'</span>';
+     b.onclick=()=>{
+       if(target.tagName==='DETAILS')target.open=true;
+       target.focus({preventScroll:true});
+       target.scrollIntoView({block:'start'});
+       updateGuide();
+     };
+     target.tabIndex=-1;
+     guide.append(b);guideItems.push({target,b});
+   }
+   reading.querySelector('.resultGrid').before(guide);
+   updateGuide();
  }
  function dialog(title,html){
    $('drawerTitle').textContent=title;
@@ -371,7 +446,8 @@
  async function imageCard(){
    const r=lineData(), caption=loadingName(state.result.input)+' · '+meta()+'判词';
    try{
-   await Promise.all([document.fonts.load('54px Brush'),$('painting').decode()]);
+   const bg=picture();
+   await Promise.all([document.fonts.load('54px Brush'),bg.decode()]);
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
    const ink='#1a3633',red='#a63b28',dim='#5d5448';
@@ -390,16 +466,22 @@
    const H=canvas.height;
    const draw=(s,x,y,f,c=ink,align='center')=>{ctx.textAlign=align;ctx.font=f;ctx.fillStyle=c;ctx.fillText(s,x,y)};
    ctx.fillStyle='#fffaee';ctx.fillRect(0,0,1080,H);
-   const bg=$('painting');
-   ctx.drawImage(bg,0,0,bg.naturalWidth,bg.naturalHeight,0,0,1080,675);
-   const fade=ctx.createLinearGradient(0,0,0,692);
-   fade.addColorStop(0,'#fff9ec55');fade.addColorStop(.74,'#fff9ec30');fade.addColorStop(.96,'#fffaee');fade.addColorStop(1,'#fffaee');ctx.fillStyle=fade;ctx.fillRect(0,0,1080,692);
+   const artHeight=1080*bg.naturalHeight/bg.naturalWidth;
+   ctx.drawImage(bg,0,0,1080,artHeight);
+   // 两幅画的长宽比不同，晕染跟随实际画幅收尾，右侧给诗句留出纸色。
+   const wash=ctx.createLinearGradient(390,0,660,0);
+   wash.addColorStop(0,'#fffaee00');wash.addColorStop(.68,'#fffaeebd');wash.addColorStop(1,'#fffaeedd');
+   ctx.fillStyle=wash;ctx.fillRect(0,0,1080,artHeight);
+   const fade=ctx.createLinearGradient(0,0,0,artHeight);
+   fade.addColorStop(0,'#fff9ec70');fade.addColorStop(.65,'#fff9ec0d');fade.addColorStop(.98,'#fffaee');
+   ctx.fillStyle=fade;ctx.fillRect(0,0,1080,artHeight+2);
    ctx.strokeStyle='#b69660';ctx.lineWidth=2;ctx.strokeRect(27,27,1026,H-54);ctx.lineWidth=1;ctx.strokeRect(36,36,1008,H-72);
    draw('观命笺   ·   '+caption,540,105,'bold 32px'+font,red);
    draw(r.title,540,220,'88px Brush');
    r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px Brush'));
    let y=691+extra;
-   ctx.fillStyle='#f5ebd8';ctx.fillRect(70,y-51,940,lead.length*49+21);
+   ctx.fillStyle='#edf0e5';ctx.fillRect(70,y-51,940,lead.length*49+21);
+   ctx.fillStyle='#305f54';ctx.fillRect(70,y-51,5,lead.length*49+21);
    for(const s of lead){draw(s,95,y,'30px'+sans,ink,'left');y+=49}
    y+=51;
    for(let i=0;i<r.lines.length;i++){
@@ -416,7 +498,7 @@
    }catch{tell('图片生成失败，请试试复制全文。')}
  }
  const sample={year:1998,month:4,day:10,lunar:false,hour:9,minute:30};
- const actions={home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
+ const actions={landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),
    classic:()=>{state.result.input.edition=3;state.result.input.size=4;render()},

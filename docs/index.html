@@ -7,29 +7,35 @@
 <title>观命笺 · 十门会判</title>
 <meta name="description" content="生辰与问事分开推演，十门对读，保留异议。四句或八句七言拟作，逐句解读，附古籍出处与行运时间表。">
 <link rel="icon" type="image/svg+xml" href="assets/seal.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-<img id="painting" src="assets/songhe.png" alt="" fetchpriority="high">
+<div id="painting" aria-hidden="true">
+ <img id="qing" src="assets/qinglv.png" alt="" fetchpriority="high">
+ <img id="ink" src="assets/songhe.png" alt="" fetchpriority="low">
+</div>
 <header>
  <button class="brand" type="button" aria-label="观命笺，返回生辰页" data-action="home"><img src="assets/seal.svg" alt="" width="38" height="38">观命笺</button>
  <nav aria-label="工具">
+  <button type="button" data-action="landscape" title="切换到淡墨松鹤" aria-label="切换到淡墨松鹤"><i data-icon="landscape"></i>换画</button><span></span>
   <button type="button" data-action="library"><i data-icon="book"></i>典籍排行</button><span></span>
-  <button type="button" data-action="history"><i data-icon="scroll"></i>我的命笺</button>
+  <button type="button" class="myCards" data-action="history"><i data-icon="scroll"></i>我的命笺</button>
  </nav>
 </header>
 <main>
  <section id="home">
   <div class="intro">
+   <svg viewBox="-300 -300 600 600" id="halo" aria-hidden="true" fill="none" stroke="currentColor"></svg>
    <div class="kicker"><b></b><span id="mode">生辰排盘</span><b></b></div>
    <h1><span id="artTitle">四柱判词</span><span class="seal">观命</span></h1>
    <p id="motto">以生辰排四柱，借四时写一笺</p>
   </div>
   <form class="paper" id="form">
-   <div class="hub"><span>单门推演</span><button type="button" data-action="joint" aria-haspopup="dialog">十门会判</button></div>
+   <div class="hub"><span aria-current="true"><i data-icon="single"></i>单门推演</span><button type="button" data-action="joint" aria-haspopup="dialog"><i data-icon="joint"></i>十门会判</button></div>
    <button type="button" id="pick" data-action="methods" aria-haspopup="dialog">
+    <svg class="compass" viewBox="-40 -40 80 80" aria-hidden="true" fill="none" stroke="currentColor"></svg>
      <span><strong id="method">四柱子平</strong><small id="methodNote">日主、月令与十神</small></span>
-    <span>切换门类<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span>
+    <span><i data-icon="switch"></i>切换门类</span>
    </button>
    <div class="row">
     <label for="year" id="dateLabel">出生日期</label>
@@ -58,11 +64,11 @@
     <div id="yao" role="group" aria-labelledby="yaoLabel"></div>
     <div class="fine" id="castNote" aria-live="polite"></div>
    </div>
-   <div class="row"><label id="topic-label">所问之事</label><button type="button" class="play" data-action="options" id="optionText">四句 · 行运设置</button></div>
+   <div class="row"><label id="topic-label">所问之事</label><button type="button" class="play" data-action="options"><i data-icon="tune"></i><span id="optionText">四句 · 行运设置</span></button></div>
    <div class="topics" id="choose" role="group" aria-labelledby="topic-label"></div>
    <div id="warning" role="alert" hidden></div>
    <button class="primary" type="submit"><span></span>生成命笺<span></span></button>
-   <div class="formBottom"><button type="button" data-action="sample">查看示例命笺</button><span aria-hidden="true">·</span><button type="button" data-action="allBooks" id="catalogLink">浏览全部典籍</button></div>
+   <div class="formBottom"><button type="button" data-action="sample"><i data-icon="page"></i>查看示例命笺</button><span aria-hidden="true"></span><button type="button" data-action="allBooks"><i data-icon="book"></i><span id="catalogLink">浏览全部典籍</span></button></div>
   </form>
   <div class="privacy"><i data-icon="lock"></i>仅在本机推算，未经收藏不留存</div>
  </section>
@@ -107,9 +113,9 @@
 <script src="ink.js"></script>
 <script src="yi-notes.js"></script>
 <script src="review.js"></script>
-<script src="studio.js"></script>
+<script src="studio.js?v=5"></script>
 <script src="shelf.js"></script>
 <script src="license.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -8,9 +8,10 @@ fs.writeFileSync(path.join(__dirname,'docs','license.js'),'window.MingLicense = 
 if(process.argv[2]){
  const style=read('style.css').replace('assets/brush.woff2',data('assets/brush.woff2','font/woff2'));
  const html=read('index.html')
- .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>')
+ .replace('<link rel="stylesheet" href="style.css?v=5">',()=>'<style>'+style+'</style>')
  .replaceAll('assets/seal.svg',data('assets/seal.svg','image/svg+xml'))
+ .replace('assets/qinglv.png',data('assets/qinglv.png','image/png'))
  .replace('assets/songhe.png',data('assets/songhe.png','image/png'))
- .replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>'<script>\n'+read(f).replace(/<\/script/gi,'<\\/script')+'\n</script>');
+ .replace(/<script src="([^"]+)"><\/script>/g,(_,f)=>'<script>\n'+read(f.split("?")[0]).replace(/<\/script/gi,'<\\/script')+'\n</script>');
  fs.writeFileSync(process.argv[2],html);
 }
