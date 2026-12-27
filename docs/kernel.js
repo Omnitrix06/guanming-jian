@@ -9309,7 +9309,36 @@ function compose({theme,dir,topic,seed,size,voice,condition,move,action,source,t
  });
  return {title:frames[k][0]+['初开','静守','待晴','新境'][m],lines,poem:lines.map((s,i)=>s.line+(i%2?'。':'，')).join('\n')};
 }
-const api={compose,catalog,mood};if(typeof module==='object')module.exports=api;else root.MingInk=api;
+// 收句按实际落下的三个字释义，避免只按题目重复一条套话。
+const plain={
+ 书笺上:'先把想法写下来',付行旅:'把念头放到一次实际尝试里',说与月:'先向自己说清心愿',藏怀里:'给心里话留点私密的空间',
+ 留明日:'给自己再想一晚的时间',搁一夜:'把眼前的决定放到明早再看',重新理:'把几件心事分开梳理',从头叙:'从事情的起因再讲一遍',
+ 照行装:'借月光看看出发还缺什么',伴归航:'借星月指路，先找一个能回来落脚的地方',静临窗:'静处也能看见细微的变化',入小窗:'小处的一点亮光也值得留意',
+ 隔薄霜:'隔着一层霜，眼前所见未必完整',隐微茫:'光色微弱，暂且保留疑问',照他乡:'换个环境想想同一个问题',过短墙:'目光越过眼前的阻隔，再找出口',
+ 交同伴:'找一位了解这件事的人一起看方案',付初试:'用一次小尝试检验打算',分头记:'把能做和还欠缺的分开记',留案上:'保留眼下仍然有用的计划',
+ 询同道:'向做过这件事的人问实情',细推敲:'把关键条件逐条核对',重修订:'按新情况改原来的打算',从头议:'回到最初的目标再商量',
+ 见锋芒:'让成果替自己说话',意气扬:'把握得住的长处可以主动说出来',辨短长:'对照实际需要看自己的长处和不足',定周详:'把容易漏掉的细节事先安排好',
+ 待商量:'有些条件需要双方谈清',待端详:'还有细节值得再看一遍',换新章:'换一种写法或做法再试',易旧章:'看旧规矩里哪一条需要调整',
+ 当面叙:'在双方都愿意时当面说清',向君诉:'用自己的话说出感受',寄明月:'先安放思念，给彼此留些空间',藏诗里:'暂把心意写给自己',
+ 留几日:'给双方都留出考虑的时间',迟些诉:'等彼此愿意听时再谈',换词说:'换一句对方容易听懂的话',重新叙:'从双方记得的事实重新说起',
+ 共徜徉:'把节奏交给两个人一起商量',倚斜阳:'从平常的陪伴里了解彼此',伴茶香:'细看日常相处是否自在',映轩窗:'从生活细节里看双方的需要',
+ 隔纱窗:'隔着一层纱，不宜替对方猜心思',待春阳:'给关系留出自然发展的时间',转回廊:'谈不下去时可以换种交流方式',
+ 分行记:'把进出两笔分开记',逐条列:'每一笔都留下可查的来由',依时记:'按发生时间顺次记录',分开计:'把不同用途的款项分清',
+ 查明细:'回到原始记录核对',再清点:'先检查有无漏记或重复',从头算:'从共同确认的起点重算',重新计:'换个分类再核一遍',
+ 映晴阳:'让看不清的账目见光',渐盈仓:'先看一点点积累的过程',带清香:'留意已有成果的实际用途',粒粒香:'细小的收支也值得记录',
+ 待秋阳:'约定和实际到手之间还有过程',尚含霜:'仍有条件悬而未决',换新粮:'分清旧账和新安排',送邻坊:'与人往来先把归属说清',
+ 亲身试:'拿一道具体问题动手试',细求证:'为自己的判断找证据',先圈点:'先标出不理解的地方',
+ 换角看:'试用另一种思路解释',从头问:'回头查最早没有弄懂的一步',
+ 见华章:'把所得整理成能展示的成果',放清光:'把原先模糊的一点讲清',字生香:'反复读过才容易发现细节',意味长:'留心值得再追问的地方',
+ 待思量:'给难点留一点独立思考的时间',待推详:'再把推理过程核对一遍',别有方:'同一难处也许还有别的解法'
+};
+function explainLine(line,topic){
+ const tail=line.slice(-3);
+ const specific=topic==='学业'?{逐条记:'把疑问逐项记下',书笺上:'把尚未解决的疑问记在纸上'}:topic==='姻缘'?{过短墙:'换个立场看看两个人之间的阻隔'}:{};
+ const meaning=specific[tail]||plain[tail];
+ return meaning?'“'+tail+'”是说，'+meaning+'。':'';
+}
+const api={compose,catalog,mood,explainLine};if(typeof module==='object')module.exports=api;else root.MingInk=api;
 })(globalThis);
 ;
 (function(root,notes){if(typeof module==='object')module.exports=notes;else root.YiNotes=notes})(globalThis,
@@ -9700,10 +9729,156 @@ const api={compose,catalog,mood};if(typeof module==='object')module.exports=api;
  ]
 ]);
 ;
+/* 各层分别保留原始证据。行运、分歧与细解均为本站的文学读法。 */
+(function(root){
+'use strict';
+const node=typeof module==='object',G=node?require('./engine.js'):root.GuanMing;
+const windows=new WeakMap();
+// 子时在民用日期的两端，不能用正午代填。只比较与当前交节侧相容的时段。
+function possibilities(c,natal){
+ if(windows.has(c))return windows.get(c);
+ const [year,month,day]=c.solar.split('-').map(Number),date={year,month,day,lunar:false};
+ const shown=G.calculate({...date,hour:null,minute:null});
+ const offset=shown.change?.at.split(':').reduce((s,x)=>60*s+Number(x),0);
+ const after=!!shown.change&&shown.charts[1].codes===c.codes;
+ const slots=[0,1,3,5,7,9,11,13,15,17,19,21,23],rows=[];
+ const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
+ for(const [i,hour] of slots.entries()){
+   const min=Math.max(hour*3600,after?offset:0);
+   const max=Math.min((slots[i+1]??24)*3600,shown.change&&!after?offset:86400);
+   if(min>=max)continue;
+   // 同一时段内时干支固定，年月日柱使用所选交节侧。
+   const t=G.calculate({...date,hour,minute:0}).charts[0].pillars[3];
+   const pillars=[...c.pillars,t],model=natal({...c,pillars,matches:G.links(pillars.map(u=>u.z))});
+   rows.push({from:clock(min),until:clock(max),pillar:t.g+t.z,dir:model.dir,level:model.level,clash:model.clash,god:model.god});
+ }
+ const dirs=[...new Set(rows.map(r=>r.dir))],consistent=dirs.length===1;
+ const summary=(shown.change?'交节'+(after?'后':'前')+'，':'')+
+   (consistent?'可选时段均取“'+dirs[0]+'”。':'不同时段可得“'+dirs.join('、')+'”，暂不定向。');
+ const same=key=>rows.every(r=>r[key]===rows[0][key]);
+ const common='各段同见'+c.m+'月、'+c.pillars[2].g+c.pillars[2].z+'日。'+
+   (same('level')?'强弱均为“'+rows[0].level+'”。':'强弱随时柱而异。')+
+   (same('clash')?(rows[0].clash?'日支在各段都遇冲。':'各段均未见日支受冲。'):'部分时段的时支与日支相冲。')+
+   (same('god')?'月令取用线索均为'+rows[0].god+'。':'月令藏干是否透出会改变取用线索。');
+ const result={rows,dirs,summary,common,dir:consistent?dirs[0]:'待'};
+ windows.set(c,result);
+ return result;
+}
+const dayImages='寒江浮素月 晓雪映晴川 春山初见绿 东风吹细柳 雨过见青山 槐阴初覆井 荷风送晚凉 萤火入疏林 秋声来远树 金风拂画栏 雁过满天霜 灯下听潮生'.split(' ');
+const voices={
+ 比肩:['并辔还须各认程','分工','和同伴各说清自己负责的一段'],
+ 劫财:['共渡须知谁掌舵','边界','先划清双方各自能支配的部分'],
+ 食神:['慢火烹茶自有香','熟练','从已经熟悉的做法中选一件，完整做完'],
+ 伤官:['旧曲新弹细辨声','表达','换种说法，把想修正的地方说具体'],
+ 偏财:['市桥两岸问行商','取舍','比较两条可行路径，留意额外的付出'],
+ 正财:['灯前细数一仓粮','收支','把稳定可用的时间和资源列清'],
+ 七杀:['急雨来时先系舟','压力','先看哪一道期限最紧，提前留出余地'],
+ 正官:['循阶而上看门规','规则','核实对方明确提出的要求'],
+ 偏印:['旁开一卷问前贤','旁证','再找一个不同的例子核对'],
+ 正印:['案上留书待后学','积累','整理已经得到的资料和帮助']
+};
+const aim={综合:'眼下的安排',事业:'手上的工作',姻缘:'双方的相处',财运:'日常用度',学业:'学习计划'};
+function periodReading(row,c,topic){
+ const god=G.relation(c.dm,row.code[0]).god,[line,point,action]=voices[god];
+ const time={大运:'长线',流年:'这一年',流月:'这个节月'}[row.title];
+ const image=dayImages[G.branches.indexOf(row.code[1])];
+ const flag=G.links([c.pillars[2].z,row.code[1]])[0];
+ const caution=flag?.type==='相冲'?'与日支相冲，留一步调整的余地。':flag?.type==='六合'?'与日支六合，可留意协作的条件。':'';
+ return {...row,god,point,verse:row.code+image+'，'+line+'。',
+   reading:time+'从'+god+'取“'+point+'”意。就'+aim[topic]+'，'+action+'。'+caution};
+}
+function finishPeriod(t,c,topic){
+ if(!t?.annual)return t;
+ const readings=[t.decade,t.annual,t.monthly].filter(Boolean).map(row=>periodReading(row,c,topic));
+ const thread=readings.map(x=>x.title+'看'+x.point).join('，')+'。';
+ return {...t,readings,thread};
+}
+// 行和列分别为生辰和问事的四向，逐格解释，不用十门投票。
+const axes='进守缓变';
+const pairs=[
+ ['进','两边都见可行之处，先迈一小步。'],['守','长线有空间，眼下先巩固手里的基础。'],['缓','长线可铺开，眼前的条件仍需核实。'],['变','目标可以保留，眼前换一条走法。'],
+ ['守','眼前有机会，先在原有范围内试行。'],['守','两边都重延续，先把已有安排做稳。'],['缓','根基可以留，眼下先等要点明确。'],['变','保留原来的长处，只改眼前受阻的一环。'],
+ ['缓','眼前虽有机会，长期条件仍有缺口。'],['缓','先补足长线所缺，再决定哪些承诺能维持。'],['缓','两边都需核实条件，先不做难以撤回的决定。'],['缓','眼前想变，先弄清长期的牵制。'],
+ ['变','借眼前可行的小事，试一条新的路。'],['变','保持眼前运转，同时试着调整长期做法。'],['缓','长线需要调整，眼下仍宜先查清阻力。'],['变','两边都见转折，可先改变一件能撤回的小事。']
+];
+function combine(birth,ask){
+ const [dir,note]=pairs[axes.indexOf(birth.dir)*4+axes.indexOf(ask.dir)];
+ return {dir,note,agree:birth.dir===ask.dir,theme:birth.a.theme};
+}
+// 只在缺时且跨时段取向不一致时使用这组独立的中性题签。
+function unplaced(theme,topic,voice,size,c,options){
+ const i='木火土金水'.indexOf(theme);
+ const start=['窗前新竹影参差','檐前灯影映疏窗','垄上新泥带晚香','石上微光隐旧纹','桥下清波映远山'][i];
+ const [one,two]={
+  综合:['且将心事分行记','留取余笺待细详'],
+  事业:['案头两策分开写','未定行程莫画疆'],
+  姻缘:['两处心声须各听','莫凭片语定炎凉'],
+  财运:['簿中来去分行记','未见全篇待细详'],
+  学业:['卷中疑处留空白','细问来由再续章']
+ }[topic];
+ const rows=[
+  [start,'起象 · '+theme,voice],[c.m+'月'+dayImages[G.branches.indexOf(c.m)],'时分',options.common],
+  ['纸上三栏犹可读','已知','年月日三柱已有依据。'],['时辰一格尚空行','未知','缺失的时柱不以午时代替。'],
+  ['几路云帆随水转','变化','时支可能带来新的相冲或根气。'],['归来仍见旧河梁','共处','这里保留已知三柱的共同信息。'],
+  [one,topic+' · 所问','先区分已经确认的事实和仍需补充的条件。'],[two,topic+' · 收句','在下方逐时试排中对比“'+options.dirs.join('、')+'”。这些都是假设，不能当成已知生时。']
+ ];
+ const lines=(size===8?[0,1,2,3,4,5,6,7]:[0,1,6,7]).map(slot=>({slot,line:rows[slot][0],tag:rows[slot][1],text:rows[slot][2],source:'zi'}));
+ return {title:'留白待时',poem:lines.map((r,i)=>r.line+(i%2?'。':'，')).join('\n'),lines};
+}
+const api={possibilities,finishPeriod,combine,unplaced};
+if(node)module.exports=api;else root.MingInsights=api;
+})(globalThis);
+;
+/* 六爻分题。传统六亲的称谓和当代情境类比分列。只描述明爻，冲合不等同成败。 */
+(function(root){
+'use strict';
+const node=typeof module==='object',A=node?require('./arts.js'):root.MingArts,G=node?require('./engine.js'):root.GuanMing;
+const seats='初二三四五上';
+const targets={
+ 综合:[['两条路如何取舍','世应','比较己方能做的和对面的条件'],['异地安顿','父母','借住所、契据看安顿条件'],['重启旧事','世','先看自己重新发动的条件'],['事务交叠','官鬼','以牵制自己的事务为线索']],
+ 事业:[['求职','官鬼','借功名、职事看岗位条件'],['职务调整','官鬼','看新职责和考核要求'],['转行','官鬼','新旧职责相较，不代断录用'],['小店经营','妻财','看货品、收支和周转']],
+ 姻缘:[['初识','应','留意对方明确说出的意愿'],['磨合','世应','双方的要求分开核实'],['异地','世应','比较双方可安排的时间'],['共同规划','世应','区分自己的打算和对方的承诺']],
+ 财运:[['日常收支','妻财','看日用钱物'],['等待回款','妻财','看约定款项'],['添置物品','妻财','看需要的物件'],['合伙分账','妻财','按共同款项对账，另参世应']],
+ 学业:[['考试','父母','此处只问试卷与复习资料，不断名次'],['选择方向','世应','比较自身兴趣和课程条件'],['论文','父母','看文稿与所据资料'],['申请材料','父母','看文书和证明是否齐全']]
+};
+function link(z,b,name){
+ if(!b)return '';
+ if(z===b)return '临'+name+'建';
+ const relation=G.links([z,b])[0];
+ return relation?name+(relation.type==='相冲'?'冲':'合'):'';
+}
+function analyse(c,topic,index,dir){
+ const spec=targets[topic]?.[index];
+ if(!spec)return null;
+ const [object,kind,why]=spec,{bits,moves}=A.cast(c.yao),n=A.najia(bits,c.dm);
+ const rows=[];
+ n.rows.forEach((r,i)=>{
+   const hit=kind==='世应'?i===n.shi||i===n.ying:kind==='世'?i===n.shi:kind==='应'?i===n.ying:r.kin===kind;
+   if(!hit)return;
+   const links=[link(r.b,c.m,'月'),link(r.b,c.pillars?.[2].z,'日')].filter(Boolean);
+   const moving=moves.includes(i);
+   const mark=i===n.shi?'世':i===n.ying?'应':'';
+   const name=seats[i]+'爻'+r.b+r.e+'（'+(moving?'动':'静')+'）';
+   rows.push({i,kind:r.kin,mark,moving,links,text:name+[mark,...links].filter(Boolean).join('、')});
+ });
+ const weak=rows.some(r=>r.links.some(x=>x.endsWith('冲')));
+ const response=rows.some(r=>r.links.some(x=>!x.endsWith('冲')));
+ const active=rows.some(r=>r.moving);
+ // 仅调整分题提示，不把“明爻未见”或某一爻位解释成吉凶。
+ const pick=!rows.length?'待':weak&&response?'变':weak?'缓':active?'变':dir;
+ const reason=!rows.length?'本卦明爻未见，未查伏神。分题暂不定向。':weak&&response?'冲与合或临建并见，分开核实条件。':weak?'所取爻遇冲，先核实这项牵制。':active?'所取爻发动，预留调整余地。':'明爻皆静且未见日月冲，沿用全盘方向。';
+ const text=object+'参看'+kind+'，'+why+'。'+(rows.length?'本卦见'+rows.map(r=>r.text).join('、')+'。':'')+reason+'未合断旺衰或应期。';
+ return {text,pick,rows,reason,kind,object};
+}
+const api={targets,analyse};
+if(node)module.exports=api;else root.MingFocus=api;
+})(globalThis);
+;
 // 每组按“进、守、缓、变”排列。来意和处境由来客选定，不参加排盘或取向。
 (function(root){
 'use strict';
 const node=typeof module==='object';
+const F=node?require('./focus.js'):root.MingFocus;
 const A=node?require('./arts.js'):root.MingArts;
 const E=node?require('./evidence.js'):root.MingEvidence;
 const prompts={
@@ -9787,15 +9962,35 @@ function select(input,topic){
  const scene=p[1][input.caseId],bound=bounds[input.bound];
  return scene&&bound?{scene,bound,code:{topic,caseId:input.caseId,bound:input.bound}}:null;
 }
-// 只定位本卦明爻。传统的官职与现代求职是近似对读，未把求职或文书扩展到整个主题。
 function focus(c,topic,caseId){
- const kind=topic==='事业'&&[0,1].includes(caseId)?'官鬼':topic==='财运'&&caseId===1?'妻财':topic==='学业'&&caseId===3?'父母':null;
- if(!kind)return '这一问只列世应。现有来意不足以指定某一爻为用神。';
- const {bits,moves}=A.cast(c.yao),n=A.najia(bits,c.dm);
- const found=n.rows.flatMap((row,i)=>row.kin===kind?['初二三四五上'[i]+'爻'+row.b+row.e+'（'+(moves.includes(i)?'动':'静')+'）']:[]);
- const name={官鬼:'职事',妻财:'款项',父母:'文书'}[kind];
- return '按'+name+'类比，参看'+kind+'。'+(found.length?'本卦见'+found.join('、')+'。':'本卦明爻未见，未查伏神。')+'不据此定成败或日期。';
+ return F.analyse(c,topic,caseId,'守')?.text||'来意未明，暂看世应。';
 }
+const seasons='仲冬 岁暮 初春 仲春 暮春 初夏 仲夏 季夏 初秋 仲秋 暮秋 初冬'.split(' ');
+const scenes={木:'林下',火:'灯下',土:'田畔',金:'砚畔',水:'舟中'};
+const tails=[
+ '试新程 守初心 待佳音 另寻津 听远音',
+ '趁朝光 留余晷 待云开 换行程 惜分阴',
+ '独探幽 认旧痕 问来人 访新途 辨路痕',
+ '寄家书 护灯火 问归期 议归程 听家音',
+ '约同游 话平生 问良朋 议新程 听友声',
+ '再扬帆 理旧篇 待初晴 换新弦 读旧笺',
+ '访新邻 觅安居 辨乡音 问他津 认疏星'
+].map(t=>t.split(' '));
+const lens={
+ 比肩:['同伴','和处境相近的人互相核对做法','把能独立办到的部分圈出来。'],
+ 劫财:['分担','先确认谁能分担哪一段','别把还没答应的帮助算进安排。'],
+ 食神:['熟练','留下一次从头到尾做完的记录','看看哪一步已经可以稳定重复。'],
+ 伤官:['表达','把最容易被误解的一句换成实例','让不熟悉情况的人复述一遍意思。'],
+ 偏财:['机会','在两种做法之间比较额外的付出','同时留意被占去的时间原本能做什么。'],
+ 正财:['用度','按每周实际可用的时间列一张表','只把能持续做到的部分排进下周。'],
+ 七杀:['压力','先标出最难挪动的一道期限','给最容易耽搁的一步留出余地。'],
+ 正官:['要求','把对方说过的条件逐项写下','分清明确要求和自己的推测。'],
+ 偏印:['旁证','再找一例做法不同的经历对照','看看换了条件后还有哪一点成立。'],
+ 正印:['积累','先把已有的材料按用途归拢','挑一份最能说明情况的记录留作凭据。']
+};
+const moves={
+ 进:'先从可以马上做的一步入手。',守:'先看手头已有的条件。',缓:'先核实还拿不准的地方。',变:'试着换个角度比较。',待:'把已有事实与待确认的条件分开。'
+};
 function describe(r,c){
  const id=r.main.id,orig=r.joint?r.joint.originals.find((_,i)=>r.joint.rows[i].id===id):r.raw;
  if(id==='zi')return c.pillars.length===3?'生时未详。时柱可能补入新的根或透干，强弱仅作三柱初读。':'格局看月令，扶抑看根气与生助。二者各有所问，不能从日干推出家境或性格。';
@@ -9807,7 +10002,7 @@ function describe(r,c){
  if(id==='star')return '星历给出日月位置。以月相比作行动节奏是本站拟意，无法用来确定个人遭遇。';
  if(id==='base')return '节气三候按时间近似等分。古书中的风土物象不能代替你所在之地的实际物候。';
  if(id==='yi')return orig.brief+'。'+(orig.brief.includes('静卦')?'六爻未变，只读本卦。':'从本卦看起点，列出动爻，再借之卦设想变化。未逐爻占断。');
- if(id==='liuyao')return '世应只看两方关系。问职事、回款或申请材料时，可补充来意，再对读相应六亲。';
+ if(id==='liuyao')return '正诗先读世应。补充来意后，分题参看六亲或世应，另列动静与月日冲合。今人的事由是类比，不作吉凶断语。';
  if(id==='mei')return '体用有前后，旧例有当时的场景。未说明的见闻留空，不把书中故事套到你身上。';
  if(id==='dun')return '门与宫需合看，还要辨所问何事。本站只读值使和落宫，不据一个门名判人吉凶。';
  return '初、中、末三传依次取象。所选传法可能和别本不同，三传并不对应三个已知事件。';
@@ -9818,14 +10013,28 @@ function interpret(r,c,v){
  const base={notice:describe(r,c),refs:[...(birth||j?['san','tan']:[]),...(!birth||j?['meihua']:[])],methods:[...new Set(j?[j.birth.a.id,j.birth.b.id,j.ask.a.id,j.ask.b.id]:[id])]};
  if(cross)base.notice='十门中有不同读法，保留分歧。'+base.notice;
  if(!selected)return base;
- const {scene,bound,code}=selected,i='进守缓变'.indexOf(r.dir);
+ const {scene,bound,code}=selected;
  const liu=j?j.charts[j.rows.findIndex(x=>x.id==='liuyao')]:id==='liuyao'?c:null;
- const kin=liu?focus(liu,r.topic,code.caseId):'';
+ const assessment=liu?F.analyse(liu,r.topic,code.caseId,r.dir):null;
+ const kin=assessment?.text||'';
+ // 十门中的六爻只修饰本题。保留全局的缓行条件，不用一门覆盖整组。
+ const hold=!!j&&r.dir==='缓'&&assessment?.pick==='变';
+ const applied=hold?'缓':assessment?.pick||r.dir;
+ const i='进守缓变待'.indexOf(applied);
  const labels=[scene[0],...(code.bound?[bound[0]]:[])];
- const verse=scene[1]+'，'+(bound[1]||endings[i])+'。';
- const bridge=(j?'会判取“'+j.birth.dir+'”看长线，问事取“'+r.dir+'”。':r.main.name+'从'+r.main.rule[0]+'取“'+r.dir+'”。');
- const advice=scene[2+i]+bound[2];
- return {...base,detail:{code,labels,verse,bridge,advice,kin,closing:questions[r.topic][code.caseId]}};
+ const month=seasons['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.m)],place=scenes[r.theme];
+ const verse=scene[1]+'，'+month+place+tails[code.bound][i]+'。';
+ const origin='上句取“'+scene[0]+'”。下句从'+(j?'生辰':'')+c.m+'月取“'+month+'”，从'+r.theme+'象取“'+place+'”，末三字随'+(code.bound?'“'+bound[0]+'”与':'')+'分题方向而定。';
+ const bridge=(j?'生辰取“'+j.birth.dir+'”，问事取“'+j.ask.dir+'”，合看取“'+r.dir+'”。':r.main.name+'从'+r.main.rule[0]+'取“'+r.dir+'”。')+
+  (assessment?(hold?'六爻有变，合看仍缓。':'')+'分题'+(applied==='待'?'暂不定向':'取“'+applied+'”')+'。':'');
+ const pair=questions[r.topic][code.caseId],n=r.period?.p;
+ const use=!j&&n&&!n.unknown?lens[n.god]:null;
+ const suggestion=applied==='待'?pair[0]:scene[2+i];
+ const hint=use?'从'+n.god+'借“'+use[0]+'”意，'+use[1]+'。':'';
+ const advice=suggestion+hint+bound[2];
+ const clue=use?n.name+'，这里读作“'+use[0]+'”。':n?.options?n.options.summary:assessment?assessment.reason:j?j.note:r.main.basis;
+ const closing=[clue+(applied==='待'?moves.待:pair[0]),(use?use[2]:moves[applied])+pair[1]];
+ return {...base,detail:{code,labels,verse,origin,bridge,advice,kin,applied,closing}};
 }
 function citations(r){
  const o=r.occasion;
@@ -9844,11 +10053,12 @@ const node=typeof module==='object';
 const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):root.MingArts;
 const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
+const I=node?require('./insights.js'):root.MingInsights;
 const O=node?require('./occasion.js'):root.MingOccasion;
 const {Solar,LunarUtil:L}=node?require('./assets/lunar.js'):root;
 const elements='木火土金水',el=b=>L.WU_XING_GAN[b]||L.WU_XING_ZHI[b],step=(x,n)=>elements[(elements.indexOf(x)+n+5)%5];
 const relative=(x,y)=>(elements.indexOf(y)-elements.indexOf(x)+5)%5;
-const label={进:'宜进',守:'宜守',缓:'宜缓',变:'宜转'};
+const label={进:'宜进',守:'宜守',缓:'宜缓',变:'宜转',待:'时辰待定'};
 const sw=s=>s.split(' ');
 const rules={
  zi:['月令与根气','月令先看本气透干，再看其余藏干。对照同类根气与印比，综合审慎取向。'],
@@ -9857,7 +10067,7 @@ const rules={
  star:['月相盈亏','取日月黄经差的八段为节奏，月宫五行为诗中景物。星历支持位置，方向属于文学类比。'],
  base:['月支时令','以月支为时令，结合日干五行辨旺相休囚死。末字是时令术语，与个人安危无关。'],
  yi:['本卦与之卦','先读本卦，再读所有动爻变后的之卦。静卦取本卦，动卦以新处境为参照。'],
- liuyao:['世应动静','以世为己、应为彼，先比较地支五行，再辨世应是否发动、动后如何变化。'],
+ liuyao:['世应动静','以世为己、应为彼，先比较地支五行，再辨世应是否发动、动后如何变化。补充近况后另看所取明爻的动静与日月冲合。'],
  mei:['体用前后','静卦为体，动卦为用。比较用卦变化前后与体卦的关系。'],
  dun:['值使与落宫','先取值使门的行动含义，再检查宫五行对门的生克。宫克门时收敛原先的进取倾向。'],
  ren:['三传始终','以初传看起因，中传看过程，末传看收束。先看重复，再读前后生克。']
@@ -9902,19 +10112,24 @@ function natal(c){
  const level=p.length<4?'三柱暂参':strong?'偏强':weak?'偏弱':'强弱待辨';
  const consider=p.length<4?[]:strong?[step(e,1),step(e,2)]:weak?[support,e]:[];
  const clash=c.matches.some(t=>t.type==='相冲'&&t.id.includes(p[2].z));
- const dir=clash?'变':p.length<4?'守':weak?'缓':strong?'进':'守';
+ const options=p.length<4?I.possibilities(c,natal):null;
+ const dir=options?options.dir:clash?'变':weak?'缓':strong?'进':'守';
  const name=!shown.length?god+'本气线索':god==='比肩'||god==='劫财'?god+'透干线索':god+'格候选';
  const relation=shown.length?(shown[0]===hid[0]?'本气见透，透干有':'本气未透，余气见')+shown.join('、'):'未透，暂取本气'+pick;
  const report=m.z+'月藏'+m.hidden+'，'+relation+'。'+pick+'对'+c.dm+'为'+god+'，列作'+name+'。';
  const why='月令本气'+hid[0]+el(hid[0])+(season?'生扶':'不生扶')+'日主，同类根在'+(roots.map(v=>v.z).join('、')||'所见各支中未显')+'，印比透干'+(help.map(s=>s.g).join('、')||'未见')+'。';
  const use=p.length<4?'时柱未详，先读前三柱，不定喜用。':strong?'扶抑思路先看'+consider[0]+'泄秀，再看'+consider[1]+'耗身。':weak?'扶抑思路先看'+support+'生身，再看'+e+'帮身。':'令、根、助未同向，暂不指定喜用。';
- return {name,report,why,level,use,consider,dir,clash,theme:e,brief:c.dm+e+'日主，'+level+'。'+(clash?'日支遇冲，先看变化。':use),unknown:p.length===3};
+ return {god,name,report,why,level,use,consider,dir,clash,options,theme:e,brief:c.dm+e+'日主，'+level+'。'+(options?options.summary:clash?'日支遇冲，先看变化。':use),unknown:p.length===3};
 }
 function addPeriod(v,c,side=0){
  const p=natal(c);
  if(!v.at)return {p};
  const at=v.at;
- const target=G.calculate(at).charts[0];
+ const reading=G.calculate(at);
+ const same=(a,b)=>a&&b&&['year','month','day','hour','minute'].every(k=>a[k]===b[k]);
+ const linked=!!v.quest&&same(G.convert(at,false),G.convert(v.quest,false));
+ const selected=reading.change&&(linked?v.qside:v.pside)===1?1:0;
+ const target=reading.charts[selected];
  const [year,month]=target.pillars;
  const impact=(title,code)=>{
    const g=code[0],b=code[1],a=G.relation(c.dm,g).god,flag=G.links([c.pillars[2].z,b])[0];
@@ -9922,8 +10137,8 @@ function addPeriod(v,c,side=0){
  };
  const annual=impact('流年',year.g+year.z),monthly=impact('流月',month.g+month.z);
  const born=G.convert(v,false),targetDate=G.convert(at,false);
- const targetStamp=target.solar+' '+target.time.slice(0,5)+':00';
- const result={p,annual,monthly,date:targetStamp.slice(0,16),monthSpan:target.prev+'至'+target.next,steps:[]};
+ const targetStamp=target.solar+' '+target.time.slice(0,5)+(selected?':59':':00');
+ const result={p,annual,monthly,linked,turn:reading.change||null,selected,date:targetStamp.slice(0,16),monthSpan:target.prev+'至'+target.next,steps:[]};
  if(c.time==='时辰不详'||v.hour===null||![0,1].includes(v.sex)){
   result.info=v.hour===null?'生时未知，未推起运时刻。':'未选传统排运参数，保留流年、流月，不排十年运。';return result;
  }
@@ -9951,7 +10166,7 @@ function judge(c,topic,original){
  const out=(dir,theme,basis,limit)=>({id,name:A.method(id).name,dir,theme,basis,limit,refs:refs[id],rule:rules[id],brief:r.brief||c.codes});
  if(id==='zi'){
   const n=natal(c);
-  return out(n.dir,n.theme,n.brief,(n.unknown?'时辰未详，判断只据三柱。':'')+n.report);
+  return out(n.dir,n.theme,n.brief,(n.unknown?'时辰未详，按三柱核对各可选时段。':'')+n.report);
  }
  if(id==='lu'){
   const x=p[0].nayin,y=p[2].nayin,a=x.at(-1),b=y.at(-1),t=pair(a,b);
@@ -10003,17 +10218,23 @@ const anchors=[['zi','wei','yi','mei'],['wei','zi','dun','liuyao'],['wei','zi','
 function grouping(list,ids){
  const [a,b]=ids.map(id=>list.find(v=>v.id===id));
  const diff=a.dir!==b.dir,conflict=diff&&[a.dir,b.dir].includes('进')&&[a.dir,b.dir].includes('缓');
- const dir=conflict?'缓':a.dir;
+ const others=list.filter(x=>x!==a&&x!==b);
+ // 旁参只有跨三个方法得出同一个异向时才改判，避免重复输入被简单累加。
+ const allOther=others.every(x=>x.dir===others[0].dir)&&others[0].dir!==a.dir;
+ const revise=allOther&&!conflict;
+ const opposite=allOther&&[a.dir,others[0].dir].includes('缓');
+ const dir=conflict?'缓':revise?(opposite?'缓':'变'):a.dir;
  const align=list.filter(v=>v.dir===a.dir).map(v=>v.name);
  const alt=list.filter(v=>v.dir!==a.dir).map(v=>v.name+'取'+v.dir);
- return {a,b,dir,diff,conflict,text:a.name+'主参取“'+a.dir+'”，'+b.name+'互参取“'+b.dir+'”。'+(conflict?'一进一缓，先核实阻力，保留另一种读法。':diff?'两者着眼点不同，依主参定调，互参提示限制。':'两门同向。'),
+ const note=conflict?'主互一进一缓，先查阻力，取“缓”。':revise?'三门旁参同取“'+others[0].dir+'”，与主参不同，合看取“'+dir+'”。':diff?'两门着眼点不同，依主参定调。':'主参和互参同向。';
+ const why='主参'+a.name+'取'+a.dir+'，互参'+b.name+'取'+b.dir+'。'+
+    (conflict?'一进一缓，取缓，旁参不改。':revise?'旁参'+others.map(r=>r.name).join('、')+'同取'+others[0].dir+'，合看取'+dir+'。':'旁参未形成一致异向，沿用主参。');
+ return {a,b,dir,diff,conflict,revise,why,text:a.name+'取“'+a.dir+'”，'+b.name+'取“'+b.dir+'”。'+note,
   shared:align.length>1?align.join('、')+'同取“'+a.dir+'”。':'只有'+a.name+'取“'+a.dir+'”。',other:alt.length?alt.join('，')+'。':'本组五门方向相同。'};
 }
 function compare(list,topic){
  const k=anchors[G.topics.indexOf(topic)],birth=grouping(list.slice(0,5),k.slice(0,2)),ask=grouping(list.slice(5),k.slice(2));
- const agree=birth.dir===ask.dir;
- const note=agree?'生辰与问事的读法相合。':birth.dir==='进'&&ask.dir==='缓'?'长线可铺开，眼前宜等条件明确。':birth.dir==='缓'&&ask.dir==='进'?'眼前有可试之处，长期仍要保留余力。':'长线与眼前的读法不同。当前行动依问事组，生辰组用来看长期习惯。';
- return {birth,ask,note,agree,dir:ask.dir,theme:birth.a.theme};
+ return {birth,ask,...I.combine(birth,ask)};
 }
 function all(v,topic='综合',side=0,qside=0){
  if(v.hour===null||!v.quest||v.quest.hour===null)throw Error('十门会判需要出生与问事的完整时间。');
@@ -10034,20 +10255,26 @@ function read(c,v,topic='综合',side=0){
  const joint=v.quest?all(v,topic,side,v.qside||0):null;
  const main=joint?joint.ask.a:judge(c,topic,raw);
  const dir=joint?joint.dir:main.dir,theme=joint?joint.theme:main.theme;
- const basis=joint?'长期取“'+joint.birth.dir+'”，当前取“'+dir+'”。'+main.basis+joint.note:main.basis;
- const condition=joint?joint.ask.text:main.limit;
- const period=(!c.art||c.art==='zi')?addPeriod(v,c,side):null;
- const move=modes[dir],action=counsel(topic,dir);
- const overview=basis+move;
+ const basis=joint?'生辰取“'+joint.birth.dir+'”，问事取“'+joint.ask.dir+'”，合看取“'+dir+'”。'+joint.note:main.basis;
+ const condition=joint?joint.ask.text+joint.note:main.limit;
+ const period=(!c.art||c.art==='zi')?I.finishPeriod(addPeriod(v,c,side),c,topic):null;
+ const move=dir==='待'?'生时未定，下面只列各时段共同可见的线索。':modes[dir],action=dir==='待'?[]:counsel(topic,dir);
+ const overview=basis+(joint?'':move);
  // 校订“强弱待辨”的措辞时，已存完整四柱的选句顺序保持不变。
  const seed=[main.id,main.brief,topic,dir,theme,main.basis.replace('强弱待辨','强弱参见'),joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
- const poetry=Ink.compose({theme,dir,topic,seed,size:v.size||4,voice:joint?joint.birth.a.basis:main.basis,condition,move,action,source:main.id,turn:joint?main.basis:main.rule[1]});
- const result={...raw,...poetry,brief:joint?'长期 · '+joint.birth.dir+'　当下 · '+joint.ask.dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
+ const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,voice:joint?joint.birth.a.basis:main.basis,condition,move,action,source:main.id,turn:joint?main.basis:main.rule[1]});
+ const result={...raw,...poetry,brief:joint?'生辰 · '+joint.birth.dir+'　问事 · '+joint.ask.dir+'　合看 · '+dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
  result.occasion=O.interpret(result,c,v);
  const detail=result.occasion.detail;
  if(detail)result.lines=result.lines.map(line=>line.slot<6?line:{
    ...line,tag:'自述 · '+detail.labels[0],text:detail.closing[line.slot-6]
  });
+ if(dir!=='待')result.lines=result.lines.map(line=>line.slot<6?line:{...line,text:Ink.explainLine(line.line,topic)+line.text});
+ const root=joint?joint.birth.a:main;
+ const reason=dir==='待'?'逐时试排 · 方向未定':joint?'两组合看 · '+dir:main.rule[0]+' · '+dir;
+ const ref=[root.name+' · '+theme+'象',reason,main.name+' · '+main.rule[0],reason,theme+'象 · 细察',reason];
+ const last=detail?detail.labels.join(' · ')+' · '+detail.applied:topic+' · '+dir;
+ result.lines=result.lines.map(line=>({...line,clue:ref[line.slot]||last}));
  return result;
 }
 const api={read,all,judge,compare,natal,addPeriod,rules,refs,label,counsel};
@@ -10083,9 +10310,12 @@ function panel(r){
  const open='<div class="afterword" id="afterword" tabindex="-1">';
  const before=d?'<div class="askBar"><strong>因事赠言</strong>'+btn('askDetail','改近况')+btn('forgetDetail','清除')+'</div>'+
  '<p class="selfReport">你说的近况　'+label(d)+'</p><p class="couplet">'+d.verse+'</p>'+
- '<p>'+d.bridge+d.advice+'</p>'+(d.kin?'<p class="kin">'+d.kin+'</p>':''):
+ '<p>'+d.bridge+d.advice+'</p><details class="giftSource"><summary>赠言怎样取象？</summary><p>'+d.origin+'</p></details>'+(d.kin?'<p class="kin">'+d.kin+'</p>':''):
  '<div class="askBar"><strong>同盘也有不同际遇</strong><button type="button" data-action="askDetail" aria-haspopup="dialog">补充近况，细解此笺</button></div>';
- return open+before+'<details class="limits"><summary>这张盘能看出什么？</summary><p>'+o.notice+'</p>'+
+ const time=r.period?.readings?'<p class="readThread"><a href="#periodRead">行运判词 ↓</a>　'+r.period.thread+'</p>':'';
+ const j=r.joint;
+ const decision=j?'<details class="groupWhy"><summary>主参、互参、旁参怎样影响总批？</summary><p>生辰组　'+j.birth.why+'</p><p>问事组　'+j.ask.why+'</p><p>两组有缓先缓，再看变、守，两边都进才取进。这是本站的合看约定。</p></details>':'';
+ return decision+time+open+before+'<details class="limits"><summary>这张盘能看出什么？</summary><p>'+o.notice+'</p>'+
  '<p>正诗依盘面与所问拟写。处境由你提供，赠言是道长的今解。</p>'+
  btn('seeBasis','查本笺所据典籍 ↗')+'</details></div>';
 }
@@ -10101,11 +10331,14 @@ function basis(r){
 }
 function body(r){
  const d=r.occasion?.detail;
- return d?['你说的近况　'+label(d),'因事赠言　'+d.verse,d.bridge+d.advice,...(d.kin?[d.kin]:[])]:[];
+ const t=r.period,more=[];
+ if(t?.p.options)more.push('逐时试排　'+t.p.options.summary+t.p.options.common);
+ if(t?.readings)more.push('行运判词　'+t.date+(t.turn?' · '+t.turn.name+(t.selected?'交后':'交前'):''),...t.readings.map(x=>x.title+'　'+x.verse+x.reading));
+ return [...(d?['你说的近况　'+label(d),'因事赠言　'+d.verse,d.bridge+d.advice,...(d.kin?[d.kin]:[])]:[]),...more];
 }
 function text(r){
  if(!r.occasion)return [];
- return ['','本笺取象',r.occasion.notice,...body(r),'','本笺用书与取舍',...O.citations(r).map(k=>{
+ return ['','本笺取象',r.occasion.notice,...body(r),...(r.occasion.detail?[r.occasion.detail.origin]:[]),'','本笺用书与取舍',...O.citations(r).map(k=>{
    const b=E.book(k);return '《'+C.byId[k].title+'》'+b.role+'　'+b.decision+' '+b.links[0][1];
  })];
 }
@@ -10187,31 +10420,48 @@ function group(g,caption,rows){
  return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
  rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
 }
+function hourChoices(p){
+ if(!p.options)return '';
+ const rows=p.options.rows;
+ return '<details class="timeCases" '+(p.dir==='待'?'open':'')+'><summary>逐时试排 · '+rows.length+' 段</summary>'+
+ '<p>'+p.options.summary+'</p><p>'+p.options.common+'</p><ol>'+rows.map(x=>'<li><time>'+x.from+' – '+x.until+'</time><b>'+x.pillar+'</b><span>'+x.level+' · '+x.dir+'</span></li>').join('')+
+ '</ol><p class="fine">按北京时间从当日零点排到次日零点，起点计入，终点不计。早子、晚子分列。遇交节只展示所选一侧，不把时段数当作概率。</p></details>';
+}
+function periodPoems(t){
+ if(!t.readings?.length)return '';
+ return '<div class="periodRead" id="periodRead"><h3>行运判词</h3><p>'+t.thread+'</p><div class="periodPoems">'+t.readings.map(x=>'<section><strong>'+x.title+' · '+x.code+'　'+x.god+'</strong><p class="pVerse">'+x.verse.replace('，','，<br>')+'</p><p>'+x.reading+'</p></section>').join('')+'</div>'+
+ '<p class="fine">每联按该层干支与本命日干另拟。前句取地支时令，后句借天干十神说事，随参看时间更新。本命正诗保留原样。</p></div>';
+}
+function periodSide(t){
+ if(!t.turn)return '';
+ const label=t.linked?'与问事同步':'行运参看';
+ return '<div class="qturn periodTurn">'+label+' · '+t.turn.name+' '+t.turn.at+'　'+[0,1].map(s=>'<button type="button" data-pside="'+s+'" aria-pressed="'+(s===t.selected)+'">'+(s?'交后':'交前')+'</button>').join(' ')+'</div>';
+}
 function cycles(v,r){
  if(!r.period)return '';
  const t=r.period,p=t.p;
  return '<details class="paper cycles" open><summary>四柱研判与行运<small>'+p.name+' · '+p.level+'</small></summary>'+
  '<div class="natal"><section><h3>月令与格局</h3><p>'+p.report+'</p></section><section><h3>根气与强弱</h3><p>'+p.why+'</p></section><section><h3>扶抑候选</h3><p>'+p.use+'</p></section></div>'+
- '<p class="fine">月令本气生扶、有同类根、印比透干三者俱见，记为偏强。失令且缺根或缺援助，记为偏弱。其余保留两面。'+(p.unknown?'时辰不详，仅按可见三柱。':'')+'这是便于核对的简化读法，未合化裁格，也不把扶抑候选当成唯一用神。</p>'+sources(V.refs.zi)+
- (t.date?'<div class="periodHeader"><h3>行运对照</h3><button type="button" data-action="options" class="play">调整时刻与排运</button></div><p>'+t.date+'　'+t.monthSpan+'</p><p>'+t.info+'</p>'+
+ '<p class="fine">月令本气生扶、有同类根、印比透干三者俱见，记为偏强。失令且缺根或缺援助，记为偏弱。其余保留两面。'+(p.unknown?'时辰不详，以三柱为底，逐时试排。':'')+'这是便于核对的简化读法，未合化裁格，也不把扶抑候选当成唯一用神。</p>'+sources(V.refs.zi)+hourChoices(p)+
+ (t.date?'<div class="periodHeader"><h3>行运对照</h3><button type="button" data-action="options" class="play">调整时刻与排运</button></div><p>'+t.date+'　'+t.monthSpan+'</p>'+periodSide(t)+'<p>'+t.info+'</p>'+periodPoems(t)+
  '<table><thead><tr><th>层次</th><th>干支</th><th>天干十神与五行</th><th>与本命对读</th></tr></thead><tbody>'+[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>'<tr><th>'+x.title+'</th><td>'+x.code+'</td><td>'+x.meaning+'</td><td>'+x.note+'</td></tr>').join('')+'</tbody></table>'+
  (t.steps.length?'<div class="decades">'+t.steps.map(x=>'<span '+(x.current?'class="activeStep"':'')+'><b>'+x.code+'</b>'+x.stamp.slice(0,10)+' 起</span>').join('')+'</div>':'')+
- '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。流年流月以参看分钟开始时为准。</p>'+sources(V.refs.cycle):'')+'</details>';
+ '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。交节所在分钟可选交前、交后。若与问事时刻相同，两个选择同步。</p>'+sources(V.refs.cycle):'')+'</details>';
 }
 function more(v,r){
  if(!r.main)return '';
  const j=r.joint,m=r.main;
- const groups=j?'<section class="paper council" id="meeting"><h2>十门对读</h2><p>'+j.note+'</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，同组一进一缓时以缓收句，其余依主参。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
+ const groups=j?'<section class="paper council" id="meeting"><h2>十门对读</h2><p class="meetingResult">生辰取“'+j.birth.dir+'”　问事取“'+j.ask.dir+'”　合看取“'+j.dir+'”</p><p>'+j.note+'</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，主互一进一缓取缓。其余先依主参，若三门旁参同向且异于主参，则两方有缓取缓，否则取变。两组合看，有缓先缓，其次看变，再看守，两边都进才进。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
  (j.turn?'<div class="qturn">问事时段交'+j.turn.name+' '+j.turn.at+'　<button type="button" data-qside="0" aria-pressed="'+(!v.qside)+'">交前</button> <button type="button" data-qside="1" aria-pressed="'+(!!v.qside)+'">交后</button></div>':'')+
  '<div class="sides">'+group(j.birth,'生辰 · 长期',j.rows.slice(0,5))+group(j.ask,'问事 · 当前',j.rows.slice(5))+'</div><p class="fine">点击各门查看取法、保留意见和原篇。四向标签是本系统的解读规则，古籍用于核对排法与意象。</p></section>':'';
  return groups+cycles(v,r)+'<details class="paper reviewNote"><summary>这首判词如何写成<small>'+V.label[r.dir]+' · '+r.theme+'象</small></summary>'+
  '<p>'+m.name+' · '+m.rule[0]+'　'+m.rule[1]+'</p><p>'+m.basis+m.limit+'</p>'+sources(m.refs)+window.MingInquiry.basis(r)+
- '<p>先定行动方向，再以'+r.theme+'为通篇意象，按'+r.topic+'收句。'+(j?'会判的景物取自生辰主参，行动方向依问事组，其他门类分别列出。':'')+'词谱由场景、主语和述语组合，共含 5,120 种七言候选句。偶句按普通话近韵收束，不拘近体平仄。</p><p class="fine">进、守、缓、变为四种行动比喻，仅作文学取象。诗句及条件由本站编写。下方传统排盘保留原版的逐项对读。</p></details>';
+ (r.dir==='待'?'<p>逐时试排有分歧，另用待时题签，保留所问与日主意象。</p>':'<p>先定行动方向，再以'+r.theme+'为通篇意象，按'+r.topic+'收句。'+(j?'会判的景物取自生辰主参，方向由生辰和问事两组合看，分歧另列。':'')+'词谱由场景、主语和述语组合，共含 5,120 种七言候选句。偶句按普通话近韵收束，不拘近体平仄。</p>')+'<p class="fine">进、守、缓、变为四种行动比喻，仅作文学取象。诗句及条件由本站编写。下方传统排盘保留原版的逐项对读。</p></details>';
 }
 function extraText(r){
  const j=r.joint,t=r.period;
- return [...(j?['','十门对读',j.birth.text,j.ask.text,j.note,...j.rows.map(v=>v.name+' · '+v.dir+'　'+v.basis+v.limit)]:[]),
- ...(t?['','四柱研判',t.p.report,t.p.why,t.p.use,t.info||'',...[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>x.title+' '+x.code+' '+x.meaning+' '+x.note)]:[]),
+ return [...(j?['','十门对读',j.birth.why,j.ask.why,j.note,...j.rows.map(v=>v.name+' · '+v.dir+'　'+v.basis+v.limit)]:[]),
+ ...(t?['','四柱研判',t.p.report,t.p.why,t.p.use,t.date||'',t.turn?t.turn.name+' '+t.turn.at+(t.selected?' 交后':' 交前'):'',t.info||'',...[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>x.title+' '+x.code+' '+x.meaning+' '+x.note)]:[]),
  ...(r.main?['','对读出处',...(j?j.rows:[r.main]).flatMap(v=>v.refs.map(x=>x.join(' ')))]:[])];
 }
 window.MingStudio={configure,more,extraText,stamp};

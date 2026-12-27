@@ -1,4 +1,30 @@
 /* 近况只在解笺页出现。 */
+.groupWhy{margin:0 0 16px;color:#335d50}
+.groupWhy summary{display:list-item;font-size:.95rem;cursor:pointer}
+.notes .readThread{margin:0 0 19px;border-left:3px solid #b48a47;padding:3px 0 3px 12px;font-size:.93rem}
+.readThread a{color:var(--jade);font-weight:700}
+.notes article .lineClue{display:block;margin-top:5px;color:#52665b;font:400 .83rem/1.65 var(--sans)}
+.periodRead,.periodHeader{scroll-margin-top:92px}
+.periodRead{padding:10px 0}
+.periodRead h3{font:700 1.18rem var(--song)}
+.periodPoems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:13px;margin:10px 0}
+.periodPoems section{border-top:3px solid #5a7c6c;background:#eff2e7;padding:16px 16px 4px;color:#223e35}
+.periodPoems strong{font:700 .92rem var(--sans);color:#265447}
+.periodPoems section p{font:400 .96rem/1.75 var(--sans);margin:9px 0 12px}
+.periodPoems section .pVerse{color:#883a27;letter-spacing:.06em;font:700 1.14rem/1.7 var(--song)}
+.periodTurn,.timeCases,.council .meetingResult{background:#f5eddc;padding:12px 15px;margin:12px 0;line-height:1.85}
+.council .meetingResult{font:700 1.12rem/1.8 var(--song);color:#823c2b;text-wrap:balance}
+.timeCases ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:0 25px;padding:0;list-style:none}
+.timeCases li{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:.91rem;border-top:1px solid var(--line);padding:6px 0}
+.timeCases time{font:400 .86rem/1.75 var(--sans);font-variant-numeric:tabular-nums}
+.entry .wipeEntry{color:#7e352c;font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){
+ .entry:has(.wipeEntry){display:grid;grid-template-columns:1fr auto;gap:6px}
+ .entry:has(.wipeEntry)>:first-child{grid-column:1/3;min-width:0;max-width:100%}
+ .entry .wipeEntry{justify-self:start}
+ .timeCases{padding:10px}
+ .periodRead .periodPoems{grid-template-columns:1fr}
+}
 .afterword{margin:-4px 0 20px;background:#eef3e9;color:var(--ink);border:1px solid #a1b69e;padding:13px 16px;scroll-margin-top:86px}
 .afterword:focus{outline:none}
 .askBar,.askActions,.questionHead{display:flex;align-items:center;gap:12px}
@@ -7,11 +33,11 @@
 .askBar button{font-size:.9rem;min-height:30px;color:var(--red)}
 .askBar button[aria-haspopup]{background:#235b51;border:1px solid #16483e;color:#fff8e6;box-shadow:0 2px #153f38;padding:5px 12px}
 .askBar button[aria-haspopup]:hover{background:#11463f}
-.notes .afterword .selfReport,.afterword .limits{color:#4e665c;font-size:.88rem}
+.notes .afterword .selfReport,.afterword :is(.limits,.giftSource){color:#4e665c;font-size:.88rem}
 .notes .afterword .couplet{font:700 1.12rem/1.75 var(--song);color:var(--red);text-align:left;text-wrap:balance}
-.afterword .limits{margin-top:8px}
-.afterword .limits summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
-.afterword .limits button{margin-top:10px}
+.afterword :is(.limits,.giftSource){margin-top:8px}
+.afterword :is(.limits,.giftSource) summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
+.afterword :is(.limits,.giftSource) button{margin-top:10px}
 .afterword .kin{border-top:1px dotted #9eaf95;padding-top:7px;font-size:.92rem}
 .questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
 #inquiry .questionHead p{font:700 1.06rem/1.75 var(--song);color:#583427}

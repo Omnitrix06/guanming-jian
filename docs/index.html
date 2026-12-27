@@ -945,6 +945,32 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
 @media(prefers-reduced-motion:reduce){#sunDust{display:none}}
 </style>
 <style>/* 近况只在解笺页出现。 */
+.groupWhy{margin:0 0 16px;color:#335d50}
+.groupWhy summary{display:list-item;font-size:.95rem;cursor:pointer}
+.notes .readThread{margin:0 0 19px;border-left:3px solid #b48a47;padding:3px 0 3px 12px;font-size:.93rem}
+.readThread a{color:var(--jade);font-weight:700}
+.notes article .lineClue{display:block;margin-top:5px;color:#52665b;font:400 .83rem/1.65 var(--sans)}
+.periodRead,.periodHeader{scroll-margin-top:92px}
+.periodRead{padding:10px 0}
+.periodRead h3{font:700 1.18rem var(--song)}
+.periodPoems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:13px;margin:10px 0}
+.periodPoems section{border-top:3px solid #5a7c6c;background:#eff2e7;padding:16px 16px 4px;color:#223e35}
+.periodPoems strong{font:700 .92rem var(--sans);color:#265447}
+.periodPoems section p{font:400 .96rem/1.75 var(--sans);margin:9px 0 12px}
+.periodPoems section .pVerse{color:#883a27;letter-spacing:.06em;font:700 1.14rem/1.7 var(--song)}
+.periodTurn,.timeCases,.council .meetingResult{background:#f5eddc;padding:12px 15px;margin:12px 0;line-height:1.85}
+.council .meetingResult{font:700 1.12rem/1.8 var(--song);color:#823c2b;text-wrap:balance}
+.timeCases ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:0 25px;padding:0;list-style:none}
+.timeCases li{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:.91rem;border-top:1px solid var(--line);padding:6px 0}
+.timeCases time{font:400 .86rem/1.75 var(--sans);font-variant-numeric:tabular-nums}
+.entry .wipeEntry{color:#7e352c;font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){
+ .entry:has(.wipeEntry){display:grid;grid-template-columns:1fr auto;gap:6px}
+ .entry:has(.wipeEntry)>:first-child{grid-column:1/3;min-width:0;max-width:100%}
+ .entry .wipeEntry{justify-self:start}
+ .timeCases{padding:10px}
+ .periodRead .periodPoems{grid-template-columns:1fr}
+}
 .afterword{margin:-4px 0 20px;background:#eef3e9;color:var(--ink);border:1px solid #a1b69e;padding:13px 16px;scroll-margin-top:86px}
 .afterword:focus{outline:none}
 .askBar,.askActions,.questionHead{display:flex;align-items:center;gap:12px}
@@ -953,11 +979,11 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
 .askBar button{font-size:.9rem;min-height:30px;color:var(--red)}
 .askBar button[aria-haspopup]{background:#235b51;border:1px solid #16483e;color:#fff8e6;box-shadow:0 2px #153f38;padding:5px 12px}
 .askBar button[aria-haspopup]:hover{background:#11463f}
-.notes .afterword .selfReport,.afterword .limits{color:#4e665c;font-size:.88rem}
+.notes .afterword .selfReport,.afterword :is(.limits,.giftSource){color:#4e665c;font-size:.88rem}
 .notes .afterword .couplet{font:700 1.12rem/1.75 var(--song);color:var(--red);text-align:left;text-wrap:balance}
-.afterword .limits{margin-top:8px}
-.afterword .limits summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
-.afterword .limits button{margin-top:10px}
+.afterword :is(.limits,.giftSource){margin-top:8px}
+.afterword :is(.limits,.giftSource) summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
+.afterword :is(.limits,.giftSource) button{margin-top:10px}
 .afterword .kin{border-top:1px dotted #9eaf95;padding-top:7px;font-size:.92rem}
 .questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
 #inquiry .questionHead p{font:700 1.06rem/1.75 var(--song);color:#583427}
@@ -1682,7 +1708,7 @@ window.MingStall={init};
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=8';
+     tag.src=name+'.js?v=9';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -1717,11 +1743,12 @@ window.MingStall={init};
      return false;
    }finally{clearTimeout(show);busy=false;document.body.removeAttribute('aria-busy')}
  }
- const settings={size:4,sex:null,at:null};
+ const settings={size:4,sex:null,at:null,pside:0};
  function remember(v){
    settings.size=v.size===8?8:4;
    settings.sex=[0,1].includes(v.sex)?v.sex:null;
    settings.at=v.at||null;
+   settings.pside=v.pside===1?1:0;
    $('optionText').textContent=(settings.size===8?'八句':'四句')+(selectedArt().ask?' · 设置':' · 行运设置');
  }
  function configure(joint){
@@ -1736,8 +1763,18 @@ window.MingStall={init};
       openCard({...sample,art:'zi',size,quest,at:quest,sex:1,yao:[7,7,7,9,8,8]},topic,0,true);
     },
     submit:(options,topic)=>{
-     if(joint)return openCard({...options,occasion:active&&topic===state.topic&&S.stamp(options)===S.stamp(ask?session.birth:base)?v.occasion:undefined},topic,0,false);
-     if(active)return openCard({...v,...options},topic,state.side,state.sample);
+     if(joint)return openCard({...options,qside:S.stamp(v.quest)===S.stamp(options.quest)?v.qside||0:0,occasion:active&&topic===state.topic&&S.stamp(options)===S.stamp(ask?session.birth:base)?v.occasion:undefined},topic,active&&S.stamp(options)===S.stamp(v)?state.side:0,false);
+     const sameAt=S.stamp(v.at)===S.stamp(options.at);
+     options.pside=sameAt?(v.quest&&S.stamp(v.at)===S.stamp(v.quest)?v.qside||0:v.pside||0):0;
+     if(active&&state.returnTo&&S.stamp(state.returnTo.v.quest)===S.stamp(options.at))options.pside=state.returnTo.v.qside||0;
+     if(active){
+       const back=state.returnTo;
+       if(back){
+         if(topic!==state.topic)delete back.v.occasion;
+         Object.assign(back.v,{sex:options.sex,size:options.size,at:options.at,pside:options.pside});
+       }
+       return openCard({...v,...options},topic,state.side,state.sample,!!back);
+     }
      remember(options);state.topic=topic;market.talk(false);$('choose').innerHTML=topics(false);
     }});
  }
@@ -1752,7 +1789,7 @@ window.MingStall={init};
  }
  function viewSingle(id){
    const v=state.result.input,m=A.method(id),b=m.ask?v.quest:v;
-   const item={year:b.year,month:b.month,day:b.day,lunar:b.lunar,hour:b.hour,minute:b.minute,art:id,size:v.size,sex:v.sex,at:v.at,occasion:v.occasion,...(m.coins?{yao:v.yao}:{})};
+   const item={year:b.year,month:b.month,day:b.day,lunar:b.lunar,hour:b.hour,minute:b.minute,art:id,size:v.size,sex:v.sex,at:v.at,pside:S.stamp(v.at)===S.stamp(v.quest)?v.qside:v.pside,occasion:v.occasion,...(m.coins?{yao:v.yao}:{})};
    state.returnTo={v,side:state.side,sample:state.sample};
    openCard(item,state.topic,m.ask?v.qside||0:state.side,state.sample,true);
  }
@@ -1788,7 +1825,7 @@ window.MingStall={init};
  }
  const poems=['以生辰排四柱，借四时写一笺','循年命寻禄位，听干支成五音','以星辰分宫位，观命身之所居','看日月行黄道，循星度读一笺','依节气察物候，借五行观四时','以六爻观变化，借卦象读当下','以干支配六爻，从世应看往来','取年月日时数，观体用之消长','随时节布九宫，从星门看进退','以月将加占时，从四课读三传'];
  const short=['四柱','禄命','紫微','七政','五行','周易','六爻','梅花','奇门','六壬'];
- function setup(id,v){
+ function setup(id,v,keepTime=false){
    $('notice').hidden=true;
    const m=A.method(id),prefix=m.ask?'问事':'出生';
    session.art=m.id;
@@ -1805,7 +1842,7 @@ window.MingStall={init};
    $('now').hidden=!m.ask;
    $('coins').hidden=!m.coins;
    if(m.coins&&v.yao)fillCoins(v.yao);
-   populate(v);
+   populate(v,keepTime);
    if(v.hour===null&&!m.optional){
      $('unknown').checked=false;
      $('hour').disabled=$('minute').disabled=false;
@@ -1868,37 +1905,49 @@ window.MingStall={init};
    $('day').innerHTML=series(cur.days,i=>opt(i+1,state.lunar?G.dayNames[i+1]:i+1+'日'));
    $('day').value=Math.min(d,cur.days);
  }
- function time() {
+ let lastKnown=null,entered=false,wantedDay=1;
+ function time(manual=false) {
    const u=$('unknown').checked;
    $('hour').disabled=$('minute').disabled=u;
    if(u) {
-     $('hour').dataset.last=$('hour').value;
-     $('minute').dataset.last=$('minute').value;
+     if(manual)lastKnown=entered&&$('hour').value!==''&&$('minute').value!==''?[$('hour').value,$('minute').value]:null;
      $('hour').selectedIndex=$('minute').selectedIndex=-1;
    } else {
-     for(const id of ['hour','minute']) if($(id).selectedIndex<0) $(id).value=$(id).dataset.last||0;
+     if(manual){
+        $('hour').value=lastKnown?.[0]??'';
+        $('minute').value=lastKnown?.[1]??'';
+        entered=!!lastKnown;
+      }
    }
  }
- function populate(v){
+ function populate(v,keepTime=false){
+   if(!keepTime){lastKnown=null;entered=v.hour!==null}
    state.lunar=v.lunar;
    document.querySelectorAll('[data-cal]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.cal==='lunar')===v.lunar));
    const low=v.lunar?1900:1901;
    $('year').innerHTML=series(2100-low,i=>opt(2099-i,(2099-i)+'年'));
    $('year').value=v.year;
-   dates(v.month,v.day);
+   wantedDay=v.day;dates(v.month,wantedDay);
    $('unknown').checked=v.hour===null;
-   $('hour').value=v.hour??12;
-   $('minute').value=v.minute??0;
+   $('hour').value=v.hour??'';
+   $('minute').value=v.minute??'';
    time();
    $('warning').hidden=true;
  }
  $('hour').innerHTML=series(24,h=>opt(h,pad(h)+' 时 · '+G.branches[Math.floor((h+1)/2)%12]+'时'));
  $('minute').innerHTML=series(60,m=>opt(m,pad(m)+' 分'));
- $('unknown').onchange=time;
- $('year').onchange=$('month').onchange=()=>dates(selected('month'),selected('day'));
- $('form').addEventListener('change',()=>$('warning').hidden=true);
+ $('unknown').onchange=()=>time(true);
+ $('hour').onchange=$('minute').onchange=()=>{entered=true};
+ $('day').onchange=()=>{wantedDay=selected('day')};
+ $('year').onchange=$('month').onchange=()=>dates(selected('month'),wantedDay);
+ $('form').addEventListener('change',()=>{
+   const missing=!$('unknown').checked&&($('hour').value===''||$('minute').value==='');
+   if(missing)$('warning').textContent='请填写小时和分钟，或勾选「时辰不详」。';
+   $('warning').hidden=!missing;
+ });
  $('form').addEventListener('submit',async e=>{
    e.preventDefault();
+   if(!$('unknown').checked&&input().hour===null)return tell('请先补全时分。');
    const v=formInput(),topic=state.topic;
    if(await demand('chart',[v.art]))attempt(()=>openCard(v,topic,0,false));
  });
@@ -1923,6 +1972,7 @@ window.MingStall={init};
    $('notice').hidden=true;
    if(!keep)state.returnTo=null;
    v={edition:4,size:4,at:currentClock(),...v};
+   if(v.edition!==4)delete v.occasion;
    if(v.occasion)v.occasion=window.MingOccasion.select(v.occasion,topic)?.code;
    if(v.quest){v.qside=v.qside===1?1:0;if(!sample){session.question=v.quest;fillCoins(v.yao)}}
    const result=A.calculate(v);
@@ -1993,7 +2043,7 @@ window.MingStall={init};
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p></article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+(s.clue?'<small class="lineClue">取意　'+s.clue+'</small>':'')+'</article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
@@ -2061,8 +2111,12 @@ window.MingStall={init};
    <p class="fine">判词与解读均为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只影响随笺赠言、末两句解读和分题对读，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制与存图会包含自述近况。点击外部书目需联网。</p>
    <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，题字采用 Ma Shan Zheng。<button type="button" data-action="licenses">查看开源许可</button></p>`);
  }
- const key=rec=>[rec.v.art||'zi',rec.v.year,rec.v.month,rec.v.day,rec.v.lunar,rec.v.hour,rec.v.minute,rec.v.yao?.join(''),rec.topic,rec.side,rec.v.edition||3,rec.v.size||4,JSON.stringify(rec.v.quest),rec.v.qside||0,rec.v.sex,rec.v.edition===4&&rec.v.art==='zi'?JSON.stringify(rec.v.at):'',JSON.stringify(rec.v.occasion||null)].join('/');
- const current=()=>({v:state.result.input,topic:state.topic,side:state.side,sample:state.sample});
+ const key=rec=>[rec.v.art||'zi',rec.v.year,rec.v.month,rec.v.day,rec.v.lunar,rec.v.hour,rec.v.minute,rec.v.yao?.join(''),rec.topic,rec.side,rec.v.edition||3,rec.v.size||4,JSON.stringify(rec.v.quest),rec.v.qside||0,rec.v.sex,rec.v.edition===4&&rec.v.art==='zi'?JSON.stringify(rec.v.at):'',JSON.stringify(rec.v.occasion||null),rec.v.edition===4&&rec.v.art==='zi'?rec.v.pside||0:0].join('/');
+ const current=()=>{
+   const v={...state.result.input};
+   if(v.edition!==4)delete v.occasion;
+   return {v,topic:state.topic,side:state.side,sample:state.sample};
+ };
  function saved(){
    try{
     const list=JSON.parse(localStorage.getItem(STORE)||'[]');
@@ -2089,15 +2143,16 @@ window.MingStall={init};
    opened.forEach((x,i)=>{
      try{
        const a=A.calculate(x.v), c=a.charts[x.side]||a.charts[0],r=readVersion(c,x.v,x.topic,x.side),title=loadingName(x.v)+' · '+r.title;
-       const nearby=r.occasion?.detail?' · '+window.MingInquiry.label(r.occasion.detail):'';
-       html+='<div class="entry"><button type="button" data-load="'+i+'"><strong>'+title+' · '+x.topic+nearby+(x.sample?'（示例）':'')+'</strong><span class="fine">'+c.solar+'　'+c.time+(a.change?(x.side?' 交节后':' 交节前'):'')+'</span></button><button type="button" aria-label="移除'+title+'" data-delete="'+i+'">'+icon('remove')+'</button></div>';
+       const nearby=r.occasion?.detail?' · '+window.MingInquiry.label(r.occasion.detail):x.v.occasion?' · 旧版近况已隐藏':'';
+       const wipe=x.v.occasion?'<button type="button" class="wipeEntry" data-wipe="'+i+'">清除近况</button>':'';
+       html+='<div class="entry"><button type="button" data-load="'+i+'"><strong>'+title+' · '+x.topic+nearby+(x.sample?'（示例）':'')+'</strong><span class="fine">'+c.solar+'　'+c.time+(a.change?(x.side?' 交节后':' 交节前'):'')+'</span></button>'+wipe+'<button type="button" aria-label="移除'+title+'" data-delete="'+i+'">'+icon('remove')+'</button></div>';
      } catch{html+='<div class="entry">旧记录无法读取<button data-delete="'+i+'">移除</button></div>'}
    });
    dialog('我的命笺',html);
  }
  function textCard(){
    const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text+(s.clue?'\n取意　'+s.clue:'')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
  async function copy(){
    const text=textCard();
@@ -2186,9 +2241,13 @@ window.MingStall={init};
    landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
-   classic:()=>{state.result.input.edition=3;state.result.input.size=4;render()},
+   classic:()=>{
+     const v=state.result.input;
+     if(v.occasion){delete v.occasion;tell('已清除本页近况。原笺收藏不含近况。')}
+     v.edition=3;v.size=4;render();
+   },
    backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').scrollIntoView()},
-   jump:()=>{const pane=$('meeting')||reading.querySelector('details');pane.open=true;pane.scrollIntoView({block:'start'})},
+   jump:()=>{const pane=$('meeting')||reading.querySelector('.artDetail,details.paper:not(.cycles,.reviewNote,.cross)');pane.open=true;pane.scrollIntoView({block:'start'})},
    licenses:()=>{dialog('开源许可','<pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>');$('body').firstChild.textContent=window.MingLicense},
    close:()=>drawer.close()};
  document.addEventListener('click',async e=>{
@@ -2207,11 +2266,24 @@ window.MingStall={init};
    if(b.dataset.play)selectMethod(b.dataset.play);
    if(b.dataset.size)chooseSize(Number(b.dataset.size));
    if(b.dataset.deep)viewSingle(b.dataset.deep);
+   if(b.dataset.pside!==undefined){
+     const v=state.result.input,n=Number(b.dataset.pside),back=state.returnTo?.v;
+     if(v.quest&&S.stamp(v.at)===S.stamp(v.quest))v.qside=n;
+     else v.pside=n;
+     if(back){
+       if(S.stamp(back.at)===S.stamp(back.quest))back.qside=n;
+       else back.pside=n;
+     }
+     if(!state.sample)remember(v);
+     render();reading.querySelector('[data-pside="'+n+'"]').focus({preventScroll:true});
+     reading.querySelector('.periodHeader').scrollIntoView({block:'center'});
+   }
    if(b.dataset.qside!==undefined){state.result.input.qside=Number(b.dataset.qside);render();$('meeting').scrollIntoView()}
    if(cal&&state.lunar!==(cal==='lunar'))attempt(()=>{
+     if(!$('unknown').checked&&input().hour===null)throw Error('请先补全时分，或勾选「时辰不详」。');
      const v=G.convert(input(),!state.lunar);
      if(v.year<1901&&!v.lunar || v.year>2099)throw Error('换算后超出范围，请重新选择日期。');
-     setup(session.art,v);
+     setup(session.art,v,true);
    });
    if(topic){
      if(!reading.hidden&&topic!==state.topic){delete state.result.input.occasion;if(state.returnTo)delete state.returnTo.v.occasion}
@@ -2224,11 +2296,35 @@ window.MingStall={init};
        reading.querySelector('[data-topic="'+topic+'"]').focus({preventScroll:true});
      }else $('choose').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.topic===topic));
    }
-   if(side!==undefined){state.side=Number(side);render();reading.querySelector('[data-side="'+side+'"]').focus({preventScroll:true})}
+   if(side!==undefined){
+     state.side=Number(side);
+     if(state.returnTo){
+       if(resultArt().ask)state.returnTo.v.qside=state.side;
+       else state.returnTo.side=state.side;
+     }
+     render();reading.querySelector('[data-side="'+side+'"]').focus({preventScroll:true})}
    if(load!==undefined){const x=opened[Number(load)];drawer.close();openCard({edition:3,...x.v},x.topic,x.side,x.sample)}
+   if(b.dataset.wipe!==undefined){
+     const index=Number(b.dataset.wipe),list=saved();
+     if(list[index]&&key(list[index])===key(opened[index])){
+       const before=key(list[index]);
+       delete list[index].v.occasion;
+       if(store(list)){
+         if(!reading.hidden&&key(current())===before){
+           delete state.result.input.occasion;
+           if(state.returnTo)delete state.returnTo.v.occasion;
+           render()
+         }
+         history();markFavorite();tell('已清除这份收藏的近况')
+       }
+     }else history();
+   }
    if(b.dataset.delete!==undefined){
-     const k=key(opened[Number(b.dataset.delete)]);
-     if(store(saved().filter(x=>key(x)!==k))){history();markFavorite()}
+     const index=Number(b.dataset.delete),list=saved();
+     if(list[index]&&key(list[index])===key(opened[index])){
+       list.splice(index,1);
+       if(store(list)){history();markFavorite()}
+     }else history();
    }
    if(action&&actions[action])actions[action]();
  });
@@ -2236,7 +2332,7 @@ window.MingStall={init};
    const rect=drawer.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)drawer.close();
  }});
  fillCoins();
- setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});
+ setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});entered=false;
  showHome();
  const openIndex=async()=>{
    if(location.hash==='#example'&&!drawer.open&&await demand('chart',['zi'])){
