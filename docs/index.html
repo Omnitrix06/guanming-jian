@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9efdf">
+<title>观命笺 · 十门会判</title>
+<meta name="description" content="生辰与问事分开推演，十门对读，保留异议。四句或八句七言拟作，逐句解读，附古籍出处与行运时间表。">
+<link rel="icon" type="image/svg+xml" href="assets/seal.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<img id="painting" src="assets/songhe.png" alt="" fetchpriority="high">
+<header>
+ <button class="brand" type="button" aria-label="观命笺，返回生辰页" data-action="home"><img src="assets/seal.svg" alt="" width="38" height="38">观命笺</button>
+ <nav aria-label="工具">
+  <button type="button" data-action="library"><i data-icon="book"></i>典籍排行</button><span></span>
+  <button type="button" data-action="history"><i data-icon="scroll"></i>我的命笺</button>
+ </nav>
+</header>
+<main>
+ <section id="home">
+  <div class="intro">
+   <div class="kicker"><b></b><span id="mode">生辰排盘</span><b></b></div>
+   <h1><span id="artTitle">四柱判词</span><span class="seal">观命</span></h1>
+   <p id="motto">以生辰排四柱，借四时写一笺</p>
+  </div>
+  <form class="paper" id="form">
+   <div class="hub"><span>单门推演</span><button type="button" data-action="joint" aria-haspopup="dialog">十门会判</button></div>
+   <button type="button" id="pick" data-action="methods" aria-haspopup="dialog">
+     <span><strong id="method">四柱子平</strong><small id="methodNote">日主、月令与十神</small></span>
+    <span>切换门类<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span>
+   </button>
+   <div class="row">
+    <label for="year" id="dateLabel">出生日期</label>
+    <div class="seg" id="calendar" role="group" aria-label="历法">
+     <button type="button" aria-pressed="true" data-cal="solar">公历</button>
+     <button type="button" aria-pressed="false" data-cal="lunar">农历</button>
+    </div>
+   </div>
+   <div class="date">
+    <select id="year" required aria-label="出生年份"></select>
+    <select id="month" required aria-label="出生月份"></select>
+    <select id="day" required aria-label="出生日"></select>
+   </div>
+   <div class="row">
+    <label for="hour"><span id="timeLabel">出生时间</span><small>北京时间</small></label>
+    <label class="check"><input id="unknown" type="checkbox">时辰不详</label>
+    <button type="button" data-action="now" id="now" hidden>用当前时间</button>
+   </div>
+   <div class="time">
+    <select id="hour" required aria-label="出生小时"></select>
+    <select id="minute" required aria-label="出生分钟"></select>
+   </div>
+   <div id="coins" hidden>
+    <div class="row"><label id="yaoLabel">六爻<small>从初爻到上爻</small></label>
+    <button type="button" data-action="cast" id="cast">模拟掷钱起卦</button></div>
+    <div id="yao" role="group" aria-labelledby="yaoLabel"></div>
+    <div class="fine" id="castNote" aria-live="polite"></div>
+   </div>
+   <div class="row"><label id="topic-label">所问之事</label><button type="button" class="play" data-action="options" id="optionText">四句 · 行运设置</button></div>
+   <div class="topics" id="choose" role="group" aria-labelledby="topic-label"></div>
+   <div id="warning" role="alert" hidden></div>
+   <button class="primary" type="submit"><span></span>生成命笺<span></span></button>
+   <div class="formBottom"><button type="button" data-action="sample">查看示例命笺</button><span aria-hidden="true">·</span><button type="button" data-action="allBooks" id="catalogLink">浏览全部典籍</button></div>
+  </form>
+  <div class="privacy"><i data-icon="lock"></i>仅在本机推算，未经收藏不留存</div>
+ </section>
+ <section id="reading" hidden tabindex="-1" aria-label="判词与解读"></section>
+</main>
+<footer>传统文化体验<span>·</span>判词为系统拟作，仅供赏读与自省</footer>
+<dialog id="drawer" aria-labelledby="drawerTitle"><div class="bar"><h2 id="drawerTitle"></h2><button type="button" aria-label="关闭" data-action="close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle">
+ <div class="shelfHead">
+  <div class="shelfTitle"><h2 id="shelfTitle">典籍排行</h2><span id="shelfStats"></span>
+   <button type="button" id="exitShelf" aria-label="关闭典籍排行"><i data-icon="close"></i></button>
+  </div>
+  <div class="shelfTabs" role="group" aria-label="书目视图">
+   <button type="button" data-view="top">各门前三</button>
+   <button type="button" data-view="paths">子平研读</button>
+   <button type="button" data-view="all">全部典籍</button>
+   <button type="button" data-view="used">四柱所据</button>
+  </div>
+  <div class="findBooks">
+   <select id="school" aria-label="按流派或门类筛选"></select>
+   <label><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+   <input id="bookQuery" type="search" aria-label="搜索书名、作者或关键词" autocomplete="off" placeholder="书名、作者、关键词"></label>
+  </div>
+ </div>
+ <div class="shelfScroll" id="shelfScroll" tabindex="0">
+  <div id="shelfGuide"></div><div id="shelfResults"></div>
+  <div class="shelfFoot"><div id="shelfSources"></div>
+   <button type="button" data-action="conventions">排盘约定与开源许可</button></div>
+ </div>
+ <div id="shelfStatus" class="sr" role="status"></div>
+</dialog>
+<div role="status" id="notice" hidden></div>
+<noscript>请开启浏览器的 JavaScript 以在本地推算。</noscript>
+<script src="assets/lunar.js"></script>
+<script src="assets/astronomy.js"></script>
+<script src="assets/liuren.js"></script>
+<script src="verses.js"></script>
+<script src="catalog.js"></script>
+<script src="engine.js"></script>
+<script src="gloss.js"></script>
+<script src="arts.js"></script>
+<script src="ink.js"></script>
+<script src="yi-notes.js"></script>
+<script src="review.js"></script>
+<script src="studio.js"></script>
+<script src="shelf.js"></script>
+<script src="license.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

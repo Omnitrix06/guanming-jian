@@ -1,0 +1,93 @@
+/* 只呈现引擎返回的选项、盘面与古籍条目。用户输入不拼入链接和标签。 */
+(function(){
+'use strict';
+const V=window.MingReview,G=window.GuanMing,$=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function stamp(v){
+ if(!v||v.hour===null)return '';
+ const t=G.convert(v,false);
+ return t.year+'-'+pad(t.month)+'-'+pad(t.day)+'T'+pad(t.hour)+':'+pad(t.minute);
+}
+function clock(id,caption,v){
+ return '<label class="vField">'+caption+'<input type="datetime-local" required id="'+id+'" min="1901-01-01T00:00" max="2099-12-31T23:59" value="'+stamp(v)+'"></label>';
+}
+function getClock(id){
+ const vals=$(id).value.split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
+ const v={year,month,day,hour,minute,lunar:false};
+ G.calculate(v);return v;
+}
+const picker=(id,name,items,i)=>'<label class="vField">'+name+'<select id="'+id+'">'+items.map((s,k)=>'<option '+(k===i?'selected':'')+'>'+s+'</option>').join('')+'</select></label>';
+function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,ask}){
+ const time=joint||!ask;
+ const setSex=picker('vSex','传统排运参数',['不排大运','女命','男命'],v.sex===0?1:v.sex===1?2:0);
+ const length=picker('vLength','判词篇幅',['四句 · 短笺','八句 · 长笺'],v.size===8?1:0);
+ const choose=picker('vTopic','所问之事',G.topics,G.topics.indexOf(topic));
+ dialog(joint?'十门会判':'判词与行运',
+ '<form id="vForm"><p class="fine">'+(joint?'前五门看出生时刻，后五门看问事当下。周易和六爻共用一次掷钱，以便对读。日期用公历，北京时间。':'篇幅只改变叙述详略。'+(time?'四柱子平可按选定时刻查看流年、流月与十年运。':'问事盘沿用填写的时刻和卦象。'))+'</p>'+
+ (joint?clock('vBirth','出生时刻',birth)+clock('vAsk','问事时刻',q)+'<button type="button" class="play" id="vNow">用当前时间</button>':'')+
+ '<div class="vPair">'+length+choose+'</div>'+
+ (time?setSex+'<p class="fine">只用于按年干阴阳决定大运顺逆。未选时仍可看流年和流月。</p>':'')+
+ (joint?'<div class="row"><b>六爻 · 从初爻到上爻</b><button type="button" id="tossAll" class="play">模拟掷钱</button></div><div id="jointYao">'+
+ Array.from({length:6},(_,i)=>picker('jy'+i,'初二三四五上'[i]+'爻',['–','6','7','8','9'],values[i]>=6?values[i]-5:0)).join('')+
+ '</div><p class="fine">可手填。6 为老阴，7 为少阳，8 为少阴，9 为老阳。交运参看时刻默认用问事时间。</p>':time?clock('vAt','参看时刻 · 公历北京时间',v.at||now()):'')+
+ '<p id="vError" role="alert"></p><button type="submit" class="primary">'+(joint?'生成会判':'应用设置')+'</button>'+
+ (joint?'<button type="button" id="jointExample">先看一份会判示例</button>':'')+'</form>');
+ const fail=message=>{$('vError').textContent=message;$('vError').scrollIntoView({block:'nearest'})};
+ if(joint){
+  $('vNow').onclick=()=>$('vAsk').value=stamp(now());
+  $('jointExample').onclick=()=>{close();sample($('vTopic').value,$('vLength').selectedIndex?8:4)};
+  $('tossAll').onclick=()=>{
+   const bytes=crypto.getRandomValues(new Uint8Array(18));
+   for(let i=0;i<6;i++)$('jy'+i).selectedIndex=1+(bytes[3*i]&1)+(bytes[3*i+1]&1)+(bytes[3*i+2]&1);
+   $('vError').textContent='';
+  };
+ }
+ $('vForm').onsubmit=e=>{
+   e.preventDefault();
+   try{
+    const o={size:$('vLength').selectedIndex?8:4,sex:time?[null,0,1][$('vSex').selectedIndex]:v.sex??null,at:v.at||now()};
+    if(joint){
+      const yao=Array.from({length:6},(_,i)=>Number($('jy'+i).value));
+      if(!yao.every(x=>[6,7,8,9].includes(x)))return fail('请点击模拟掷钱，或填齐六个爻值。');
+      const quest=getClock('vAsk'),b=getClock('vBirth');
+      if(stamp(quest)<stamp(b))return fail('问事时刻不应早于出生时刻。');
+      Object.assign(o,b,{art:'zi',quest,yao,at:quest});
+    }else if(time)o.at=getClock('vAt');
+    submit(o,$('vTopic').value);close();
+   }catch(error){fail(error.message)}
+ };
+}
+const sources=refs=>'<div class="refLinks">'+refs.map(([s,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+s+'</a>').join(' ')+'</div>';
+function group(g,caption,rows){
+ return '<section class="vGroup"><h3>'+caption+'<span>'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
+ rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b>'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
+}
+function cycles(v,r){
+ if(!r.period)return '';
+ const t=r.period,p=t.p;
+ return '<details class="paper cycles" open><summary>四柱研判与行运<small>'+p.name+' · '+p.level+'</small></summary>'+
+ '<div class="natal"><section><h3>月令与格局</h3><p>'+p.report+'</p></section><section><h3>根气与强弱</h3><p>'+p.why+'</p></section><section><h3>扶抑候选</h3><p>'+p.use+'</p></section></div>'+
+ '<p class="fine">月令本气生扶、有同类根、印比透干三者俱见，记为偏强。失令且缺根或缺援助，记为偏弱。其余保留两面。'+(p.unknown?'时辰不详，仅按可见三柱。':'')+'这是便于核对的简化读法，未合化裁格，也不把扶抑候选当成唯一用神。</p>'+sources(V.refs.zi)+
+ (t.date?'<div class="periodHeader"><h3>行运对照</h3><button type="button" data-action="options" class="play">调整时刻与排运</button></div><p>'+t.date+'　'+t.monthSpan+'</p><p>'+t.info+'</p>'+
+ '<table><thead><tr><th>层次</th><th>干支</th><th>天干十神与五行</th><th>与本命对读</th></tr></thead><tbody>'+[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>'<tr><th>'+x.title+'</th><td>'+x.code+'</td><td>'+x.meaning+'</td><td>'+x.note+'</td></tr>').join('')+'</tbody></table>'+
+ (t.steps.length?'<div class="decades">'+t.steps.map(x=>'<span '+(x.current?'class="activeStep"':'')+'><b>'+x.code+'</b>'+x.stamp.slice(0,10)+' 起</span>').join('')+'</div>':'')+
+ '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。流年流月以参看分钟开始时为准。</p>'+sources(V.refs.cycle):'')+'</details>';
+}
+function more(v,r){
+ if(!r.main)return '';
+ const j=r.joint,m=r.main;
+ const groups=j?'<section class="paper council" id="meeting"><h2>十门对读</h2><p>'+j.note+'</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，同组一进一缓时以缓收句，其余依主参。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
+ (j.turn?'<div class="qturn">问事时段交'+j.turn.name+' '+j.turn.at+'　<button type="button" data-qside="0" aria-pressed="'+(!v.qside)+'">交前</button> <button type="button" data-qside="1" aria-pressed="'+(!!v.qside)+'">交后</button></div>':'')+
+ '<div class="sides">'+group(j.birth,'生辰 · 长期',j.rows.slice(0,5))+group(j.ask,'问事 · 当前',j.rows.slice(5))+'</div><p class="fine">点击各门查看取法、保留意见和原篇。四向标签是本系统的解读规则，古籍用于核对排法与意象。</p></section>':'';
+ return groups+cycles(v,r)+'<details class="paper reviewNote"><summary>这首判词如何写成<small>'+V.label[r.dir]+' · '+r.theme+'象</small></summary>'+
+ '<p>'+m.name+' · '+m.rule[0]+'　'+m.rule[1]+'</p><p>'+m.basis+m.limit+'</p>'+sources(m.refs)+
+ '<p>先定行动方向，再以'+r.theme+'为通篇意象，按'+r.topic+'收句。'+(j?'会判的景物取自生辰主参，行动方向依问事组，其他门类分别列出。':'')+'词谱由场景、主语和述语组合，共含 5,120 种七言候选句。偶句按普通话近韵收束，不拘近体平仄。</p><p class="fine">吉、平、阻、变代表宜进、宜守、宜缓与宜转，仅作文学取象。诗句及条件由本站编写。下方传统排盘保留原版的逐项对读。</p></details>';
+}
+function extraText(r){
+ const j=r.joint,t=r.period;
+ return [...(j?['','十门对读',j.birth.text,j.ask.text,j.note,...j.rows.map(v=>v.name+' · '+v.dir+'　'+v.basis+v.limit)]:[]),
+ ...(t?['','四柱研判',t.p.report,t.p.why,t.p.use,t.info||'',...[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>x.title+' '+x.code+' '+x.meaning+' '+x.note)]:[]),
+ ...(r.main?['','对读出处',...(j?j.rows:[r.main]).flatMap(v=>v.refs.map(x=>x.join(' ')))]:[])];
+}
+window.MingStudio={configure,more,extraText,stamp};
+})();
