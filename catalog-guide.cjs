@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path');
 const {schools,books,used,byId,routes,sources}=require('./docs/catalog.js');
+const E=require('./docs/evidence.js');
 const pad=n=>String(n).padStart(2,'0');
 const link=([caption,url])=>'['+caption+'](<'+url+'>)';
 const primary=b=>link([b.title,b.sources[0][1]]);
@@ -16,13 +17,16 @@ const out=[
  '## 十门推演与四柱取象','',
  '前十个门类可以从系统首页选择。各门前三种可供对读，具体排法与简化见每份命笺下方。以下 '+Object.keys(used).length+' 种用于四柱取象、解释或原篇对读。诗句和总批均为系统拟作。','',
  ...books.filter(b=>used[b.code]).map(b=>'- '+primary(b)+'　'+used[b.code]),'',
- '## 全部典籍',''
+ '## 六十种典籍的采用范围','',
+ '“取法”指与计算或取象相联系的部分。“辨义”说明解读边界。“对读”“版本”“旁参”“文体”均不单独决定结论。下列说明是本站编者的取舍，不是原文引句。影印、目录及题署只按实际核对范围使用，未逐卷校勘。',''
 ];
 for(const s of schools){
   out.push('### '+pad(s.rank)+'　'+s.name,'',s.intro,'');
   for(const b of s.books){
+    const e=E.book(b.code);
     out.push('**'+pad(b.rank)+'　《'+b.title+'》**　'+b.credit,'',b.note,'',
-      (used[b.code]?'四柱所据 · '+used[b.code]:s.rank<=10&&b.rank<=3?'本门对读':'延伸阅读')+'　'+b.sources.map(link).join('　'),'');
+      '**'+e.role+'**　'+e.decision,'',
+      (used[b.code]?'四柱所据 · '+used[b.code]:s.rank<=10&&b.rank<=3?'本门书目':'延伸阅读')+'　'+e.links.map(link).join('　'),'');
   }
 }
 fs.writeFileSync(path.join(__dirname,'典籍排行.md'),out.join('\n'));

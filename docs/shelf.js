@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const C=window.MingCatalog;
+  const C=window.MingCatalog,E=window.MingEvidence;
   const $=id=>document.getElementById(id);
   const shelf=$('shelf'),scroll=$('shelfScroll'),query=$('bookQuery'),select=$('school'),result=$('shelfResults');
   const num=n=>String(n).padStart(2,'0');
@@ -18,7 +18,7 @@
   const key=s=>s.replace(/[《》〈〉、，·。\s]/g,'').toLowerCase();
   function match(b,terms){
     const s=lookup[b.school];
-    const string=key([b.title,b.note,b.credit,s.scope,s.name,s.intro,C.used[b.code]||'',...b.sources.map(r=>r[0])].join(' '));
+    const string=key([b.title,b.note,b.credit,...E.policy[b.code],s.scope,s.name,s.intro,C.used[b.code]||'',...E.book(b.code).links.map(r=>r[0])].join(' '));
     return terms.every(t=>string.includes(t));
   }
   let mode='top',backTo=null;
@@ -31,11 +31,11 @@
     return '<div class="paths">'+C.routes.map(([name,note,ids])=>'<section><h3>'+name+'</h3><p>'+note+'</p>'+ids.map((id,i)=>short(C.byId[id],i)).join('')+'</section>').join('')+'</div>';
   }
   function card(b){
-    const label=C.used[b.code];
+    const label=C.used[b.code],item=E.book(b.code);
     return `<article class="bookCard" id="bk-${b.code}" tabindex="-1">
     <div class="order">${num(b.rank)}</div>
     <div class="edition"><h3>《${b.title}》</h3><div class="credit">${b.credit}</div>
-    <p>${b.note}</p><div class="editionFoot"><span class="use ${label?'connected':''}">${label?'四柱所据 · '+label:lookup[b.school].rank<=10&&b.rank<=3?'本门对读':'延伸阅读'}</span><div>${b.sources.map(href).join('')}</div></div></div>
+    <p>${b.note}</p><div class="readingUse"><strong>${item.role}</strong> ${item.decision}</div><div class="editionFoot"><span class="use ${label?'connected':''}">${label?'四柱所据 · '+label:lookup[b.school].rank<=10&&b.rank<=3?'本门书目':'延伸阅读'}</span><div>${item.links.map(href).join('')}</div></div></div>
     </article>`;
   }
   function list(){
@@ -51,7 +51,7 @@
   const guides={
     top: '点门类看完整排行，前十门可直接推演。点书名读简介与原文。',
     paths:'按六种读法分别选出前三种书。同一部书在不同读法下，推荐次序也会变化。',
-    all:'同门按推荐阅读顺序排列。“四柱所据”标明四柱取象出处，“本门对读”可与该门盘面对照。',
+    all:'每本书标明本站如何采用。取法参与排法或取象，辨义约束解读。对读、版本、旁参和文体不作独立判断。',
     used:'这 '+count+' 种典籍用于四柱解读与查考。诗句与总批由系统拟写，排盘计算使用历法库。'
   };
   function draw(){

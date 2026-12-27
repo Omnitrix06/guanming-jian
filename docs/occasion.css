@@ -1,0 +1,46 @@
+/* 近况只在解笺页出现。 */
+.afterword{margin:-4px 0 20px;background:#eef3e9;color:var(--ink);border:1px solid #a1b69e;padding:13px 16px;scroll-margin-top:86px}
+.afterword:focus{outline:none}
+.askBar,.askActions,.questionHead{display:flex;align-items:center;gap:12px}
+.askBar{flex-wrap:wrap;row-gap:6px}
+.askBar strong{margin-right:auto;font:700 1.03rem var(--song)}
+.askBar button{font-size:.9rem;min-height:30px;color:var(--red)}
+.askBar button[aria-haspopup]{background:#235b51;border:1px solid #16483e;color:#fff8e6;box-shadow:0 2px #153f38;padding:5px 12px}
+.askBar button[aria-haspopup]:hover{background:#11463f}
+.notes .afterword .selfReport,.afterword .limits{color:#4e665c;font-size:.88rem}
+.notes .afterword .couplet{font:700 1.12rem/1.75 var(--song);color:var(--red);text-align:left;text-wrap:balance}
+.afterword .limits{margin-top:8px}
+.afterword .limits summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
+.afterword .limits button{margin-top:10px}
+.afterword .kin{border-top:1px dotted #9eaf95;padding-top:7px;font-size:.92rem}
+.questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
+#inquiry .questionHead p{font:700 1.06rem/1.75 var(--song);color:#583427}
+.questionHead img{width:66px;height:66px;object-fit:contain;image-rendering:pixelated}
+.answers{margin:18px 0 15px;padding:0;border:0;min-width:0}
+.answers legend{font-weight:700;margin-bottom:9px;line-height:1.65}
+.answers>div{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.answers:first-of-type>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+.answers label{position:relative;cursor:pointer;margin:0;font:400 .94rem/1.5 var(--sans);min-width:0;display:block}
+.answers input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.answers span{display:flex;align-items:center;justify-content:center;background:#fffaf0;border:1px solid #c8b28d;padding:9px 1px;min-height:43px;color:#493025;text-align:center}
+.answers input:checked+span{border-color:var(--jade);color:#fff;background:var(--jade);box-shadow:inset 0 0 0 2px #fffcf375}
+.answers input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.answers label:hover span{border-color:var(--jade)}
+.askActions{justify-content:end;margin-top:14px;gap:22px}
+.askActions .filled{background:var(--red);color:var(--page);padding:10px 20px;min-height:44px}
+.origins{scroll-margin-top:88px;padding:17px 0 12px}
+.origins>div{border-top:1px solid var(--line);padding:13px 0 7px}
+.origins small,.readingUse strong{margin:0 9px 0 0;color:var(--red);font:700 .86rem var(--sans)}
+.origins a{font-size:.9rem}
+.readingUse{padding:9px 12px;background:#e8efe3;color:#335247;font:400 .91rem/1.75 var(--sans);margin:9px 0 11px}
+@media(max-width:620px){
+ .answers>div,.answers:first-of-type>div{grid-template-columns:1fr 1fr}
+ .questionHead img{width:49px;height:49px}
+ #inquiry .questionHead p{font-size:1rem}
+ .answers span{font-size:.87rem}
+ .questionHead{padding-right:7px;gap:6px}
+ .afterword{padding:11px}
+ .askBar button[aria-haspopup]{width:100%;padding:8px;margin-top:3px}
+ .notes .afterword .couplet{font-size:1.02rem}
+ .askActions{position:sticky;bottom:0;background:#fffbf2;padding:10px 0 12px}
+}

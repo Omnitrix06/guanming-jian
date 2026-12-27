@@ -245,7 +245,7 @@ function oracle(c,topic){
    overall:dir(x)+'为'+name(x)+'，归'+tri[palace]+'宫，宫属'+triEl[palace]+'。世爻看自己，应爻看对面，二者为'+relation(a.e,b.e)+'。'+(variant?moving+'爻发动，变为'+name(y)+'卦。':'六爻皆静，先看当前的相处方式。'),
    lines:[branch(a.b,'世 · '+a.kin,who(a,shi,'世')),branch(b.b,'应 · '+b.kin,who(b,ying,'应')),paired(a.e,b.e,'世应关系','按世、应地支看，'),closing(a.e,topic,'liuyao','世爻'+a.b)],
    tables:[table('纳甲装卦 · '+c.m+'月 '+d.g+d.z+'日','爻位 本卦 纳甲 六亲 六神 之卦',arr(6,j=>{const i=5-j,v=rows[i],g=draw(i);return [seats[i]+pos(i),g[2],v.stem+v.b+v.e,v.kin,v.beast,g[3]]}))],
-   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。世应取象并用世爻五行收句，不作取用神、旺衰与应期推断。',
+   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。世应取象并用世爻五行收句，本表只列世应、六亲。细解可按来意参看明爻，未推旺衰与应期。',
    sources:[['纳甲与世应规则','https://lhttjdr.github.io/calendar/docs/folk/liuyao']]};
  }
  if(isMei){

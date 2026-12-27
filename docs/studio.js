@@ -91,8 +91,8 @@ function more(v,r){
  (j.turn?'<div class="qturn">问事时段交'+j.turn.name+' '+j.turn.at+'　<button type="button" data-qside="0" aria-pressed="'+(!v.qside)+'">交前</button> <button type="button" data-qside="1" aria-pressed="'+(!!v.qside)+'">交后</button></div>':'')+
  '<div class="sides">'+group(j.birth,'生辰 · 长期',j.rows.slice(0,5))+group(j.ask,'问事 · 当前',j.rows.slice(5))+'</div><p class="fine">点击各门查看取法、保留意见和原篇。四向标签是本系统的解读规则，古籍用于核对排法与意象。</p></section>':'';
  return groups+cycles(v,r)+'<details class="paper reviewNote"><summary>这首判词如何写成<small>'+V.label[r.dir]+' · '+r.theme+'象</small></summary>'+
- '<p>'+m.name+' · '+m.rule[0]+'　'+m.rule[1]+'</p><p>'+m.basis+m.limit+'</p>'+sources(m.refs)+
- '<p>先定行动方向，再以'+r.theme+'为通篇意象，按'+r.topic+'收句。'+(j?'会判的景物取自生辰主参，行动方向依问事组，其他门类分别列出。':'')+'词谱由场景、主语和述语组合，共含 5,120 种七言候选句。偶句按普通话近韵收束，不拘近体平仄。</p><p class="fine">吉、平、阻、变代表宜进、宜守、宜缓与宜转，仅作文学取象。诗句及条件由本站编写。下方传统排盘保留原版的逐项对读。</p></details>';
+ '<p>'+m.name+' · '+m.rule[0]+'　'+m.rule[1]+'</p><p>'+m.basis+m.limit+'</p>'+sources(m.refs)+window.MingInquiry.basis(r)+
+ '<p>先定行动方向，再以'+r.theme+'为通篇意象，按'+r.topic+'收句。'+(j?'会判的景物取自生辰主参，行动方向依问事组，其他门类分别列出。':'')+'词谱由场景、主语和述语组合，共含 5,120 种七言候选句。偶句按普通话近韵收束，不拘近体平仄。</p><p class="fine">进、守、缓、变为四种行动比喻，仅作文学取象。诗句及条件由本站编写。下方传统排盘保留原版的逐项对读。</p></details>';
 }
 function extraText(r){
  const j=r.joint,t=r.period;

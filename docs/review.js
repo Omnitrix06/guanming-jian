@@ -7,10 +7,11 @@ const node=typeof module==='object';
 const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):root.MingArts;
 const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
+const O=node?require('./occasion.js'):root.MingOccasion;
 const {Solar,LunarUtil:L}=node?require('./assets/lunar.js'):root;
 const elements='木火土金水',el=b=>L.WU_XING_GAN[b]||L.WU_XING_ZHI[b],step=(x,n)=>elements[(elements.indexOf(x)+n+5)%5];
 const relative=(x,y)=>(elements.indexOf(y)-elements.indexOf(x)+5)%5;
-const label={进:'吉 · 宜进',守:'平 · 宜守',缓:'阻 · 宜缓',变:'变 · 宜转'};
+const label={进:'宜进',守:'宜守',缓:'宜缓',变:'宜转'};
 const sw=s=>s.split(' ');
 const rules={
  zi:['月令与根气','月令先看本气透干，再看其余藏干。对照同类根气与印比，综合审慎取向。'],
@@ -61,15 +62,15 @@ function natal(c){
  const season=[e,support].includes(el(hid[0])),root=roots.length>0,aid=help.length>0;
  // 三个判据独立列示，避免把字数等同于力量。
  const strong=season&&root&&aid,weak=!season&&(!root||!aid);
- const level=strong?'偏强':weak?'偏弱':'强弱参见';
- const consider=strong?[step(e,1),step(e,2)]:weak?[support,e]:[];
+ const level=p.length<4?'三柱暂参':strong?'偏强':weak?'偏弱':'强弱待辨';
+ const consider=p.length<4?[]:strong?[step(e,1),step(e,2)]:weak?[support,e]:[];
  const clash=c.matches.some(t=>t.type==='相冲'&&t.id.includes(p[2].z));
- const dir=clash?'变':weak?'缓':strong?'进':'守';
- const name=god==='比肩'||god==='劫财'?god+'当令线索':god+'格候选';
- const relation=shown.length?'透出'+shown.join('、'):'未透，暂取本气'+pick;
+ const dir=clash?'变':p.length<4?'守':weak?'缓':strong?'进':'守';
+ const name=!shown.length?god+'本气线索':god==='比肩'||god==='劫财'?god+'透干线索':god+'格候选';
+ const relation=shown.length?(shown[0]===hid[0]?'本气见透，透干有':'本气未透，余气见')+shown.join('、'):'未透，暂取本气'+pick;
  const report=m.z+'月藏'+m.hidden+'，'+relation+'。'+pick+'对'+c.dm+'为'+god+'，列作'+name+'。';
  const why='月令本气'+hid[0]+el(hid[0])+(season?'生扶':'不生扶')+'日主，同类根在'+(roots.map(v=>v.z).join('、')||'所见各支中未显')+'，印比透干'+(help.map(s=>s.g).join('、')||'未见')+'。';
- const use=strong?'扶抑思路先看'+consider[0]+'泄秀，再看'+consider[1]+'耗身。':weak?'扶抑思路先看'+support+'生身，再看'+e+'帮身。':'令、根、助未同向，暂不指定喜用。';
+ const use=p.length<4?'时柱未详，先读前三柱，不定喜用。':strong?'扶抑思路先看'+consider[0]+'泄秀，再看'+consider[1]+'耗身。':weak?'扶抑思路先看'+support+'生身，再看'+e+'帮身。':'令、根、助未同向，暂不指定喜用。';
  return {name,report,why,level,use,consider,dir,clash,theme:e,brief:c.dm+e+'日主，'+level+'。'+(clash?'日支遇冲，先看变化。':use),unknown:p.length===3};
 }
 function addPeriod(v,c,side=0){
@@ -148,7 +149,7 @@ function judge(c,topic,original){
    const changed=A.najia(y,c.dm),after=pair(changed.rows[n.shi].e,changed.rows[n.ying].e);
    const moving=moves.includes(n.shi)||moves.includes(n.ying);
    const dir=moving&&start.dir!==after.dir?'变':start.dir;
-   return out(dir,a.e,'世为'+a.b+a.e+'，应为'+b.b+b.e+'。'+start.relation+'，'+start.reason+'。',moving?'世应有动，原爻位变后为'+after.relation+'，取“'+after.dir+'”作后续参考。':'世应未动，保持本卦的世应关系。未另取用神与应期。');
+   return out(dir,a.e,'世为'+a.b+a.e+'，应为'+b.b+b.e+'。'+start.relation+'，'+start.reason+'。',moving?'世应有动，原爻位变后为'+after.relation+'，取“'+after.dir+'”作后续参考。':'世应未动，保持本卦的世应关系。未作应期推断。');
  }
  if(id==='dun'){
   const door=r.brief.split(' · ')[2],row=r.tables[0].rows.find(a=>a[3]===door);
@@ -201,9 +202,16 @@ function read(c,v,topic='综合',side=0){
  const period=(!c.art||c.art==='zi')?addPeriod(v,c,side):null;
  const move=modes[dir],action=counsel(topic,dir);
  const overview=basis+move;
- const seed=[main.id,main.brief,topic,dir,theme,main.basis,joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
+ // 校订“强弱待辨”的措辞时，已存完整四柱的选句顺序保持不变。
+ const seed=[main.id,main.brief,topic,dir,theme,main.basis.replace('强弱待辨','强弱参见'),joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
  const poetry=Ink.compose({theme,dir,topic,seed,size:v.size||4,voice:joint?joint.birth.a.basis:main.basis,condition,move,action,source:main.id,turn:joint?main.basis:main.rule[1]});
- return {...raw,...poetry,brief:joint?'长期 · '+joint.birth.dir+'　当下 · '+joint.ask.dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
+ const result={...raw,...poetry,brief:joint?'长期 · '+joint.birth.dir+'　当下 · '+joint.ask.dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
+ result.occasion=O.interpret(result,c,v);
+ const detail=result.occasion.detail;
+ if(detail)result.lines=result.lines.map(line=>line.slot<6?line:{
+   ...line,tag:'自述 · '+detail.labels[0],text:detail.closing[line.slot-6]
+ });
+ return result;
 }
 const api={read,all,judge,compare,natal,addPeriod,rules,refs,label,counsel};
 if(node)module.exports=api;else root.MingReview=api;

@@ -81,7 +81,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=7';
+     tag.src=name+'.js?v=8';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -135,7 +135,7 @@
       openCard({...sample,art:'zi',size,quest,at:quest,sex:1,yao:[7,7,7,9,8,8]},topic,0,true);
     },
     submit:(options,topic)=>{
-     if(joint)return openCard(options,topic,0,false);
+     if(joint)return openCard({...options,occasion:active&&topic===state.topic&&S.stamp(options)===S.stamp(ask?session.birth:base)?v.occasion:undefined},topic,0,false);
      if(active)return openCard({...v,...options},topic,state.side,state.sample);
      remember(options);state.topic=topic;market.talk(false);$('choose').innerHTML=topics(false);
     }});
@@ -151,7 +151,7 @@
  }
  function viewSingle(id){
    const v=state.result.input,m=A.method(id),b=m.ask?v.quest:v;
-   const item={year:b.year,month:b.month,day:b.day,lunar:b.lunar,hour:b.hour,minute:b.minute,art:id,size:v.size,sex:v.sex,at:v.at,...(m.coins?{yao:v.yao}:{})};
+   const item={year:b.year,month:b.month,day:b.day,lunar:b.lunar,hour:b.hour,minute:b.minute,art:id,size:v.size,sex:v.sex,at:v.at,occasion:v.occasion,...(m.coins?{yao:v.yao}:{})};
    state.returnTo={v,side:state.side,sample:state.sample};
    openCard(item,state.topic,m.ask?v.qside||0:state.side,state.sample,true);
  }
@@ -222,7 +222,8 @@
    session[old.ask?'question':'birth']=record;
    const v={...(m.ask?(session.question||currentClock()):session.birth),...settings,art:id};
    if(m.coins)v.yao=coinValues();
-   if(wasReading&&state.sample)return openSample(id,state.topic);
+   if(wasReading&&old.ask===m.ask)v.occasion=state.result.input.occasion;
+   if(wasReading&&state.sample)return openSample(id,state.topic,v.occasion);
    const ready=(v.hour!==null||m.optional)&&(!m.coins||v.yao.every(Boolean));
    if(wasReading&&old.ask===m.ask&&ready)return openCard(v,state.topic,0,false);
    setup(id,v);showHome();
@@ -233,14 +234,14 @@
     '<button type="button" data-play="'+m.id+'" aria-pressed="'+(session.art===m.id)+'"><span>'+pad(m.rank)+'</span><span><strong>'+m.name+'</strong><small>'+m.tip+'</small></span></button>').join('')+'</section>').join('');
    dialog('十门推演','<div class="methods">'+groups+'</div><p class="fine">'+(reading.hidden?'选择门类后填写日期或卦爻。':state.sample?'正在查看示例，切换后将显示该门示例。':'同组会沿用当前时间。需要补充卦爻或时辰时，将返回填写页。')+'生辰与问事时间分开记录。</p>');
  }
- function openSample(id,topic='综合'){
+ function openSample(id,topic='综合',occasion){
    const m=A.method(id),v={...(m.ask?{year:2020,month:3,day:22,lunar:false,hour:3,minute:0}:sample),art:m.id};
    if(m.coins)v.yao=[7,7,7,9,8,8];
    if(id!==session.art){
      session[selectedArt().ask?'question':'birth']=input();
      setup(m.id,(m.ask?session.question:session.birth)||(m.ask?currentClock():sample));
    }
-   openCard({...v,size:settings.size,sex:settings.sex,at:settings.at||currentClock()},topic,0,true);
+   openCard({...v,occasion,size:settings.size,sex:settings.sex,at:settings.at||currentClock()},topic,0,true);
  }
  function artsDetails(r){
    const m=resultArt();
@@ -321,6 +322,7 @@
    $('notice').hidden=true;
    if(!keep)state.returnTo=null;
    v={edition:4,size:4,at:currentClock(),...v};
+   if(v.occasion)v.occasion=window.MingOccasion.select(v.occasion,topic)?.code;
    if(v.quest){v.qside=v.qside===1?1:0;if(!sample){session.question=v.quest;fillCoins(v.yao)}}
    const result=A.calculate(v);
    if(v.quest){
@@ -390,7 +392,7 @@
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p></article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p></article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
@@ -455,10 +457,10 @@
    dialog('排盘与版本说明',`
    <h3>排盘约定</h3><p>输入北京时间，公历范围为 1901 至 2099 年。公农历切换保留同一天，农历闰月单列。以立春交节换年，十二节交节换月，零时换日。晚子时日柱按当天，时干按次日推。没有校正真太阳时或历史夏令时。交节时刻以本地历法库的计算值为准。</p>
    <p>四柱、禄命与节令可省略时辰。影响结果的节气在所选时段交接时，可切换前后两盘。紫微按农历年排本命，七政采用回归黄道。后五门以问事时间起盘或记录卦爻。各门取法详见判词下方。</p>
-   <p class="fine">判词与解读均为系统拟作，古籍链接供查考。相同的盘与所问会得到相同的结果。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰仅在本机处理，只有点击收藏才会保存在当前浏览器。点击外部书目需联网。</p>
+   <p class="fine">判词与解读均为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只影响随笺赠言、末两句解读和分题对读，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制与存图会包含自述近况。点击外部书目需联网。</p>
    <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，题字采用 Ma Shan Zheng。<button type="button" data-action="licenses">查看开源许可</button></p>`);
  }
- const key=rec=>[rec.v.art||'zi',rec.v.year,rec.v.month,rec.v.day,rec.v.lunar,rec.v.hour,rec.v.minute,rec.v.yao?.join(''),rec.topic,rec.side,rec.v.edition||3,rec.v.size||4,JSON.stringify(rec.v.quest),rec.v.qside||0,rec.v.sex,rec.v.edition===4&&rec.v.art==='zi'?JSON.stringify(rec.v.at):''].join('/');
+ const key=rec=>[rec.v.art||'zi',rec.v.year,rec.v.month,rec.v.day,rec.v.lunar,rec.v.hour,rec.v.minute,rec.v.yao?.join(''),rec.topic,rec.side,rec.v.edition||3,rec.v.size||4,JSON.stringify(rec.v.quest),rec.v.qside||0,rec.v.sex,rec.v.edition===4&&rec.v.art==='zi'?JSON.stringify(rec.v.at):'',JSON.stringify(rec.v.occasion||null)].join('/');
  const current=()=>({v:state.result.input,topic:state.topic,side:state.side,sample:state.sample});
  function saved(){
    try{
@@ -485,15 +487,16 @@
    let html=opened.length?'<p class="fine">收藏只保存在当前浏览器。点开可重读，移除后不再留存。</p>':'<p>还没有收藏的命笺。</p><p class="fine">生成后点击「收藏」，就能在这里重新打开。收藏仅保存在本机当前浏览器。</p>';
    opened.forEach((x,i)=>{
      try{
-       const a=A.calculate(x.v), c=a.charts[x.side]||a.charts[0],title=loadingName(x.v)+' · '+readVersion(c,x.v,x.topic,x.side).title;
-       html+='<div class="entry"><button type="button" data-load="'+i+'"><strong>'+title+' · '+x.topic+(x.sample?'（示例）':'')+'</strong><span class="fine">'+c.solar+'　'+c.time+(a.change?(x.side?' 交节后':' 交节前'):'')+'</span></button><button type="button" aria-label="移除'+title+'" data-delete="'+i+'">'+icon('remove')+'</button></div>';
+       const a=A.calculate(x.v), c=a.charts[x.side]||a.charts[0],r=readVersion(c,x.v,x.topic,x.side),title=loadingName(x.v)+' · '+r.title;
+       const nearby=r.occasion?.detail?' · '+window.MingInquiry.label(r.occasion.detail):'';
+       html+='<div class="entry"><button type="button" data-load="'+i+'"><strong>'+title+' · '+x.topic+nearby+(x.sample?'（示例）':'')+'</strong><span class="fine">'+c.solar+'　'+c.time+(a.change?(x.side?' 交节后':' 交节前'):'')+'</span></button><button type="button" aria-label="移除'+title+'" data-delete="'+i+'">'+icon('remove')+'</button></div>';
      } catch{html+='<div class="entry">旧记录无法读取<button data-delete="'+i+'">移除</button></div>'}
    });
    dialog('我的命笺',html);
  }
  function textCard(){
    const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
  async function copy(){
    const text=textCard();
@@ -522,8 +525,10 @@
      if(text)lines.push(text);return lines;
    }
    const paragraphs=r.lines.map(s=>wrap(s.text)),lead=wrap('总批　'+r.overall);
+   const later=window.MingInquiry.body(r).map(s=>wrap(s));
+   const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
-   canvas.width=1080;canvas.height=831+extra+(paragraphs.flat().length+lead.length)*49+r.lines.length*100;
+   canvas.width=1080;canvas.height=831+extra+tail+(paragraphs.flat().length+lead.length)*49+r.lines.length*100;
    const H=canvas.height;
    const draw=(s,x,y,f,c=ink,align='center')=>{ctx.textAlign=align;ctx.font=f;ctx.fillStyle=c;ctx.fillText(s,x,y)};
    ctx.fillStyle='#fffaee';ctx.fillRect(0,0,1080,H);
@@ -552,6 +557,13 @@
      for(const line of paragraphs[i]){draw(line,95,y,'30px'+sans,'#374943','left');y+=49}
      y+=45;
    }
+   if(later.length){
+     ctx.fillStyle='#b49054';ctx.fillRect(95,y-34,890,2);
+     y+=18;
+     for(const [i,rows] of later.entries())for(const line of rows){
+       draw(line,95,y,'30px'+sans,i===1?red:ink,'left');y+=49;
+     }
+   }
    draw('系统拟作    ·    传统文化赏读',540,H-83,'26px'+sans,dim);
    const a=document.createElement('a');a.download='观命笺_'+loadingName(state.result.input)+'_'+r.title+'_'+r.topic+'.png';
    a.href=canvas.toDataURL('image/png');document.body.append(a);a.click();a.remove();
@@ -559,7 +571,18 @@
    }catch{tell('图片生成失败，请试试复制全文。')}
  }
  const sample={year:1998,month:4,day:10,lunar:false,hour:9,minute:30};
- const actions={landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
+ function applyContext(value){
+   if(drawer.open)drawer.close();
+   const v=state.result.input;
+   if(value)v.occasion=value;else delete v.occasion;
+   if(state.returnTo)state.returnTo.v.occasion=value;
+   render();
+   const target=$('afterword');target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+ }
+ const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
+   forgetDetail:()=>applyContext(null),
+   seeBasis:()=>{const section=reading.querySelector('.reviewNote');section.open=true;section.querySelector('.origins').scrollIntoView({block:'start'})},
+   landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
    classic:()=>{state.result.input.edition=3;state.result.input.size=4;render()},
@@ -590,6 +613,7 @@
      setup(session.art,v);
    });
    if(topic){
+     if(!reading.hidden&&topic!==state.topic){delete state.result.input.occasion;if(state.returnTo)delete state.returnTo.v.occasion}
      state.topic=topic;
      market.talk(false);
      if(!reading.hidden){
@@ -614,6 +638,10 @@
  setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});
  showHome();
  const openIndex=async()=>{
+   if(location.hash==='#example'&&!drawer.open&&await demand('chart',['zi'])){
+     openSample('zi','事业');
+     actions.askDetail();
+   }
    if(location.hash==='#books'&&!$('shelf').open&&await demand('books'))window.openCatalog('top');
    if(location.hash==='#methods'&&!drawer.open)methods();
    if(location.hash==='#joint'&&!drawer.open&&await demand('chart',['joint']))configure(true);
