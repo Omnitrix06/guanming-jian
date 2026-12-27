@@ -4,6 +4,7 @@
  const $=id=>document.getElementById(id);
  const pad=n=>String(n).padStart(2,'0');
  const icons={
+  chat:'M6 4h12q3 0 3 3v8q0 3-3 3h-7l-6 4v-4q-2 0-2-3V7q0-3 3-3ZM7 9h10M7 13h6',
   landscape:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 16l5-6 6 8m-2-3 4-5 5 7M14 6.6a1.5 1.5 0 1 0 .01 0',
   single:'M5 21q2 0 2-2V5a2 2 0 0 0-4 0v14q0 2 2 2h14q2 0 2-2V5q0-2-2-2H5M11 7v9m4-9v6m3-6v8',
   joint:'M8 2h8l6 6v8l-6 6H8l-6-6V8ZM12 6a6 6 0 1 0 .01 0ZM12 6a3 3 0 0 1 0 6 3 3 0 0 0 0 6M12 9h.01M12 15h.01',
@@ -41,16 +42,15 @@
  $('halo').innerHTML=ring(288,.8)+ring(267,1.5)+ticks+ring(247,.8)+ring(242,.8)+filigree;
  const picture=()=>document.body.classList.contains('inkWash')?$('ink'):$('qing');
  function landscape(){
+   if(reading.hidden)return market.scenes();
    const muted=document.body.classList.toggle('inkWash');
-   const b=document.querySelector('[data-action="landscape"]');
-   b.title='切换到'+(muted?'青绿千山':'淡墨松鹤');
-   b.setAttribute('aria-label',b.title);
    const image=document.querySelector('.verse img');
    if(image)image.src=picture().src;
    tell(muted?'淡墨松鹤':'青绿千山');
  }
  const state={lunar:false,topic:'综合',result:null,side:0,sample:false};
  const reading=$('reading'), drawer=$('drawer'), STORE='guanming.cards.v1';
+ const market=window.MingStall.init({dialog,tell,topic:()=>state.topic});
  let timer;
  function tell(message) {
    clearTimeout(timer);
@@ -87,7 +87,7 @@
     submit:(options,topic)=>{
      if(joint)return openCard(options,topic,0,false);
      if(active)return openCard({...v,...options},topic,state.side,state.sample);
-     remember(options);state.topic=topic;$('choose').innerHTML=topics(false);
+     remember(options);state.topic=topic;market.talk(false);$('choose').innerHTML=topics(false);
     }});
  }
  function chooseSize(n){
@@ -256,6 +256,8 @@
  }
  function showHome(){
    $('notice').hidden=true;
+   $('scenery').textContent='换景';
+   market.talk(false);
    document.body.classList.remove('readMode');
    guideItems=[];
    reading.hidden=true;
@@ -281,6 +283,7 @@
    $('home').hidden=true;
    reading.hidden=false;
    document.body.classList.add('readMode');
+   $('scenery').textContent='换画';
    render();
    reading.focus({preventScroll:true});
    window.scrollTo(0,0);
@@ -320,7 +323,7 @@
    const m=resultArt(),v=state.result.input,joint=!!v.quest;
    const back=state.returnTo?'<button type="button" class="switch" data-action="backJoint">返回会判</button>':'<button class="switch" type="button" data-action="'+(joint?'joint':'methods')+'" aria-haspopup="dialog">'+(joint?'十门会判 · 重排':m.name+' · 换一门 ▾')+'</button>';
    reading.innerHTML=`<div class="tools"><div class="leftTools"><button type="button" data-action="${joint?'joint':'home'}">${icon('edit')}${state.sample?'填写':'修改'}${joint?'会判':m.ask?'问事':'生辰'}</button>
-    ${joint?'<button class="switch" type="button" data-action="home">返回单门</button>':back}</div>
+    ${joint?'<button class="switch" type="button" data-action="home">'+(document.body.classList.contains('atStall')?'返回卦摊':'返回单门')+'</button>':back}</div>
     <div class="actions"><button type="button" data-action="favorite">${icon('save')}<span id="favorite">收藏</span></button>
     <button type="button" data-action="copy">${icon('copy')}复制全文</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
     ${split}<div class="resultGrid"><section class="paper verse">
@@ -337,6 +340,11 @@
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
     ${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p></article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
+   if(document.body.classList.contains('atStall')){
+     const title=reading.querySelector('.notes h2');
+     title.innerHTML='<span class="hostPortrait"><img alt=""></span>道长解笺<small>松风道人</small>';
+     title.querySelector('img').src=$('stall').src;
+   }
    readingGuide();
    markFavorite();
  }
@@ -500,7 +508,7 @@
  const sample={year:1998,month:4,day:10,lunar:false,hour:9,minute:30};
  const actions={landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
-   options:()=>configure(false),joint:()=>configure(true),
+   options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
    classic:()=>{state.result.input.edition=3;state.result.input.size=4;render()},
    backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').scrollIntoView()},
    jump:()=>{const pane=$('meeting')||reading.querySelector('details');pane.open=true;pane.scrollIntoView({block:'start'})},
@@ -520,6 +528,7 @@
    });
    if(topic){
      state.topic=topic;
+     market.talk(false);
      if(!reading.hidden){
        const was=Array.from(reading.querySelectorAll('details'),d=>d.open);
        render();
