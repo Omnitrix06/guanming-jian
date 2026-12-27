@@ -88,6 +88,10 @@ function calculate(v){
    Object.assign(c,{art:m.id,yao:m.coins?[...v.yao]:null,term:ja(prev),j,qi:ja(l.getPrevQi()),hou:Math.min(2,Math.max(0,Math.floor(3*(t-start)/(stop-start)))),
     yearStem:l.getYearGan(),yearBranch:l.getYearZhi(),month:l.getMonth(),day:l.getDay(),h:z.indexOf(c.pillars[3]?.z),
     utc:Date.UTC(year,month-1,day,(v.hour??0)-8,v.minute??0)});
+   if(m.id==='base'&&!a.change){
+     const last=Math.min(2,Math.max(0,Math.floor(3*(end.getSolar().getJulianDay()-start)/(stop-start))));
+     if(last!==c.hou)c.houEnd=last;
+   }
  });
  return a;
 }
@@ -110,15 +114,19 @@ const seasons=twos('冬阳一线透疏林 雪尽溪桥雁影低 冰深泉底动�
 function base(c,topic){
  const p=c.pillars[1],e=p.zhi,order=[0,1,4,3,2].map(i=>ph[(ph.indexOf(e)+i)%5]),q=c.hou;
  const names=['初候','二候','三候'],images=L.WU_HOU.slice(3*c.j,3*c.j+3),status='旺相休囚死';
- return {title:c.term+'物候',brief:c.term+' · '+names[q]+' · '+images[q],
- overall:c.term+'在'+c.m+'月，按月支取'+e+'当令，'+order[1]+'相。日干'+c.dm+'属'+c.elem+'，在这套时令表中居“'+status[order.indexOf(c.elem)]+'”。可借眼下的物候“'+images[q]+'”想一想自己的节奏。',
+ const other=c.houEnd,both=other!=null;
+ const view=both?names[q]+'“'+images[q]+'”与'+names[other]+'“'+images[other]+'”':names[q]+' · '+images[q];
+ const span=c.time==='时辰不详'?'当天':'该分钟';
+ const change=span+'跨越估算的候界，'+view+'均有可能。';
+ return {title:c.term+'物候',brief:c.term+' · '+view,
+ overall:c.term+'在'+c.m+'月，按月支取'+e+'当令，'+order[1]+'相。日干'+c.dm+'属'+c.elem+'，在这套时令表中居“'+status[order.indexOf(c.elem)]+'”位。'+(both?change:'可借眼下的物候“'+images[q]+'”想一想自己的节奏。'),
  lines:[line(c.term,[seasons[c.j],c.term+'之后渐入'+terms[(c.j+1)%24]+'。四时缓缓相接，为下一段做准备时，也给眼前的事留出收尾的工夫。']),
- line(names[q]+' · 物候',[
+ both?line('候界 · 物候',['一日风光两候分',change+'不指定其中一候。']):line(names[q]+' · 物候',[
  ['小径初闻履迹轻','最早的变化常常很小。把一个刚刚出现的迹象记下来，过几天再看看它的去向。'],
  ['一川渐满半篙深','事情正在成形。回看最初的打算，选出一件已经可以着手的事。'],
  ['风到前溪又一程','这一节已走过大半。收好用得上的经验，给下个阶段空出时间。']][q],'古人记此候为“'+images[q]+'”。'),
  element(e,c.m+'月 · '+e+'旺','依月支取当令之象。'),closing(c.elem,topic,'base','日干'+c.dm)],
- tables:[table('节内三候','候序 物候 进度',images.map((x,i)=>[names[i],x,i===q?'此时':i<q?'已过':'将至'])),table('五行时令','旺 相 休 囚 死',[order])],
+ tables:[table('节内三候','候序 物候 进度',images.map((x,i)=>[names[i],x,both&&(i===q||i===other)?'可能':i===q?'此时':i<q?'已过':'将至'])),table('五行时令','旺 相 休 囚 死',[order])],
  note:'据相邻节气交接时刻将这一节气等分三段，近似划候。物候用历法库所列传统名称，不能代表当地实况。寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。旺相休囚死是时令术语，不涉及人的安危。末句取日干五行。'};
 }
 

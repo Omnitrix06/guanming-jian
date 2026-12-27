@@ -1,4 +1,8 @@
-/* 近况只在解笺页出现。 */
+/* 会判时钟与近况 */
+.followClock{display:flex;align-items:center;gap:9px;cursor:pointer;margin:12px 0 14px;color:var(--jade);font-weight:600}
+.followClock input{width:17px;height:17px;accent-color:var(--jade)}
+#vIndependent:not([hidden]){margin-bottom:16px}
+.calendarCodes{padding:12px;background:#f5eddc;color:#634122}
 .groupWhy{margin:0 0 16px;color:#335d50}
 .groupWhy summary{display:list-item;font-size:.95rem;cursor:pointer}
 .notes .readThread{margin:0 0 19px;border-left:3px solid #b48a47;padding:3px 0 3px 12px;font-size:.93rem}

@@ -82,8 +82,9 @@ function addPeriod(v,c,side=0){
  const reading=G.calculate(at);
  const same=(a,b)=>a&&b&&['year','month','day','hour','minute'].every(k=>a[k]===b[k]);
  const linked=!!v.quest&&same(G.convert(at,false),G.convert(v.quest,false));
- const selected=reading.change&&(linked?v.qside:v.pside)===1?1:0;
- const target=reading.charts[selected];
+ const turn=reading.change||A.calculate({...at,art:'base'}).change||null;
+ const selected=turn&&(linked?v.qside:v.pside)===1?1:0;
+ const target=reading.charts[selected]||reading.charts[0];
  const [year,month]=target.pillars;
  const impact=(title,code)=>{
    const g=code[0],b=code[1],a=G.relation(c.dm,g).god,flag=G.links([c.pillars[2].z,b])[0];
@@ -92,8 +93,18 @@ function addPeriod(v,c,side=0){
  const annual=impact('流年',year.g+year.z),monthly=impact('流月',month.g+month.z);
  const born=G.convert(v,false),targetDate=G.convert(at,false);
  const targetStamp=target.solar+' '+target.time.slice(0,5)+(selected?':59':':00');
- const result={p,annual,monthly,linked,turn:reading.change||null,selected,date:targetStamp.slice(0,16),monthSpan:target.prev+'至'+target.next,steps:[]};
- if(c.time==='时辰不详'||v.hour===null||![0,1].includes(v.sex)){
+ const result={p,annual,monthly,linked,turn,selected,date:targetStamp.slice(0,16),monthSpan:target.prev+'至'+target.next,steps:[]};
+ const unknown=c.time==='时辰不详'||v.hour===null;
+ const hm=v=>[v.hour,v.minute].map(x=>String(x).padStart(2,'0')).join(':');
+ const before=target.solar<c.solar||(!unknown&&target.solar===c.solar&&
+   (hm(at)<hm(v)||(hm(at)===hm(v)&&turn&&selected<side)));
+ if(before||(unknown&&target.solar===c.solar)){
+  result.calendarOnly=true;
+  result.info=(before?'参看时刻早于出生。':'参看与出生同日，生时未明，先后待定。')+'仅列历法干支，不作个人行运解读。';
+  for(const row of [annual,monthly]){row.meaning='';row.note=''}
+  return result;
+ }
+ if(unknown||![0,1].includes(v.sex)){
   result.info=v.hour===null?'生时未知，未推起运时刻。':'未选传统排运参数，保留流年、流月，不排十年运。';return result;
  }
  const birth=Solar.fromYmdHms(born.year,born.month,born.day,v.hour,v.minute,side?59:0);
@@ -104,7 +115,7 @@ function addPeriod(v,c,side=0){
  const active=steps.filter(t=>t.stamp<=targetStamp).at(-1);
  result.info=(v.sex?'男命':'女命')+'，'+(yun.isForward()?'顺行':'逆行')+'。起运间隔约'+yun.getStartYear()+'年'+yun.getStartMonth()+'月'+yun.getStartDay()+'日'+yun.getStartHour()+'小时，首次交运在 '+start.toYmdHms().slice(0,16)+'。';
  if(active)result.decade=impact('大运',active.code);
- else result.info+=targetStamp<birth.toYmdHms()?'参看时刻早于出生，仅显示历法对照。':'参看时刻尚未起运。';
+ else result.info+='参看时刻尚未起运。';
  result.steps=steps.map(t=>({...t,current:t===active}));
  return result;
 }
@@ -139,7 +150,7 @@ function judge(c,topic,original){
  }
  if(id==='base'){
   const rank=r.tables[1].rows[0].indexOf(c.elem);
-  return out('进进守缓缓'[rank],p[1].zhi,c.term+'，'+c.m+'月'+p[1].zhi+'当令，'+c.dm+c.elem+'处于“'+'旺相休囚死'[rank]+'”位。'+r.tables[0].rows[c.hou][1]+'是本候的传统物象。','月支看季节，一项时令不能代替四柱中根气与援助的合看。');
+  return out('进进守缓缓'[rank],p[1].zhi,c.term+'，'+c.m+'月'+p[1].zhi+'当令，'+c.dm+c.elem+'处于“'+'旺相休囚死'[rank]+'”位。'+(c.houEnd!=null?'所给时段跨候，'+r.brief+'，两候并列。':r.tables[0].rows[c.hou][1]+'是本候的传统物象。'),'月支看季节，一项时令不能代替四柱中根气与援助的合看。');
  }
  if(['yi','mei','liuyao'].includes(id)){
    const {bits:x,change:y,moves}=A.cast(id==='mei'?A.timeHex(c):c.yao),one=gua(x),two=gua(y);
@@ -192,6 +203,9 @@ function compare(list,topic){
 }
 function all(v,topic='综合',side=0,qside=0){
  if(v.hour===null||!v.quest||v.quest.hour===null)throw Error('十门会判需要出生与问事的完整时间。');
+ const civil=x=>{const d=G.convert(x,false);return Date.UTC(d.year,d.month-1,d.day,x.hour,x.minute)};
+ const lag=civil(v.quest)-civil(v);
+ if(lag<0||(!lag&&side>qside&&A.calculate({...v,art:'base'}).change))throw Error('问事不可早于出生，请核对交节前后。');
  const rows=[],originals=[],charts=[];
  let turn=null,birthTurn=null;
  for(const m of A.methods){

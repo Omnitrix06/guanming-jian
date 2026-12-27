@@ -19,6 +19,7 @@ function getClock(id){
 const picker=(id,name,items,i)=>'<label class="vField">'+name+'<select id="'+id+'">'+items.map((s,k)=>'<option '+(k===i?'selected':'')+'>'+s+'</option>').join('')+'</select></label>';
 function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,ask}){
  const time=joint||!ask;
+ const separate=joint&&v.at&&(v.quest||v.independent)&&stamp(v.at)!==stamp(q);
  const setSex=picker('vSex','传统排运参数',['不排大运','女命','男命'],v.sex===0?1:v.sex===1?2:0);
  const length=picker('vLength','判词篇幅',['四句 · 短笺','八句 · 长笺'],v.size===8?1:0);
  const choose=picker('vTopic','所问之事',G.topics,G.topics.indexOf(topic));
@@ -26,7 +27,9 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
  '<form id="vForm">'+
  (joint?'<div class="vLead"><p>生辰看长线，问事看当下。</p><button type="button" id="jointExample">查看会判示例</button></div>'+
  '<div class="vPair clocks">'+clock('vBirth','出生时刻',birth)+'<div>'+clock('vAsk','问事时刻',q)+'<button type="button" class="play" id="vNow">用当前时间</button></div></div>'+
- '<p class="fine">两项均填公历北京时间，行运参看问事时刻。</p>':
+ '<p class="fine">两项均填公历北京时间。交节所在分钟可在结果页选择交前或交后。</p>'+
+ '<label class="followClock"><input id="vFollow" type="checkbox" '+(separate?'':'checked')+'>行运参看问事时刻</label>'+
+ '<div id="vIndependent" '+(separate?'':'hidden')+'>'+clock('vAt','独立参看时刻',v.at||q)+'</div>':
  '<p class="fine">篇幅只改变叙述详略。'+(time?'四柱子平可按选定时刻查看流年、流月与十年运。':'问事盘沿用填写的时刻和卦象。')+'</p>')+
  '<div class="vPair'+(time?' withSex':'')+'">'+length+choose+(time?setSex:'')+'</div>'+
  (time?'<p class="fine">排运参数用于确定大运顺逆。不排大运时仍可看流年和流月。</p>':'')+
@@ -36,6 +39,8 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
  '<p id="vError" role="alert"></p><button type="submit" class="primary"><span></span>'+(joint?'生成会判':'应用设置')+'<span></span></button></form>');
  const fail=message=>{$('vError').textContent=message;$('vError').scrollIntoView({block:'nearest'})};
  if(joint){
+  const follow=()=>{$('vAt').disabled=$('vIndependent').hidden=$('vFollow').checked};
+  $('vFollow').onchange=follow;follow();
   $('vNow').onclick=()=>$('vAsk').value=stamp(now());
   $('jointExample').onclick=()=>{close();sample($('vTopic').value,$('vLength').selectedIndex?8:4)};
   const showCast=()=>{
@@ -62,8 +67,12 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
       if(!yao.every(x=>[6,7,8,9].includes(x)))return fail('请点击模拟掷钱，或填齐六个爻值。');
       const quest=getClock('vAsk'),b=getClock('vBirth');
       if(stamp(quest)<stamp(b))return fail('问事时刻不应早于出生时刻。');
-      Object.assign(o,b,{art:'zi',quest,yao,at:quest});
-    }else if(time)o.at=getClock('vAt');
+      const at=$('vFollow').checked?quest:getClock('vAt');
+      Object.assign(o,b,{art:'zi',quest,yao,at,independent:stamp(at)!==stamp(quest)});
+    }else if(time){
+      o.at=getClock('vAt');
+      o.independent=v.quest?stamp(v.quest)!==stamp(o.at):!!v.independent||stamp(v.at)!==stamp(o.at);
+    }
     submit(o,$('vTopic').value);close();
    }catch(error){fail(error.message)}
  };
@@ -83,7 +92,7 @@ function hourChoices(p){
 function periodPoems(t){
  if(!t.readings?.length)return '';
  return '<div class="periodRead" id="periodRead"><h3>行运判词</h3><p>'+t.thread+'</p><div class="periodPoems">'+t.readings.map(x=>'<section><strong>'+x.title+' · '+x.code+'　'+x.god+'</strong><p class="pVerse">'+x.verse.replace('，','，<br>')+'</p><p>'+x.reading+'</p></section>').join('')+'</div>'+
- '<p class="fine">每联按该层干支与本命日干另拟。前句取地支时令，后句借天干十神说事，随参看时间更新。本命正诗保留原样。</p></div>';
+ '<p class="fine">每联按该层干支与本命日干另拟。大运从十神看长线，流年与流月结合地支时令，流月另列近期可做的事，随参看时间更新。本命正诗保留原样。</p></div>';
 }
 function periodSide(t){
  if(!t.turn)return '';
@@ -97,7 +106,8 @@ function cycles(v,r){
  '<div class="natal"><section><h3>月令与格局</h3><p>'+p.report+'</p></section><section><h3>根气与强弱</h3><p>'+p.why+'</p></section><section><h3>扶抑候选</h3><p>'+p.use+'</p></section></div>'+
  '<p class="fine">月令本气生扶、有同类根、印比透干三者俱见，记为偏强。失令且缺根或缺援助，记为偏弱。其余保留两面。'+(p.unknown?'时辰不详，以三柱为底，逐时试排。':'')+'这是便于核对的简化读法，未合化裁格，也不把扶抑候选当成唯一用神。</p>'+sources(V.refs.zi)+hourChoices(p)+
  (t.date?'<div class="periodHeader"><h3>行运对照</h3><button type="button" data-action="options" class="play">调整时刻与排运</button></div><p>'+t.date+'　'+t.monthSpan+'</p>'+periodSide(t)+'<p>'+t.info+'</p>'+periodPoems(t)+
- '<table><thead><tr><th>层次</th><th>干支</th><th>天干十神与五行</th><th>与本命对读</th></tr></thead><tbody>'+[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>'<tr><th>'+x.title+'</th><td>'+x.code+'</td><td>'+x.meaning+'</td><td>'+x.note+'</td></tr>').join('')+'</tbody></table>'+
+ (t.calendarOnly?'<p class="calendarCodes">历法对照　年柱 '+t.annual.code+'　月柱 '+t.monthly.code+'</p>':
+ '<table><thead><tr><th>层次</th><th>干支</th><th>天干十神与五行</th><th>与本命对读</th></tr></thead><tbody>'+[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>'<tr><th>'+x.title+'</th><td>'+x.code+'</td><td>'+x.meaning+'</td><td>'+x.note+'</td></tr>').join('')+'</tbody></table>')+
  (t.steps.length?'<div class="decades">'+t.steps.map(x=>'<span '+(x.current?'class="activeStep"':'')+'><b>'+x.code+'</b>'+x.stamp.slice(0,10)+' 起</span>').join('')+'</div>':'')+
  '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。交节所在分钟可选交前、交后。若与问事时刻相同，两个选择同步。</p>'+sources(V.refs.cycle):'')+'</details>';
 }
@@ -114,7 +124,7 @@ function more(v,r){
 function extraText(r){
  const j=r.joint,t=r.period;
  return [...(j?['','十门对读',j.birth.why,j.ask.why,j.note,...j.rows.map(v=>v.name+' · '+v.dir+'　'+v.basis+v.limit)]:[]),
- ...(t?['','四柱研判',t.p.report,t.p.why,t.p.use,t.date||'',t.turn?t.turn.name+' '+t.turn.at+(t.selected?' 交后':' 交前'):'',t.info||'',...[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>x.title+' '+x.code+' '+x.meaning+' '+x.note)]:[]),
+ ...(t?['','四柱研判',t.p.report,t.p.why,t.p.use,t.date||'',t.turn?t.turn.name+' '+t.turn.at+(t.selected?' 交后':' 交前'):'',t.info||'',...(t.p.options?t.p.options.rows.map(x=>x.from+' – '+x.until+'　'+x.pillar+'　'+x.level+' · '+x.dir):[]),...[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>x.title+' '+x.code+' '+x.meaning+' '+x.note)]:[]),
  ...(r.main?['','对读出处',...(j?j.rows:[r.main]).flatMap(v=>v.refs.map(x=>x.join(' ')))]:[])];
 }
 window.MingStudio={configure,more,extraText,stamp};

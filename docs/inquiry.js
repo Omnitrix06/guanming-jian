@@ -11,7 +11,7 @@ function ask(r,dialog,done){
  dialog('松风道人 · 问'+(r.topic==='综合'?'近况':r.topic),
   '<form id="inquiry"><div class="questionHead"><img alt=""><p>“同盘也有不同的活法。说说眼下的事，贫道再赠两句。”</p></div>'+
   group('caseId',title,scenes,chosen?.caseId)+group('bound','可有一件要顾及的事？（选填）',O.bounds,chosen?.bound??0)+
-  '<p class="fine">近况只用于赠言和解读，原盘和正诗不变。仅在本机处理，收藏、复制或存图时会带上所选内容。</p>'+
+  '<p class="fine">近况只用于赠言和解读，原盘和正诗不变。仅在本机处理，收藏、复制或存图时会带上所选内容。复制全文还包含排盘时间和适用的爻值。</p>'+
   '<div class="askActions">'+btn('close','返回命笺')+'<button class="filled" type="submit">请道长细解</button></div></form>');
  const form=$('inquiry');
  form.querySelector('img').src=window.MingPixel.avatarUrl;
@@ -50,6 +50,7 @@ function body(r){
  const d=r.occasion?.detail;
  const t=r.period,more=[];
  if(t?.p.options)more.push('逐时试排　'+t.p.options.summary+t.p.options.common);
+ if(t?.calendarOnly)more.push('历法对照　'+t.date+'　年柱'+t.annual.code+'　月柱'+t.monthly.code+'。'+t.info);
  if(t?.readings)more.push('行运判词　'+t.date+(t.turn?' · '+t.turn.name+(t.selected?'交后':'交前'):''),...t.readings.map(x=>x.title+'　'+x.verse+x.reading));
  return [...(d?['你说的近况　'+label(d),'因事赠言　'+d.verse,d.bridge+d.advice,...(d.kin?[d.kin]:[])]:[]),...more];
 }

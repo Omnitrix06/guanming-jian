@@ -149,20 +149,27 @@ function interpret(r,c,v){
  const month=seasons['子丑寅卯辰巳午未申酉戌亥'.indexOf(c.m)],place=scenes[r.theme];
  const verse=scene[1]+'，'+month+place+tails[code.bound][i]+'。';
  const origin='上句取“'+scene[0]+'”。下句从'+(j?'生辰':'')+c.m+'月取“'+month+'”，从'+r.theme+'象取“'+place+'”，末三字随'+(code.bound?'“'+bound[0]+'”与':'')+'分题方向而定。';
- const bridge=(j?'生辰取“'+j.birth.dir+'”，问事取“'+j.ask.dir+'”，合看取“'+r.dir+'”。':r.main.name+'从'+r.main.rule[0]+'取“'+r.dir+'”。')+
+ const bridge=(j?'生辰取“'+j.birth.dir+'”，问事取“'+j.ask.dir+'”，合看取“'+r.dir+'”。':r.dir==='待'?'逐时试排有分歧，暂不定向。':r.main.name+'从'+r.main.rule[0]+'取“'+r.dir+'”。')+
   (assessment?(hold?'六爻有变，合看仍缓。':'')+'分题'+(applied==='待'?'暂不定向':'取“'+applied+'”')+'。':'');
  const pair=questions[r.topic][code.caseId],n=r.period?.p;
- const use=!j&&n&&!n.unknown?lens[n.god]:null;
+ const gods=n?.options?[...new Set(n.options.rows.map(row=>row.god))]:n?[n.god]:[];
+ const use=gods.length===1?lens[gods[0]]:null;
+ const lensName=n?.options?'各段共同的'+gods[0]:j?'生辰四柱的'+gods[0]:gods[0];
+ const varying=gods.length>1;
+ const compare=varying?gods.map(g=>'“'+lens[g][0]+'”').join('、'):'';
+ const different=varying?'不同时段的月令线索有'+gods.join('、')+'，可分别从'+compare+'考虑。':'';
  const suggestion=applied==='待'?pair[0]:scene[2+i];
- const hint=use?'从'+n.god+'借“'+use[0]+'”意，'+use[1]+'。':'';
+ const hint=use?'从'+lensName+'借“'+use[0]+'”意，'+use[1]+'。':
+   varying?'时柱未定，可分别想想'+gods.map(g=>lens[g][1]).join('，或')+'。':'';
  const advice=suggestion+hint+bound[2];
- const clue=use?n.name+'，这里读作“'+use[0]+'”。':n?.options?n.options.summary:assessment?assessment.reason:j?j.note:r.main.basis;
- const closing=[clue+(applied==='待'?moves.待:pair[0]),(use?use[2]:moves[applied])+pair[1]];
+ const clue=use?(j?'四柱参看'+n.name:n.options?lensName:n.name)+'，这里读作“'+use[0]+'”。':different||assessment?.reason||j?.note||r.main.basis;
+ const next=use?use[2]:varying?'先核实与'+compare+'有关的现实条件。':moves[applied];
+ const closing=[clue+(applied==='待'?moves.待:pair[0]),next+pair[1]];
  return {...base,detail:{code,labels,verse,origin,bridge,advice,kin,applied,closing}};
 }
 function citations(r){
  const o=r.occasion;
- return [...new Set([...o.methods.flatMap(id=>E.artBooks[id]),...o.refs,...(o.detail?.kin?['zeng','huo']:[])])];
+ return [...new Set([...o.methods.flatMap(id=>E.artBooks[id]),...(r.joint&&o.detail?E.artBooks.zi:[]),...o.refs,...(o.detail?.kin?['zeng','huo']:[])])];
 }
 const api={prompts,bounds,endings,select,interpret,focus,citations};
 if(node)module.exports=api;else root.MingOccasion=api;

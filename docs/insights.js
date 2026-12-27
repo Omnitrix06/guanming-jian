@@ -46,18 +46,33 @@ const voices={
  偏印:['旁开一卷问前贤','旁证','再找一个不同的例子核对'],
  正印:['案上留书待后学','积累','整理已经得到的资料和帮助']
 };
+// 同一干支在大运和流月重现时，长线看安排，月内看一次能核对的具体行动。
+const smallSteps={
+ 比肩:['短笺逐项记分工','约同伴确认这次各自负责的事'],
+ 劫财:['檐下分明各系舟','把这次需要别人同意的一项先问清'],
+ 食神:['小火新烹一盏茶','独立做完一个熟悉的小任务'],
+ 伤官:['素纸重题一两行','把一句含糊的要求改成一个例子'],
+ 偏财:['两岸舟来问渡钱','比较两种安排各要多花多少工夫'],
+ 正财:['细看囊中几日粮','按这几周实际余下的时间重排一次'],
+ 七杀:['雨脚初来先闭窗','给最近的一道期限留出一天余地'],
+ 正官:['循例先查一纸文','对照一条明确要求检查准备是否齐全'],
+ 偏印:['再翻邻卷辨同异','另找一个例子核对当前的疑问'],
+ 正印:['旧卷新添一页笺','把这一回用得上的资料单列一页']
+};
 const aim={综合:'眼下的安排',事业:'手上的工作',姻缘:'双方的相处',财运:'日常用度',学业:'学习计划'};
 function periodReading(row,c,topic){
- const god=G.relation(c.dm,row.code[0]).god,[line,point,action]=voices[god];
+ const god=G.relation(c.dm,row.code[0]).god,[annualLine,point,annualAction]=voices[god];
+ const [line,action]=row.title==='流月'?smallSteps[god]:[annualLine,annualAction];
  const time={大运:'长线',流年:'这一年',流月:'这个节月'}[row.title];
  const image=dayImages[G.branches.indexOf(row.code[1])];
+ const scope=row.title==='大运'?'十载看'+{分工:'同舟',边界:'分寸',熟练:'积功',表达:'新声',取舍:'去留',收支:'盈虚',压力:'缓急',规则:'绳墨',旁证:'异同',积累:'耕耘'}[point]:image;
  const flag=G.links([c.pillars[2].z,row.code[1]])[0];
  const caution=flag?.type==='相冲'?'与日支相冲，留一步调整的余地。':flag?.type==='六合'?'与日支六合，可留意协作的条件。':'';
- return {...row,god,point,verse:row.code+image+'，'+line+'。',
+ return {...row,god,point,verse:row.code+scope+'，'+line+'。',
    reading:time+'从'+god+'取“'+point+'”意。就'+aim[topic]+'，'+action+'。'+caution};
 }
 function finishPeriod(t,c,topic){
- if(!t?.annual)return t;
+ if(!t?.annual||t.calendarOnly)return t;
  const readings=[t.decade,t.annual,t.monthly].filter(Boolean).map(row=>periodReading(row,c,topic));
  const thread=readings.map(x=>x.title+'看'+x.point).join('，')+'。';
  return {...t,readings,thread};
@@ -77,6 +92,7 @@ function combine(birth,ask){
 // 只在缺时且跨时段取向不一致时使用这组独立的中性题签。
 function unplaced(theme,topic,voice,size,c,options){
  const i='木火土金水'.indexOf(theme);
+ const shared=[...new Set(options.rows.map(x=>x.god))];
  const start=['窗前新竹影参差','檐前灯影映疏窗','垄上新泥带晚香','石上微光隐旧纹','桥下清波映远山'][i];
  const [one,two]={
   综合:['且将心事分行记','留取余笺待细详'],
@@ -89,7 +105,7 @@ function unplaced(theme,topic,voice,size,c,options){
   [start,'起象 · '+theme,voice],[c.m+'月'+dayImages[G.branches.indexOf(c.m)],'时分',options.common],
   ['纸上三栏犹可读','已知','年月日三柱已有依据。'],['时辰一格尚空行','未知','缺失的时柱不以午时代替。'],
   ['几路云帆随水转','变化','时支可能带来新的相冲或根气。'],['归来仍见旧河梁','共处','这里保留已知三柱的共同信息。'],
-  [one,topic+' · 所问','先区分已经确认的事实和仍需补充的条件。'],[two,topic+' · 收句','在下方逐时试排中对比“'+options.dirs.join('、')+'”。这些都是假设，不能当成已知生时。']
+  [shared.length===1?voices[shared[0]][0]:one,topic+' · 所问','先区分已经确认的事实和仍需补充的条件。'],[two,topic+' · 收句','在下方逐时试排中对比“'+options.dirs.join('、')+'”。这些都是假设，不能当成已知生时。']
  ];
  const lines=(size===8?[0,1,2,3,4,5,6,7]:[0,1,6,7]).map(slot=>({slot,line:rows[slot][0],tag:rows[slot][1],text:rows[slot][2],source:'zi'}));
  return {title:'留白待时',poem:lines.map((r,i)=>r.line+(i%2?'。':'，')).join('\n'),lines};

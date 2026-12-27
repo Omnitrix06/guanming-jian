@@ -20,24 +20,26 @@ function analyse(c,topic,index,dir){
  const spec=targets[topic]?.[index];
  if(!spec)return null;
  const [object,kind,why]=spec,{bits,moves}=A.cast(c.yao),n=A.najia(bits,c.dm);
- const rows=[];
+ const split=topic==='财运'&&index===3;
+ const rows=[],secondary=[];
  n.rows.forEach((r,i)=>{
    const hit=kind==='世应'?i===n.shi||i===n.ying:kind==='世'?i===n.shi:kind==='应'?i===n.ying:r.kin===kind;
-   if(!hit)return;
+   if(!hit&&!(split&&(i===n.shi||i===n.ying)))return;
    const links=[link(r.b,c.m,'月'),link(r.b,c.pillars?.[2].z,'日')].filter(Boolean);
    const moving=moves.includes(i);
    const mark=i===n.shi?'世':i===n.ying?'应':'';
    const name=seats[i]+'爻'+r.b+r.e+'（'+(moving?'动':'静')+'）';
-   rows.push({i,kind:r.kin,mark,moving,links,text:name+[mark,...links].filter(Boolean).join('、')});
+   (hit?rows:secondary).push({i,kind:r.kin,mark,moving,links,text:name+[mark,...links].filter(Boolean).join('、')});
  });
- const weak=rows.some(r=>r.links.some(x=>x.endsWith('冲')));
- const response=rows.some(r=>r.links.some(x=>!x.endsWith('冲')));
- const active=rows.some(r=>r.moving);
+ const relevant=[...rows,...secondary];
+ const weak=relevant.some(r=>r.links.some(x=>x.endsWith('冲')));
+ const response=relevant.some(r=>r.links.some(x=>!x.endsWith('冲')));
+ const active=relevant.some(r=>r.moving);
  // 仅调整分题提示，不把“明爻未见”或某一爻位解释成吉凶。
  const pick=!rows.length?'待':weak&&response?'变':weak?'缓':active?'变':dir;
- const reason=!rows.length?'本卦明爻未见，未查伏神。分题暂不定向。':weak&&response?'冲与合或临建并见，分开核实条件。':weak?'所取爻遇冲，先核实这项牵制。':active?'所取爻发动，预留调整余地。':'明爻皆静且未见日月冲，沿用全盘方向。';
- const text=object+'参看'+kind+'，'+why+'。'+(rows.length?'本卦见'+rows.map(r=>r.text).join('、')+'。':'')+reason+'未合断旺衰或应期。';
- return {text,pick,rows,reason,kind,object};
+ const reason=!rows.length?'本卦明爻未见'+kind+'，未查伏神。分题暂不定向。':weak&&response?'冲与合或临建并见，分开核实条件。':weak?'所取爻遇冲，先核实这项牵制。':active?'所取爻发动，预留调整余地。':'所参各爻静且未见日月冲，沿用全盘方向。';
+ const text=object+'参看'+kind+'，'+why+'。'+(rows.length?'本卦见'+rows.map(r=>r.text).join('、')+'。':'')+(secondary.length?'另见'+secondary.map(r=>r.text).join('、')+'。':'')+reason+'未合断旺衰或应期。';
+ return {text,pick,rows,secondary,reason,kind,object};
 }
 const api={targets,analyse};
 if(node)module.exports=api;else root.MingFocus=api;
