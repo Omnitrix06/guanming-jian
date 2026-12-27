@@ -4,15 +4,19 @@
 
 观命笺是一个可离线使用的中文民俗阅读工具。十门可以分别排盘，也可以就同一件事对照解读。V4 先依盘面形成判断与限制，再写一首四句或八句的七言判词。判词与白话解读均为拟作，仅供赏读和自省。传统术数缺乏科学预测依据，请勿用作重要决策的依据。
 
-## 街头卦摊
+## 像素卦摊
 
-默认来到松风道人的街头卦摊。点罗盘选门类，点线装书翻典籍，也可按「再聊一句」听道长说几句。切换所问时，对白会跟着变化。道长是虚构角色，对白为预先写好的短句。
+松风道人戴圆墨镜，穿素蓝布衣，街边的木案上坐着一只橘猫。点罗盘选门类，点线装书翻典籍，也可按「再聊一句」听道长说几句。切换所问时，对白会跟着变化。道长是虚构角色，对白为预先写好的短句。
 
 签筒中有 24 支原创小签。点「抽一签」即可读两句七言和白话解读，可保存签图。小签在本次浏览中随机抽取，每轮抽完 24 支后才会重新装筒。抽签不需要生辰，不计入十门推演。
 
-首页的「换景」可以切换街头卦摊、青绿千山和淡墨松鹤。刷新后回到卦摊。命笺页保留两幅山水画，点「换画」可切换，保存命笺图片时沿用当前画面。
+首页的「换景」可以切换像素卦摊、青绿千山和淡墨松鹤。刷新后回到卦摊。命笺页保留两幅山水画，点「换画」可切换，保存命笺图片时沿用当前画面。
 
 生成命笺后，顶部目录可直接翻到逐句解读、十门对读、行运、判词取法和排盘依据。目录只列出本笺含有的部分。手机上「判词」和「解读」可以分别跳转。
+
+## 流量与离线
+
+默认主页将像素场景、字体子集、界面和公历表单打包到同一个 HTML 文件。抽小签、看门类、换所问不会再请求网络。查书、切农历、排盘和换景会按需请求本站的静态资源，七政和六壬的专用库在相关推演或十门会判时才加载。页面没有统计脚本和轮询。输入、演算和导出都在浏览器内完成。需全程断网使用时，选择单文件离线版。
 
 ## 第一次使用
 
@@ -111,7 +115,7 @@
 
 ## 开发与验证
 
-源文件在 docs 下。engine.js 是历法和四柱引擎，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责界面、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。插画由 imagegen 生成。
+源文件在 docs 下。engine.js 是历法和四柱引擎，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责界面、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。街景和两幅山水使用 imagegen 生成。像素人物、橘猫和摊位由 pixel.js 按整数坐标绘制。像素字体来自 [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) 的简体中文 12 像素字形，采用 OFL 1.1，许可见 assets/pixel-OFL.txt。
 
 安装 Node.js 20 或更新版本后，在项目根目录运行以下命令。无须安装 npm 依赖。
 
@@ -121,7 +125,7 @@ node catalog-guide.cjs
 node build.cjs "观命笺.html"
 ```
 
-静态托管可直接使用 docs 目录。单文件从该目录嵌入全部图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
+编辑 docs 里的 entry.html、CSS 或源脚本后，请运行 node build.cjs 更新 index.html、library.js、kernel.js 与 license.js。静态托管可直接使用 docs 目录。单文件从该目录嵌入全部图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
 
 测试包含历法库已知例、[香港天文台 2024 年 2 月历](https://www.hko.gov.hk/en/gts/astron2024/files/2024cal02.pdf)列出的立春分钟和春节日期、晚子时、闰月、时辰不详、十神、句数、关系优先级以及题目切换。测试验证程序执行与历法边界，不验证预测效果。
 

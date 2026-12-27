@@ -1,6 +1,11 @@
 (() => {
  'use strict';
- const G=window.GuanMing;
+ // 首屏仅用公历和门类目录。其余数据按本次操作需要加载。
+ const base=window.MingStart;
+ let G=window.GuanMing||{
+   topics:base.topics,branches:base.branches,
+   months:(year)=>Array.from({length:12},(_,k)=>({i:k+1,label:(k+1)+'月',days:new Date(Date.UTC(year,k+1,0)).getUTCDate()}))
+ };
  const $=id=>document.getElementById(id);
  const pad=n=>String(n).padStart(2,'0');
  const icons={
@@ -40,7 +45,11 @@
  const ticks=Array.from({length:120},(_,i)=>'<path transform="rotate('+3*i+')" d="M0-263v'+(i%5?5:12)+'"/>').join('');
  const filigree=Array.from({length:8},(_,i)=>'<g transform="rotate('+(22.5+45*i)+')"><path fill="currentColor" d="M0-280l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><circle cy="-267" r="16"/></g>').join('');
  $('halo').innerHTML=ring(288,.8)+ring(267,1.5)+ticks+ring(247,.8)+ring(242,.8)+filigree;
- const picture=()=>document.body.classList.contains('inkWash')?$('ink'):$('qing');
+ const picture=()=>{
+   const el=document.body.classList.contains('inkWash')?$('ink'):$('qing');
+   if(!el.src)el.src=el.dataset.src;
+   return el;
+ };
  function landscape(){
    if(reading.hidden)return market.scenes();
    const muted=document.body.classList.toggle('inkWash');
@@ -61,11 +70,52 @@
  const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
  const opt=(v,label)=>'<option value="'+v+'">'+label+'</option>';
  const selected=id=>Number($(id).value);
- const A=window.MingArts;
+ let A=window.MingArts||{methods:base.methods,method:id=>base.methods.find(m=>m.id===id)};
  const session={art:'zi',birth:null,question:null};
  const selectedArt=()=>A.method(session.art);
  const resultArt=()=>A.method(state.result.input.art);
- const V=window.MingReview,S=window.MingStudio;
+ let V=window.MingReview,S=window.MingStudio;
+ const requests=new Map();
+ function include(name,global){
+   if(window[global])return Promise.resolve();
+   if(requests.has(name))return requests.get(name);
+   const promise=new Promise((resolve,reject)=>{
+     const tag=document.createElement('script');
+     tag.src=name+'.js?v=7';
+     tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
+     tag.onerror=()=>reject(Error('load '+name));
+     document.head.append(tag);
+   }).catch(err=>{requests.delete(name);throw err});
+   requests.set(name,promise);return promise;
+ }
+ let busy=false;
+ async function demand(kind,arts=[]){
+   if(busy)return false;
+   busy=true;
+   const show=setTimeout(()=>{tell('正在载入所需资料…');clearTimeout(timer)},300);
+   document.body.setAttribute('aria-busy','true');
+   try{
+     const list=[];
+     if(kind==='license')list.push(include('license','MingLicense'));
+     if(kind==='books'||kind==='chart')list.push(include('library','openCatalog'));
+     if(kind==='chart'){
+       if(arts.includes('star')||arts.includes('joint'))list.push(include('assets/astronomy','Astronomy'));
+       if(arts.includes('ren')||arts.includes('joint'))list.push(include('assets/liuren','LiuRen'));
+     }
+     await Promise.all(list);
+     if(kind==='chart'){
+       await include('kernel','MingStudio');
+       G=window.GuanMing;A=window.MingArts;V=window.MingReview;S=window.MingStudio;
+     }
+     $('notice').hidden=true;
+     return true;
+   }catch{
+     const msg='资料未能载入，请检查网络后重试。也可使用完整离线版。';
+     if(drawer.open||$('shelf').open)dialog('载入提示','<p>'+msg+'</p>');
+     else tell(msg);
+     return false;
+   }finally{clearTimeout(show);busy=false;document.body.removeAttribute('aria-busy')}
+ }
  const settings={size:4,sex:null,at:null};
  function remember(v){
    settings.size=v.size===8?8:4;
@@ -245,8 +295,10 @@
  $('unknown').onchange=time;
  $('year').onchange=$('month').onchange=()=>dates(selected('month'),selected('day'));
  $('form').addEventListener('change',()=>$('warning').hidden=true);
- $('form').addEventListener('submit',e=>{
-   e.preventDefault(); attempt(()=>openCard(formInput(),state.topic,0,false));
+ $('form').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const v=formInput(),topic=state.topic;
+   if(await demand('chart',[v.art]))attempt(()=>openCard(v,topic,0,false));
  });
  function attempt(fn) {
    try{fn()}catch(e){$('warning').textContent=e.message;$('warning').hidden=false}
@@ -343,7 +395,7 @@
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
      title.innerHTML='<span class="hostPortrait"><img alt=""></span>道长解笺<small>松风道人</small>';
-     title.querySelector('img').src=$('stall').src;
+     title.querySelector('img').src=window.MingPixel.avatarUrl;
    }
    readingGuide();
    markFavorite();
@@ -455,7 +507,8 @@
    const r=lineData(), caption=loadingName(state.result.input)+' · '+meta()+'判词';
    try{
    const bg=picture();
-   await Promise.all([document.fonts.load('54px Brush'),bg.decode()]);
+   const lettering=document.body.classList.contains('atStall')?'PixVerse':'Brush';
+   await Promise.all([document.fonts.load('54px '+lettering),bg.decode()]);
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
    const ink='#1a3633',red='#a63b28',dim='#5d5448';
@@ -485,8 +538,8 @@
    ctx.fillStyle=fade;ctx.fillRect(0,0,1080,artHeight+2);
    ctx.strokeStyle='#b69660';ctx.lineWidth=2;ctx.strokeRect(27,27,1026,H-54);ctx.lineWidth=1;ctx.strokeRect(36,36,1008,H-72);
    draw('观命笺   ·   '+caption,540,105,'bold 32px'+font,red);
-   draw(r.title,540,220,'88px Brush');
-   r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px Brush'));
+   draw(r.title,540,220,'84px '+lettering);
+   r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px '+lettering));
    let y=691+extra;
    ctx.fillStyle='#edf0e5';ctx.fillRect(70,y-51,940,lead.length*49+21);
    ctx.fillStyle='#305f54';ctx.fillRect(70,y-51,5,lead.length*49+21);
@@ -514,9 +567,19 @@
    jump:()=>{const pane=$('meeting')||reading.querySelector('details');pane.open=true;pane.scrollIntoView({block:'start'})},
    licenses:()=>{dialog('开源许可','<pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>');$('body').firstChild.textContent=window.MingLicense},
    close:()=>drawer.close()};
- document.addEventListener('click',e=>{
+ document.addEventListener('click',async e=>{
    const b=e.target.closest('button');if(!b)return;
    const {cal,action,topic,side,load}=b.dataset;
+   if(busy)return;
+   if(['library','allBooks','usedBooks','methodShelf'].includes(action)){
+     if(!await demand('books'))return;
+   }else if(action==='licenses'){
+     if(!await demand('license'))return;
+   }else if((cal==='lunar'&&!state.lunar)||action==='options'||action==='sample'||action==='joint'||
+             (b.dataset.play&&!reading.hidden)||(action==='history'&&saved().length)){
+     const ids=action==='joint'?['joint']:action==='history'?saved().map(c=>c.v.quest?'joint':c.v.art):[b.dataset.play||session.art];
+     if(!await demand('chart',ids))return;
+   }
    if(b.dataset.play)selectMethod(b.dataset.play);
    if(b.dataset.size)chooseSize(Number(b.dataset.size));
    if(b.dataset.deep)viewSingle(b.dataset.deep);
@@ -550,10 +613,10 @@
  fillCoins();
  setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});
  showHome();
- const openIndex=()=>{
-   if(location.hash==='#books'&&!$('shelf').open)window.openCatalog('top');
+ const openIndex=async()=>{
+   if(location.hash==='#books'&&!$('shelf').open&&await demand('books'))window.openCatalog('top');
    if(location.hash==='#methods'&&!drawer.open)methods();
-   if(location.hash==='#joint'&&!drawer.open)configure(true);
+   if(location.hash==='#joint'&&!drawer.open&&await demand('chart',['joint']))configure(true);
  };
  window.addEventListener('hashchange',openIndex);
  openIndex();

@@ -6,8 +6,6 @@ const G=node?require('./engine.js'):root.GuanMing;
 const B=node?require('./verses.js'):root.MingBook;
 const C=node?require('./catalog.js'):root.MingCatalog;
 const {Solar,LunarUtil:L}=node?require('./assets/lunar.js'):root;
-const A=node?require('./assets/astronomy.js'):root.Astronomy;
-const R=node?require('./assets/liuren.js'):root.LiuRen;
 const gloss=node?require('./gloss.js'):root.YiGloss;
 const gan='甲乙丙丁戊己庚辛壬癸',z=G.branches,ph='木火土金水',numbers='零一二三四五六七八九十';
 const mod=(x,n)=>(x%n+n)%n,arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -166,6 +164,7 @@ const moonNames=twos('朔前后 娥眉月 上弦前后 盈凸月 望前后 亏�
 const moonPoem=twos('月隐重云待复明 新月如钩挂柳梢 半轮清影上东墙 一轮将满尚留弓 满庭明月照人归 月过中天照旧桥 半窗残月落西楼 晓月依稀伴远星');
 const moonText=twos('暂时看不到轮廓时，可以先在心里把方向定下来。 轮廓才露出一点，给刚萌生的念头再添一笔。 已能看见一半。检视眼前的进度，想想还有哪一面尚待补齐。 离圆满只差一点，找一个肯挑错的人替你看最后一遍。 月光照得最满时，把已经做好的部分拿出来分享。 亮处渐收，适合从满满的行程里挑出最值得保留的一项。 收尾也有章法，用一张清单把未尽的心愿安放好。 让已经过去的事沉淀下来，留点空白给下一次出发。');
 function star(c,topic){
+ const A=node?require('./assets/astronomy.js'):root.Astronomy;
  const t=A.MakeTime(new Date(c.utc));
  const bodies=['Sun','Moon','Jupiter','Mars','Saturn','Venus','Mercury'];
  const titles=twos('日 月 木星 火星 土星 金星 水星 罗睺 计都 月孛 紫炁');
@@ -299,6 +298,7 @@ function dun(c,topic){
 }
 function ren(c,topic){
  const qi=terms.indexOf(c.qi),general=z[mod(1-qi/2,12)],day=c.dm+c.pillars[2].z;
+ const R=node?require('./assets/liuren.js'):root.LiuRen;
  const {siKe:k,sanChuan:s,tianDiPan:p}=R.getLiuRenByYueJiang(general,z[c.h],day,c.m);
  const three=[s.chuChuan,s.zhongChuan,s.moChuan],labels=['初传','中传','末传'],steps=three.map(v=>v[0]);
  const parts=steps.map((b,i)=>branch(b,labels[i]+' · '+b,labels[i]+'取'+b+el(b)+'，借来看'+['起因','经过','收束'][i]+'。'));

@@ -43,7 +43,7 @@ function ordinal(i){
 function init({dialog,tell,topic}){
  let line=0,bag=[],last=-1;
  const dust=$('sunDust');
- for(let i=0;i<22;i++){
+ for(let i=0;i<14;i++){
   const speck=document.createElement('i');
   speck.style.cssText='left:'+(2+(i*39)%61)+'%;top:'+(6+(i*23)%84)+'%;animation-delay:-'+(i%13)+'s;animation-duration:'+(6+i%7)+'s';
   dust.append(speck);
@@ -55,6 +55,7 @@ function init({dialog,tell,topic}){
  }
  function scene(name){
   const isMarket=name==='stall';
+  if(!isMarket&&!$(name).src)$(name).src=$(name).dataset.src;
   document.body.classList.toggle('atStall',isMarket);
   document.body.classList.toggle('inkWash',name==='ink');
   $('makeCard').textContent=isMarket?'请道长写笺':'生成命笺';
@@ -64,11 +65,18 @@ function init({dialog,tell,topic}){
  function scenes(){
   const active=document.body.classList.contains('atStall')?'stall':document.body.classList.contains('inkWash')?'ink':'qing';
   dialog('换一处风景','<div class="scenes"></div>');
-  for(const [name,caption] of [['stall','街头卦摊'],['qing','青绿千山'],['ink','淡墨松鹤']]){
+  for(const [name,caption] of [['stall','像素卦摊'],['qing','青绿千山'],['ink','淡墨松鹤']]){
    const el=document.createElement('button');
    el.type='button';el.setAttribute('aria-pressed',active===name);
    el.innerHTML='<img alt=""><strong>'+caption+'</strong><span>'+(name===active?'当前':'')+'</span>';
-   el.firstChild.src=$(name).src;
+   el.firstChild.src=$(name).src||$(name).dataset.src;
+   if(name==='stall'){
+    const preview=document.createElement('span');
+    preview.className='previewMarket';
+    const art=document.createElement('img');
+    art.alt='';art.src=$('sprites').toDataURL();
+    preview.append(el.firstChild,art);el.prepend(preview);
+   }
    el.onclick=()=>scene(name);
    document.querySelector('.scenes').append(el);
   }
@@ -90,7 +98,7 @@ function init({dialog,tell,topic}){
  async function save(index){
   const [title,first,second,meaning]=slips[index];
   try{
-   await document.fonts.load('66px Brush');
+   await document.fonts.load('66px Pix');
    const c=document.createElement('canvas'),ctx=c.getContext('2d');
    c.width=900;c.height=1290;
    const paper=ctx.createLinearGradient(0,0,890,1250);
@@ -102,11 +110,11 @@ function init({dialog,tell,topic}){
    function text(s,y,font,color=ink){
     ctx.textAlign='center';ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,450,y);
    }
-   text('观命笺   ·   松风道人   ·   '+ordinal(index+1),145,'40px Brush',brown);
-   text(title,336,'132px Brush',red);
-   text(first+'，',489,'76px Brush');text(second+'。',602,'76px Brush');
+   text('观命笺   ·   松风道人   ·   '+ordinal(index+1),145,'40px Pix',brown);
+   text(title,336,'132px Pix',red);
+   text(first+'，',489,'76px Pix');text(second+'。',602,'76px Pix');
    ctx.beginPath();ctx.moveTo(160,700);ctx.lineTo(740,700);ctx.stroke();
-   text('道长解签',792,'49px Brush',red);
+   text('道长解签',792,'49px Pix',red);
    let start=877,s='';
    const font='34px "Songti SC","SimSun",serif';
    ctx.font=font;
