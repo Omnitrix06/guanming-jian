@@ -3,40 +3,45 @@
 .followClock input{width:17px;height:17px;accent-color:var(--jade)}
 #vIndependent:not([hidden]){margin-bottom:16px}
 .calendarCodes{padding:12px;background:#f5eddc;color:#634122}
-.notes .overall{background:#f6eddb;border-left:3px solid #aa713c;border-radius:1px;font:600 1.08rem/1.85 var(--song);color:#3b392d;margin-bottom:12px;text-align:left}
-.notes .overall b{font-weight:700;color:#8e3a26}
-.saying{scroll-margin-top:72px;outline:0}
-.saying dl,.saying dd{margin:0}
-.saying dl{padding:3px 0 18px;display:grid;gap:10px}
-.saying dl>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:12px}
-.saying dt{font:700 1.03rem var(--song);letter-spacing:.08em;color:#276254;white-space:nowrap}
-.saying dl>div:nth-child(2) dt{color:#93432d}
-.saying dd{color:#313f39;font:400 1rem/1.78 var(--sans)}
-.notes .saying .crossNote{color:#744531;margin:0 0 10px;font-size:.95rem}
-.byLine{display:flex;align-items:center;gap:14px;padding:3px 0 15px}
-.byLine:after{content:'';flex:1;height:1px;background:#d2c2a6}
-.byLine strong{font:700 1.1rem var(--song);letter-spacing:.12em;color:#6b5434}
-.byLine .periodLink{order:1;color:#24594c;font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
-.notes .afterword{margin:0 0 19px;padding:12px 15px;background:#f0f3e9;border:1px solid #bcceb9;border-radius:3px}
-.notes .afterword .limits{padding:0}
-.notes .afterword .giftSource{padding:0}
-.notes .afterword .couplet{font-size:1.17rem;letter-spacing:.04em;line-height:1.6;margin:10px 0 4px}
-.notes article h3{justify-content:start;gap:12px;font:700 1.12rem/1.55 var(--song);color:#193f35}
-.notes article h3 span{order:-1;border:1px solid #caab8d;border-radius:2px;font:500 .79rem/1.2 var(--song);padding:3px 6px;background:transparent}
-.notes article p{margin-top:5px;line-height:1.8;text-align:left}
-.notes article .verseLiteral{font:400 .96rem/1.8 var(--sans);margin-top:10px;color:#645338}
-.notes article :is(.verseLiteral,p)>b{font:700 .94rem/1.7 var(--song);letter-spacing:.08em;margin-right:10px;color:#21574b}
-.notes article .verseLiteral>b{color:#915334}
-.notes article:has(.verseLiteral) p{margin-top:6px;line-height:1.85}
-.notes article:has(.verseLiteral)+article{margin-top:20px;padding-top:20px}
-@media(max-width:520px){
- .notes .overall{padding:10px 12px;font-size:1.03rem}
- .saying dl>div{gap:8px}
- .saying dd{font-size:.96rem}
- .notes article h3{gap:8px;font-size:1.04rem}
- .notes .afterword{padding:10px}
- .notes .afterword .couplet{font-size:1.04rem}
+/* 一幅画，一首诗。题目与操作都留在纸外。 */
+#reading .resultGrid{display:block}
+.verseTopics{display:grid;grid-template-columns:repeat(5,1fr);margin:0 auto 14px;width:min(100%,490px);gap:1px}
+.verseTopics button,.verseTopics button:hover{padding:8px 0;background:transparent;border:none;color:var(--jade);font:600 1.05rem var(--song);letter-spacing:.09em;border-radius:0}
+.verseTopics button[aria-pressed=true]{background:none;color:#983d25;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+#reading .verse{position:relative;top:auto;justify-content:center;padding:44px 4% 44px 50%;min-height:445px;border:1px solid #b39059;background:#fff8e9}
+#reading .verse:before{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #b68a4e77;z-index:1}
+#reading .verse>img{inset:0;min-width:0;width:100%;height:100%;object-fit:cover;object-position:left center;mask-image:linear-gradient(90deg,black 28%,#0004 55%,#0002);opacity:.97}
+#reading .verse blockquote{font-size:clamp(28px,2.8vw,37px);line-height:1.69;letter-spacing:.09em;margin:20px 0 0;white-space:pre}
+#reading .verse .kicker{margin-bottom:15px}
+.verseFoot,.giftControls,.chartInput{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.verseFoot{margin:15px auto 20px;padding:0 4px}
+.verseFoot .newControls{margin:0;padding:3px;background:#fdf6e6;border:1px solid #d8c4a0;border-radius:6px}
+.verseFoot button{font-size:.96rem}
+.giftControls{justify-content:center;color:#765133;font-size:.93rem}
+.verseFoot .play,.chartInput .play{color:#1c5b4a;font-weight:600}
+.giftControls [data-action=forgetDetail]{font-weight:400;color:#98482d}
+.giftVerse{margin-top:18px;color:#844126;display:grid;justify-items:center;gap:7px}
+.giftVerse span{display:flex;align-items:center;gap:15px;font:600 .85rem var(--song);letter-spacing:.23em}
+.giftVerse span:before,.giftVerse span:after{content:"";width:44px;height:1px;background:#ac774f83}
+.verse .giftVerse p.couplet{font:400 clamp(22px,2vw,27px)/1.55 var(--brush);letter-spacing:.09em;color:#83432b;margin:0;text-align:center}
+.chartInput{margin:16px 0}
+@media(max-width:900px){
+ #reading .verse{padding:37px 3% 37px 42%;min-height:375px}
+ #reading .verse>img{mask-image:linear-gradient(90deg,black 19%,#0002 53%,#0001)}
+ .verseFoot{justify-content:center;gap:12px 22px}
 }
+@media(max-width:680px){
+ #reading .verse{padding:28px 9px 128px;min-height:0}
+ #reading .verse>img{top:auto;bottom:0;width:100%;height:200px;object-position:15% 55%;mask-image:linear-gradient(to top,black 30%,transparent 72%)}
+ #reading .verse blockquote{font-size:clamp(23px,7.4vw,31px);margin-top:14px;line-height:1.63}
+ .verseFoot{flex-direction:column;gap:9px;margin:12px auto}
+ .verseTopics button{font-size:.99rem}
+ .verseFoot button{min-height:33px}
+ .verse .giftVerse p.couplet{font-size:clamp(20px,6vw,24px)}
+ .giftVerse{margin-top:13px}
+ .giftControls{gap:4px 10px}
+}
+
 .periodRead,.periodHeader{scroll-margin-top:92px}
 .periodRead{padding:10px 0}
 .periodRead h3{font:700 1.18rem var(--song)}
@@ -60,19 +65,7 @@
 }
 .afterword{margin:-4px 0 20px;background:#eef3e9;color:var(--ink);border:1px solid #a1b69e;padding:13px 16px;scroll-margin-top:86px}
 .afterword:focus{outline:none}
-.askBar,.askActions,.questionHead{display:flex;align-items:center;gap:12px}
-.askBar{flex-wrap:wrap;row-gap:6px}
-.askBar strong{margin-right:auto;font:700 1.03rem var(--song)}
-.askBar button{font-size:.9rem;min-height:30px;color:var(--red)}
-.askBar button[aria-haspopup]{background:#235b51;border:1px solid #16483e;color:#fff8e6;box-shadow:0 2px #153f38;padding:5px 12px}
-.askBar button[aria-haspopup]:hover{background:#11463f}
-.notes .afterword .selfReport,.afterword :is(.limits,.giftSource){color:#4e665c;font-size:.88rem}
-.notes .afterword .couplet{font:700 1.12rem/1.75 var(--song);color:var(--red);text-align:left;text-wrap:balance}
-.afterword :is(.limits,.giftSource){margin-top:8px}
-.afterword :is(.limits,.giftSource) summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
-.afterword :is(.limits,.giftSource) button{margin-top:10px}
-.afterword .kin{border-top:1px dotted #9eaf95;padding-top:7px;font-size:.92rem}
-.questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
+ .questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
 #inquiry .questionHead p{font:700 1.06rem/1.75 var(--song);color:#583427}
 .questionHead img{width:66px;height:66px;object-fit:contain;image-rendering:pixelated}
 .answers{margin:18px 0 15px;padding:0;border:0;min-width:0}

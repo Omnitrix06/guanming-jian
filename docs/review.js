@@ -8,7 +8,7 @@ const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):ro
 const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
 const I=node?require('./insights.js'):root.MingInsights;
-const Story=node?require('./story.js'):root.MingStory;
+
 const O=node?require('./occasion.js'):root.MingOccasion;
 const {Solar,LunarUtil:L}=node?require('./assets/lunar.js'):root;
 const elements='木火土金水',el=b=>L.WU_XING_GAN[b]||L.WU_XING_ZHI[b],step=(x,n)=>elements[(elements.indexOf(x)+n+5)%5];
@@ -219,7 +219,7 @@ function all(v,topic='综合',side=0,qside=0){
  }
  return {rows,charts,originals,turn,birthTurn,...compare(rows,topic)};
 }
-function read(c,v,topic='综合',side=0){
+function compose(c,v,topic='综合',side=0){
  const raw=A.read(c,topic);
  const joint=v.quest?all(v,topic,side,v.qside||0):null;
  const main=joint?joint.ask.a:judge(c,topic,raw);
@@ -233,10 +233,16 @@ function read(c,v,topic='综合',side=0){
  const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,source:main.id});
  const result={...raw,...poetry,brief:joint?'生辰 · '+joint.birth.dir+'　问事 · '+joint.ask.dir+'　合看 · '+dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
  result.occasion=O.interpret(result,c,v);
+ return result;
+}
+// 旧版文字只供本地历史版本回归。网页和离线单页均使用 compose，不打包释文。
+function read(c,v,topic='综合',side=0){
+ const result=compose(c,v,topic,side);
+ const Story=require('./story.js');
  Object.assign(result,Story.interpret(result,c));
  if(result.occasion.detail)result.occasion.detail.closing=result.lines.slice(-2).map(s=>s.text);
  return result;
 }
-const api={read,all,judge,compare,natal,addPeriod,rules,refs,label,counsel};
+const api={read:node?read:compose,compose,all,judge,compare,natal,addPeriod,rules,refs,label,counsel};
 if(node)module.exports=api;else root.MingReview=api;
 })(globalThis);

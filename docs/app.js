@@ -81,7 +81,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=12';
+     tag.src=name+'.js?v=13';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -198,7 +198,7 @@
  }
  function loadingName(v){return v.quest?'十门会判':A.method(v.art).name}
  function readVersion(c,v,t,side){
-   return v.edition===4?V.read(c,v,t,side):A.read(c,t);
+   return v.edition===4?V.compose(c,v,t,side):A.read(c,t);
  }
  function viewSingle(id){
    const v=state.result.input,m=A.method(id),b=m.ask?v.quest:v;
@@ -304,7 +304,7 @@
    }).join('');
    const sources=[...m.books.map(b=>['《'+b.title+'》',b.sources[0][1]]),...(r.sources||[])];
    const links=sources.map(([n,u])=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+n+' ↗</a>').join(' ');
-   return '<details class="paper artDetail" open><summary>'+m.name+'排盘<small>'+r.brief+'</small></summary>'+rows+'<h3>排盘约定与原笺取法</h3><p>'+r.note+'</p><p class="fine">此处的选句说明对应「原笺」。新版按整首的方向与所问收句。时间按北京时间，诗句与解读由系统拟写。</p><p>'+links+'</p><button type="button" class="play" data-action="methodShelf">'+icon('book')+'查看本门典籍与版本</button></details>';
+   return '<details class="paper artDetail"><summary>'+m.name+'排盘<small>'+state.result.input.year+' 年</small></summary>'+rows+'<h3>排盘约定</h3><p>'+r.note+'</p><p class="fine">时间按北京时间，诗句为系统拟作。</p><p>'+links+'</p><button type="button" class="play" data-action="methodShelf">'+icon('book')+'查看本门典籍与版本</button></details>';
  }
  const input=()=>{
    const missing=$('unknown').checked||$('hour').selectedIndex<0||$('minute').selectedIndex<0;
@@ -375,7 +375,6 @@
    $('scenery').textContent='换景';
    market.talk(false);
    document.body.classList.remove('readMode');
-   guideItems=[];
    reading.hidden=true;
    $('home').hidden=false;
    $('choose').innerHTML=topics(false);
@@ -414,9 +413,9 @@
    if(r.tables)return artsDetails(r);
    const tr=(head,fn)=>'<tr><th scope="row">'+head+'</th>'+c.pillars.map(p=>'<td>'+fn(p)+'</td>').join('')+'</tr>';
    const count=Object.entries(c.tally).map(([x,v])=>x+' '+v).join('　');
-   const list=r.lines.map(s=>'<li><b>'+s.tag+'</b>　'+s.why+'<br>'+s.refs.map(link).join(' ')+'</li>').join('');
+
    const flags=c.matches.map(m=>m.label).join('、');
-   const related=r.readings.map(x=>'<section><h3>'+x.name+'</h3><p>'+x.text+'</p>'+x.refs.map(link).join(' ')+'</section>').join('');
+   const books=[...new Set(r.lines.flatMap(s=>s.refs))].map(link).join('　');
    return `<details class="paper"><summary>排盘与取象依据<small>${c.codes}</small></summary>
    <table aria-label="干支与藏干"><thead><tr><th>柱位</th>${c.pillars.map(p=>'<th scope="col">'+p.name+'</th>').join('')}</tr></thead><tbody>
    ${tr('天干',p=>p.g+'<small>'+p.gan+'</small>')}${tr('地支',p=>p.z+'<small>'+p.zhi+'</small>')}
@@ -424,14 +423,9 @@
    <p>明字五行　${count}</p>
    <p class="fine">只统计天干与地支各自的五行，不含藏干，不据数量判断旺衰或喜用。按北京时间排盘，立春换年，十二节换月，零时换日。晚子时日柱仍按当天，时干按次日起。未校正真太阳时和历史夏令时。${c.pillars.length===3?'时辰不详，省去时柱，只取前三柱。':''}</p>
    ${flags?'<p>地支关系　'+flags+'</p>':''}
-   <p><b>原笺总批取法</b>　${r.overviewRule}</p>
    <p class="fine">干支与历法对照　${link('time')} ${link('heaven')}</p>
-   <ol>${list}</ol>
-   <p class="fine">此处展示原版逐项取象。地支关系并见时，优先取涉及日支的一组，同等时按三合、相冲、六合依次选取。新版的整体判断、行运与撰句方式在对应栏目中说明。</p>
-   </details>
-   <details class="paper cross"><summary>本盘典籍对读<small>月支藏干 · 四时调候 · 日主与纳音</small></summary>
-    <div class="related">${related}</div>
-    <button type="button" data-action="usedBooks">${icon('book')}查看命笺所据的十种典籍</button>
+   <p>${books}</p>
+   <button type="button" data-action="usedBooks">${icon('book')}查看本门典籍与版本</button>
    </details>`;
  }
  function render(){
@@ -444,74 +438,29 @@
    reading.innerHTML=`<div class="tools"><div class="leftTools"><button type="button" data-action="${joint?'joint':'home'}">${icon('edit')}${state.sample?'填写':'修改'}${joint?'会判':m.ask?'问事':'生辰'}</button>
     ${joint?'<button class="switch" type="button" data-action="home">'+(document.body.classList.contains('atStall')?'返回卦摊':'返回单门')+'</button>':back}</div>
     <div class="actions"><button type="button" data-action="favorite">${icon('save')}<span id="favorite">收藏</span></button>
-    <button type="button" data-action="copy" title="含排盘时间、所选近况与爻值，请留意分享范围">${icon('copy')}复制全文</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
-    ${split}<div class="resultGrid"><section class="paper verse">
-    <img src="${picture().getAttribute('src')}" alt="">
-    <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
-    <h2>${r.title}<span class="seal">观命</span></h2>
-    <blockquote>${r.poem}</blockquote>
-    <p class="fine">${joint?'出生 · ':''}公历 ${c.solar}　${c.time}<br>农历 ${c.lunar}${joint?'<br>问事 · '+S.stamp(v.quest).replace('T',' '):''}</p>
-    <button class="brief" type="button" data-action="jump">${r.brief||c.codes}</button>
-    <div class="newControls"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
+    <button type="button" data-action="copy" title="只抄诗句和题款">${icon('copy')}复制判词</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
+    ${split}<div class="resultGrid">
+    <div class="topics verseTopics" role="group" aria-label="切换所问之事">${topics(true)}</div>
+    <section class="paper verse">
+     <img src="${picture().getAttribute('src')}" alt="">
+     <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
+     <h2>${r.title}<span class="seal">观命</span></h2>
+     <blockquote>${r.poem}</blockquote>
+     ${r.occasion?.detail?'<div class="giftVerse"><span>赠联</span><p class="couplet">'+r.occasion.detail.verse.replace('，','，<br>')+'</p></div>':''}
+    </section>
+    <div class="verseFoot"><div class="newControls"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
     ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">原笺</button>'}</div>
-    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
-    </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
-    <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3>'+(s.gloss?'<div class="verseLiteral"><b>白话</b>'+s.gloss+'</div>':'')+'<p>'+(s.gloss?'<b>解意</b>':'')+s.text+(s.example||'')+'</p></article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}
+    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}</div></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
-   if(document.body.classList.contains('atStall')){
-     const title=reading.querySelector('.notes h2');
-     title.innerHTML='<span class="hostPortrait"><img alt=""></span>道长解笺<small>松风道人</small>';
-     title.querySelector('img').src=window.MingPixel.avatarUrl;
-   }
-   readingGuide();
+   const board=reading.querySelector('.artDetail')||reading.querySelector('details.paper:not(.cycles,.reviewNote,.council)');
+   const inputs=document.createElement('div');
+   inputs.className='chartInput';
+   inputs.innerHTML='<p>'+copyInputs(r,c).slice(1,-1).join('<br>')+'<br>农历 '+c.lunar+'</p><button type="button" class="play" data-action="copyChart">复制排盘</button>';
+   board.querySelector('summary').after(inputs);
    markFavorite();
  }
- // 从本次实际出现的内容构造目录，避免把没有行运的门类引到空页。
- let guideItems=[],scheduled=false;
- function updateGuide(){
-   scheduled=false;
-   if(reading.hidden||!guideItems.length)return;
-   const available=guideItems.filter(item=>item.b.offsetWidth);
-   const atBottom=Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-1;
-   const focused=atBottom&&available.find(({target})=>target===document.activeElement&&target.getBoundingClientRect().top>=50);
-   const now=focused||available.filter(({target})=>target.getBoundingClientRect().top<=84).at(-1)||available[0];
-   for(const item of guideItems){
-     const value=item===now?'location':'false';
-     if(item.b.getAttribute('aria-current')!==value)item.b.setAttribute('aria-current',value);
-   }
- }
- function trackGuide(){
-   if(scheduled||reading.hidden)return;
-   scheduled=true;requestAnimationFrame(updateGuide);
- }
- window.addEventListener('scroll',trackGuide,{passive:true});
- window.addEventListener('resize',trackGuide);
- function readingGuide(){
-   const guide=document.createElement('div');
-   guide.className='guide';
-   guide.setAttribute('role','navigation');
-   guide.setAttribute('aria-label','命笺目录');
-   const sections=[['.resultGrid','判词','判词解读'],['.notes','解读'],['.byLine','逐句','逐句解诗'],['#meeting','对读','十门对读'],['.cycles','行运','四柱行运'],['.reviewNote','取法','判词取法'],['details.paper:not(.cycles,.reviewNote,.cross)','排盘','排盘依据'],['.cross','典籍','典籍对读']];
-   guideItems=[];
-   for(const [query,label,full] of sections){
-     const target=reading.querySelector(query);
-     if(!target)continue;
-     const b=document.createElement('button');
-     b.type='button';
-     b.innerHTML='<span>'+label+'</span><span>'+(full||label)+'</span>';
-     b.onclick=()=>{
-       if(target.tagName==='DETAILS')target.open=true;
-       target.focus({preventScroll:true});
-       target.scrollIntoView({block:'start'});
-       updateGuide();
-     };
-     target.tabIndex=-1;
-     guide.append(b);guideItems.push({target,b});
-   }
-   reading.querySelector('.resultGrid').before(guide);
-   updateGuide();
- }
+
  function dialog(title,html){
    $('drawerTitle').textContent=title;
    $('body').innerHTML=html;
@@ -522,7 +471,7 @@
    dialog('排盘与版本说明',`
    <h3>排盘约定</h3><p>输入北京时间，公历范围为 1901 至 2099 年。公农历切换保留同一天，农历闰月单列。以立春交节换年，十二节交节换月，零时换日。晚子时日柱按当天，时干按次日推。没有校正真太阳时或历史夏令时。交节时刻以本地历法库的计算值为准。</p>
    <p>四柱、禄命与节令可省略时辰。影响结果的节气在所选时段交接时，可切换前后两盘。紫微按农历年排本命，七政采用回归黄道。后五门以问事时间起盘或记录卦爻。各门取法详见判词下方。</p>
-   <p class="fine">判词与解读均为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只影响随笺赠言、末两句解读和分题对读，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制全文含排盘时间、适用的爻值及自述近况，存图也含自述近况。分享前请核对。点击外部书目需联网。</p>
+   <p class="fine">判词为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只另题一联，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制判词和存图只保留题款与诗句。「复制排盘」另含时间和适用的爻值。分享前请核对。点击外部书目需联网。</p>
    <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，题字采用 Ma Shan Zheng。<button type="button" data-action="licenses">查看开源许可</button></p>`);
  }
  const clockKey=x=>x?[x.year,x.month,x.day,!!x.lunar,x.hour,x.minute].join('-'):'';
@@ -588,25 +537,20 @@
    if(v.yao?.length)lines.push('爻值 · 自下而上　'+v.yao.join('、'));
    if(r.period?.date)lines.push('参看　'+r.period.date+side(r.period.turn,r.period.selected)+
      '　'+(v.sex===1?'男命':v.sex===0?'女命':'不排大运'));
-   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V10');
+   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V13');
    return lines;
  }
- function total(r){
-   return '总批　'+(r.talk?V.label[r.dir]+'　':'')+r.overall;
- }
- function verseNotes(s){
-   return s.gloss?['白话　'+s.gloss,'解意　'+s.text+s.example]:[s.text];
- }
  function textCard(){
-   const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+verseNotes(s).join('\n')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   const r=lineData();
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+meta()+'判词','',r.title,r.poem,
+     ...(r.occasion?.detail?['','赠联',r.occasion.detail.verse]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
- async function copy(){
-   const text=textCard();
-   try{await navigator.clipboard.writeText(text);tell('已复制全文，含排盘输入，请注意分享范围')}catch{
+ async function copy(data=false){
+   const text=data?copyInputs(lineData(),chart()).join('\n'):textCard();
+   try{await navigator.clipboard.writeText(text);tell(data?'已复制排盘，含输入时间，请注意分享范围':'已复制判词')}catch{
      const temp=document.createElement('textarea');temp.value=text;document.body.append(temp);temp.select();
      const ok=document.execCommand('copy');temp.remove();
-     if(ok)tell('已复制全文，含排盘输入，请注意分享范围');else dialog('复制全文','<textarea readonly style="width:100%;height:55vh">'+text+'</textarea>');
+     if(ok)tell(data?'已复制排盘，含输入时间，请注意分享范围':'已复制判词');else dialog(data?'复制排盘':'复制判词','<textarea readonly style="width:100%;height:55vh">'+text+'</textarea>');
    }
  }
  async function imageCard(){
@@ -618,20 +562,9 @@
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
    const ink='#1a3633',red='#a63b28',dim='#5d5448';
-   function wrap(s){
-     ctx.font='30px'+sans;
-     const lines=[];let text='';
-     for(const ch of s){
-       if(ctx.measureText(text+ch).width>860&&!'。，、！？”'.includes(ch)){lines.push(text);text=''}
-       text+=ch;
-     }
-     if(text)lines.push(text);return lines;
-   }
-   const paragraphs=r.lines.map(s=>verseNotes(s).flatMap(wrap)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
-   const later=window.MingInquiry.body(r).map(s=>wrap(s));
-   const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
-   canvas.width=1080;canvas.height=831+extra+tail+(paragraphs.flat().length+lead.length)*49+r.lines.length*100;
+   const gift=r.occasion?.detail?.verse;
+   canvas.width=1080;canvas.height=726+extra+(gift?210:0);
    const H=canvas.height;
    const draw=(s,x,y,f,c=ink,align='center')=>{ctx.textAlign=align;ctx.font=f;ctx.fillStyle=c;ctx.fillText(s,x,y)};
    ctx.fillStyle='#fffaee';ctx.fillRect(0,0,1080,H);
@@ -648,30 +581,17 @@
    draw('观命笺   ·   '+caption,540,105,'bold 32px'+font,red);
    draw(r.title,540,220,'84px '+lettering);
    r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px '+lettering));
-   let y=691+extra;
-   ctx.fillStyle='#edf0e5';ctx.fillRect(70,y-51,940,lead.length*49+21);
-   ctx.fillStyle='#305f54';ctx.fillRect(70,y-51,5,lead.length*49+21);
-   for(const s of lead){draw(s,95,y,'30px'+sans,ink,'left');y+=49}
-   y+=51;
-   for(let i=0;i<r.lines.length;i++){
-     draw(r.lines[i].line,95,y,'bold 38px'+font,ink,'left');
-     draw(r.lines[i].tag,985,y,'28px'+sans,red,'right');
-     y+=55;
-     for(const line of paragraphs[i]){draw(line,95,y,'30px'+sans,'#374943','left');y+=49}
-     y+=45;
-   }
-   if(later.length){
-     ctx.fillStyle='#b49054';ctx.fillRect(95,y-34,890,2);
-     y+=18;
-     for(const [i,rows] of later.entries())for(const line of rows){
-       draw(line,95,y,'30px'+sans,i===1?red:ink,'left');y+=49;
-     }
+   if(gift){
+     const y=604+extra;
+     ctx.fillStyle='#ad814a';ctx.fillRect(389,y,302,1);
+     draw('赠  联',540,y+61,'bold 30px'+font,red);
+     draw(gift,540,y+144,'47px '+lettering);
    }
    draw('系统拟作    ·    传统文化赏读',540,H-83,'26px'+sans,dim);
    const a=document.createElement('a');a.download='观命笺_'+loadingName(state.result.input)+'_'+r.title+'_'+r.topic+'.png';
    a.href=canvas.toDataURL('image/png');document.body.append(a);a.click();a.remove();
    tell('已生成图片，图中已隐去具体日期和时间。');
-   }catch{tell('图片生成失败，请试试复制全文。')}
+   }catch{tell('图片生成失败，请试试复制判词。')}
  }
  const sample={year:1998,month:4,day:10,lunar:false,hour:9,minute:30};
  function applyContext(value){
@@ -680,13 +600,13 @@
    if(value)v.occasion=value;else delete v.occasion;
    if(state.returnTo)state.returnTo.v.occasion=value;
    render();
-   const target=value?reading.querySelector('.saying'):$('afterword');
-   target.focus({preventScroll:true});target.scrollIntoView({block:value?'start':'center'});
+   const target=$('afterword');
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
  }
  const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),
-   seeBasis:()=>{const section=reading.querySelector('.reviewNote');section.open=true;section.querySelector('.origins').scrollIntoView({block:'start'})},
-   landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
+
+   copyChart:()=>copy(true),landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
    classic:()=>{
@@ -694,7 +614,7 @@
      if(v.occasion){delete v.occasion;tell('已清除本页近况。原笺收藏不含近况。')}
      v.edition=3;v.size=4;render();
    },
-   backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').scrollIntoView()},
+   backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').open=true;$('meeting').scrollIntoView()},
    jump:()=>{const pane=$('meeting')||reading.querySelector('.artDetail,details.paper:not(.cycles,.reviewNote,.cross)');pane.open=true;pane.scrollIntoView({block:'start'})},
    licenses:()=>{dialog('开源许可','<pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>');$('body').firstChild.textContent=window.MingLicense},
    close:()=>drawer.close()};
@@ -725,13 +645,13 @@
        else back.pside=n;
      }
      if(!state.sample)remember(v);
-     render();reading.querySelector('[data-pside="'+n+'"]').focus({preventScroll:true});
+     render();reading.querySelector('.cycles').open=true;reading.querySelector('[data-pside="'+n+'"]').focus({preventScroll:true});
      reading.querySelector('.periodHeader').scrollIntoView({block:'center'});
    }
    if(b.dataset.qside!==undefined){
      const v=state.result.input,n=Number(b.dataset.qside);
      if(!canAsk(v,state.side,n))return;
-     v.qside=n;render();$('meeting').scrollIntoView()
+     v.qside=n;render();$('meeting').open=true;$('meeting').scrollIntoView()
    }
    if(cal&&state.lunar!==(cal==='lunar'))attempt(()=>{
      if(!$('unknown').checked&&input().hour===null)throw Error('请先补全时分，或勾选「时辰不详」。');
@@ -801,13 +721,9 @@
    if((example==='#job-verses'||example==='#shop-verses')&&!drawer.open&&await demand('chart',['zi'])){
      if(location.hash!==example)return;
      openSample('zi','事业',{topic:'事业',caseId:example==='#job-verses'?0:3,bound:3});
-     const start=reading.querySelector('.byLine');
-     start.focus({preventScroll:true});
-     start.scrollIntoView({block:'start'});
    }
    if(location.hash==='#example'&&!drawer.open&&await demand('chart',['zi'])){
      openSample('zi','事业');
-     actions.askDetail();
    }
    if(location.hash==='#books'&&!$('shelf').open&&await demand('books'))window.openCatalog('top');
    if(location.hash==='#methods'&&!drawer.open)methods();

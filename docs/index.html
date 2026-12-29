@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#231736">
 <title>观命笺 · 十门会判</title>
-<meta name="description" content="生辰与问事分开推演，十门对读，保留异议。四句或八句七言拟作，逐句解读，附古籍出处与行运时间表。">
+<meta name="description" content="生辰与问事分开推演，十门对读，保留异议。四句或八句七言判词，附古籍出处与行运时间表。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCIgZmlsbD0ibm9uZSI+CjxwYXRoIGZpbGw9IiNhZTQwMmIiIGQ9Ik01IDEuMiAzOCAuOHE0IC4yIDQuNSA0LjRsLjUgMzIuNXEwIDUtNS40IDVMNSA0M3EtNC0uMi00LTQuN0wxLjMgNVExIDEgNSAxLjJaIi8+CjxnIHN0cm9rZT0iI2ZmZjVkZiIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CjxwYXRoIGQ9Ik02IDMxIDE4IDEyIDMyIDM1SDEybDctMTEgNCA3aC00bTktNyA0LTYgNiAxMW0tMi0yMEgyNU02IDloOU02IDIwbDUtOE0zOCAzNiAzMiAyNiIvPgo8Y2lyY2xlIGN4PSIyMiIgY3k9IjguNSIgcj0iMi43IiBmaWxsPSIjZmZmNWRmIiBzdHJva2U9Im5vbmUiLz4KPC9nPjwvc3ZnPgo=">
 <style>@font-face{font-family:Brush;src:url("assets/brush.woff2?v=6") format("woff2");font-display:swap}
 :root{--ink:#153c38;--jade:#215b52;--grey:#655c4c;--red:#a43824;--gold:#ab813f;--line:#d9c9ac;--light:#fffaf0;--song:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;--brush:Brush,"STKaiti","KaiTi",var(--song);--sans:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -949,40 +949,45 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
 .followClock input{width:17px;height:17px;accent-color:var(--jade)}
 #vIndependent:not([hidden]){margin-bottom:16px}
 .calendarCodes{padding:12px;background:#f5eddc;color:#634122}
-.notes .overall{background:#f6eddb;border-left:3px solid #aa713c;border-radius:1px;font:600 1.08rem/1.85 var(--song);color:#3b392d;margin-bottom:12px;text-align:left}
-.notes .overall b{font-weight:700;color:#8e3a26}
-.saying{scroll-margin-top:72px;outline:0}
-.saying dl,.saying dd{margin:0}
-.saying dl{padding:3px 0 18px;display:grid;gap:10px}
-.saying dl>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:12px}
-.saying dt{font:700 1.03rem var(--song);letter-spacing:.08em;color:#276254;white-space:nowrap}
-.saying dl>div:nth-child(2) dt{color:#93432d}
-.saying dd{color:#313f39;font:400 1rem/1.78 var(--sans)}
-.notes .saying .crossNote{color:#744531;margin:0 0 10px;font-size:.95rem}
-.byLine{display:flex;align-items:center;gap:14px;padding:3px 0 15px}
-.byLine:after{content:'';flex:1;height:1px;background:#d2c2a6}
-.byLine strong{font:700 1.1rem var(--song);letter-spacing:.12em;color:#6b5434}
-.byLine .periodLink{order:1;color:#24594c;font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
-.notes .afterword{margin:0 0 19px;padding:12px 15px;background:#f0f3e9;border:1px solid #bcceb9;border-radius:3px}
-.notes .afterword .limits{padding:0}
-.notes .afterword .giftSource{padding:0}
-.notes .afterword .couplet{font-size:1.17rem;letter-spacing:.04em;line-height:1.6;margin:10px 0 4px}
-.notes article h3{justify-content:start;gap:12px;font:700 1.12rem/1.55 var(--song);color:#193f35}
-.notes article h3 span{order:-1;border:1px solid #caab8d;border-radius:2px;font:500 .79rem/1.2 var(--song);padding:3px 6px;background:transparent}
-.notes article p{margin-top:5px;line-height:1.8;text-align:left}
-.notes article .verseLiteral{font:400 .96rem/1.8 var(--sans);margin-top:10px;color:#645338}
-.notes article :is(.verseLiteral,p)>b{font:700 .94rem/1.7 var(--song);letter-spacing:.08em;margin-right:10px;color:#21574b}
-.notes article .verseLiteral>b{color:#915334}
-.notes article:has(.verseLiteral) p{margin-top:6px;line-height:1.85}
-.notes article:has(.verseLiteral)+article{margin-top:20px;padding-top:20px}
-@media(max-width:520px){
- .notes .overall{padding:10px 12px;font-size:1.03rem}
- .saying dl>div{gap:8px}
- .saying dd{font-size:.96rem}
- .notes article h3{gap:8px;font-size:1.04rem}
- .notes .afterword{padding:10px}
- .notes .afterword .couplet{font-size:1.04rem}
+/* 一幅画，一首诗。题目与操作都留在纸外。 */
+#reading .resultGrid{display:block}
+.verseTopics{display:grid;grid-template-columns:repeat(5,1fr);margin:0 auto 14px;width:min(100%,490px);gap:1px}
+.verseTopics button,.verseTopics button:hover{padding:8px 0;background:transparent;border:none;color:var(--jade);font:600 1.05rem var(--song);letter-spacing:.09em;border-radius:0}
+.verseTopics button[aria-pressed=true]{background:none;color:#983d25;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+#reading .verse{position:relative;top:auto;justify-content:center;padding:44px 4% 44px 50%;min-height:445px;border:1px solid #b39059;background:#fff8e9}
+#reading .verse:before{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #b68a4e77;z-index:1}
+#reading .verse>img{inset:0;min-width:0;width:100%;height:100%;object-fit:cover;object-position:left center;mask-image:linear-gradient(90deg,black 28%,#0004 55%,#0002);opacity:.97}
+#reading .verse blockquote{font-size:clamp(28px,2.8vw,37px);line-height:1.69;letter-spacing:.09em;margin:20px 0 0;white-space:pre}
+#reading .verse .kicker{margin-bottom:15px}
+.verseFoot,.giftControls,.chartInput{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.verseFoot{margin:15px auto 20px;padding:0 4px}
+.verseFoot .newControls{margin:0;padding:3px;background:#fdf6e6;border:1px solid #d8c4a0;border-radius:6px}
+.verseFoot button{font-size:.96rem}
+.giftControls{justify-content:center;color:#765133;font-size:.93rem}
+.verseFoot .play,.chartInput .play{color:#1c5b4a;font-weight:600}
+.giftControls [data-action=forgetDetail]{font-weight:400;color:#98482d}
+.giftVerse{margin-top:18px;color:#844126;display:grid;justify-items:center;gap:7px}
+.giftVerse span{display:flex;align-items:center;gap:15px;font:600 .85rem var(--song);letter-spacing:.23em}
+.giftVerse span:before,.giftVerse span:after{content:"";width:44px;height:1px;background:#ac774f83}
+.verse .giftVerse p.couplet{font:400 clamp(22px,2vw,27px)/1.55 var(--brush);letter-spacing:.09em;color:#83432b;margin:0;text-align:center}
+.chartInput{margin:16px 0}
+@media(max-width:900px){
+ #reading .verse{padding:37px 3% 37px 42%;min-height:375px}
+ #reading .verse>img{mask-image:linear-gradient(90deg,black 19%,#0002 53%,#0001)}
+ .verseFoot{justify-content:center;gap:12px 22px}
 }
+@media(max-width:680px){
+ #reading .verse{padding:28px 9px 128px;min-height:0}
+ #reading .verse>img{top:auto;bottom:0;width:100%;height:200px;object-position:15% 55%;mask-image:linear-gradient(to top,black 30%,transparent 72%)}
+ #reading .verse blockquote{font-size:clamp(23px,7.4vw,31px);margin-top:14px;line-height:1.63}
+ .verseFoot{flex-direction:column;gap:9px;margin:12px auto}
+ .verseTopics button{font-size:.99rem}
+ .verseFoot button{min-height:33px}
+ .verse .giftVerse p.couplet{font-size:clamp(20px,6vw,24px)}
+ .giftVerse{margin-top:13px}
+ .giftControls{gap:4px 10px}
+}
+
 .periodRead,.periodHeader{scroll-margin-top:92px}
 .periodRead{padding:10px 0}
 .periodRead h3{font:700 1.18rem var(--song)}
@@ -1006,19 +1011,7 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
 }
 .afterword{margin:-4px 0 20px;background:#eef3e9;color:var(--ink);border:1px solid #a1b69e;padding:13px 16px;scroll-margin-top:86px}
 .afterword:focus{outline:none}
-.askBar,.askActions,.questionHead{display:flex;align-items:center;gap:12px}
-.askBar{flex-wrap:wrap;row-gap:6px}
-.askBar strong{margin-right:auto;font:700 1.03rem var(--song)}
-.askBar button{font-size:.9rem;min-height:30px;color:var(--red)}
-.askBar button[aria-haspopup]{background:#235b51;border:1px solid #16483e;color:#fff8e6;box-shadow:0 2px #153f38;padding:5px 12px}
-.askBar button[aria-haspopup]:hover{background:#11463f}
-.notes .afterword .selfReport,.afterword :is(.limits,.giftSource){color:#4e665c;font-size:.88rem}
-.notes .afterword .couplet{font:700 1.12rem/1.75 var(--song);color:var(--red);text-align:left;text-wrap:balance}
-.afterword :is(.limits,.giftSource){margin-top:8px}
-.afterword :is(.limits,.giftSource) summary{display:list-item;padding:0;font-size:.88rem;cursor:pointer}
-.afterword :is(.limits,.giftSource) button{margin-top:10px}
-.afterword .kin{border-top:1px dotted #9eaf95;padding-top:7px;font-size:.92rem}
-.questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
+ .questionHead{background:#f8ebd1;border-left:3px solid var(--red);padding:5px 16px 5px 6px}
 #inquiry .questionHead p{font:700 1.06rem/1.75 var(--song);color:#583427}
 .questionHead img{width:66px;height:66px;object-fit:contain;image-rendering:pixelated}
 .answers{margin:18px 0 15px;padding:0;border:0;min-width:0}
@@ -1134,7 +1127,7 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
   </form>
   <div class="privacy"><i data-icon="lock"></i>仅在本机推算，未经收藏不留存</div>
  </section>
- <section id="reading" hidden tabindex="-1" aria-label="判词与解读"></section>
+ <section id="reading" hidden tabindex="-1" aria-label="观命笺判词"></section>
 </main>
 <footer>传统文化体验<span>·</span>判词为系统拟作，仅供赏读与自省</footer>
 <dialog id="drawer" aria-labelledby="drawerTitle"><div class="bar"><h2 id="drawerTitle"></h2><button type="button" aria-label="关闭" data-action="close"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
@@ -1523,30 +1516,30 @@ window.MingPixel={avatarUrl};
 (function(){
 'use strict';
 const slips=[
- ['归舟','渡口风轻帆未满','一篙先试水深浅','船还系在岸边，就先探一探水深。挑件能在半天内做完的小事试手，比隔岸猜测更有用。'],
- ['新芽','一枝春色藏苔下','莫把青泥日日翻','有些进展一时看不见。给刚开始的事留几天安静工夫，再回头看它长出了什么。'],
- ['松灯','半盏松灯分客照','两人同过一重山','独自摸索太久，不妨把最难的一步讲给朋友听。肯借你一点光的人，也许就在身边。'],
- ['开窗','久坐书斋疑日短','推窗已是满庭花','埋头久了，容易只看见还没做完的事。出去走一圈，再回来挑今天最值得做的一件。'],
- ['竹节','细竹经风知劲处','虚心留得一庭秋','松一点，并不会丢了立场。听人把不同的意见说完，再决定哪一句值得留下。'],
- ['留白','一纸云山添几笔','溪边留白好行舟','把日程中最不紧要的一项划去。留出一点空当，才接得住临时来的好主意。'],
- ['雪夜','柴门夜半无人叩','自扫阶前一径霜','等回音的时候，先理清自己能做的准备。消息来得早晚，都不耽误你把路扫干净。'],
- ['旧桥','雨歇行人寻古渡','旧桥还在柳阴中','眼下卡住的事，也许曾解决过一回。翻翻旧笔记，找找当时真正管用的办法。'],
- ['回声','谷底一声山有应','云中千里雁知归','若有一句话总等着别人先说，不妨自己先问候一声。说出心意，也给对方留些余地。'],
- ['磨镜','铜镜蒙尘光未减','轻拂方知眉目清','先把听来的推测放一放。把亲眼见到的事写下来，再看看原先的判断还站不站得住。'],
- ['分茶','清茶一壶分两盏','浓淡各随人意斟','同一件事，两个人在意的地方未必相同。问问对方真正想要什么，也把自己的想法说明白。'],
- ['借月','隔岸灯明难借火','抬头犹有月随身','别人手里的条件未必适合你。先数一数自己现成的本领和帮手，看看哪一样今天就能用上。'],
- ['听雨','檐前夜雨催花落','枕上清声送梦来','变动里也有可以安顿自己的地方。事情还没理顺，先把吃饭、歇息这些小事照顾周全。'],
- ['收线','风紧纸鸢飞欲远','掌中留取一丝闲','事情推得太急，反而难转弯。给下一步留一个能暂停、能回头的选择。'],
- ['访梅','踏遍南山寻早信','梅花开在小窗边','别漏看身旁现成的线索。想学的事，先从附近做过这件事的人问起。'],
- ['过岭','远看千峰无去路','行来一径入云深','把大难题拆成眼前一小段。先走到下一个能看清方向的地方，再决定往哪里拐。'],
- ['晾书','一架旧书逢好日','拂开尘土见新题','停过一阵的念头未必要丢。找出旧稿，看看今天的你能不能给它一个新开头。'],
- ['添薪','炉中余火红犹在','细拾松枝续晚炊','想把手艺拾回来，先从最熟的一招练起。每天续一点，比一时用尽力气更容易坚持。'],
- ['潮生','石上潮痕分早晚','舟前明月照来回','有些事自有节奏。先记下几次起落的时机，再挑更合适的时候开口或动手。'],
- ['护花','小院西风吹一夜','篱边犹有未开花','一次失手，未必要把所有打算都推翻。分清哪一步出了岔子，把仍可行的那部分留下。'],
- ['归雁','雁过长空排一字','前头倦了后头来','凡事都由一个人扛着，同行的人也难插手。把一件能交接的事讲明白，试着轮流来。'],
- ['洗砚','砚底残墨轻轻洗','明朝好写第一行','给今天收个尾。把未尽的事记下，也写好明早第一步，今晚就让心歇一歇。'],
- ['听泉','溪流绕石声偏远','山径随云步自宽','碰到绕不过去的地方，换条走法也好。守住所求的结果，做法可以多试一种。'],
- ['小满','麦穗低垂风渐暖','一分未满一分春','做到够用时，先交给真正要用它的人看看。余下的工夫，留给有用的反馈。']
+ ['归舟','渡口风轻帆未满','一篙先试水深浅'],
+ ['新芽','一枝春色藏苔下','莫把青泥日日翻'],
+ ['松灯','半盏松灯分客照','两人同过一重山'],
+ ['开窗','久坐书斋疑日短','推窗已是满庭花'],
+ ['竹节','细竹经风知劲处','虚心留得一庭秋'],
+ ['留白','一纸云山添几笔','溪边留白好行舟'],
+ ['雪夜','柴门夜半无人叩','自扫阶前一径霜'],
+ ['旧桥','雨歇行人寻古渡','旧桥还在柳阴中'],
+ ['回声','谷底一声山有应','云中千里雁知归'],
+ ['磨镜','铜镜蒙尘光未减','轻拂方知眉目清'],
+ ['分茶','清茶一壶分两盏','浓淡各随人意斟'],
+ ['借月','隔岸灯明难借火','抬头犹有月随身'],
+ ['听雨','檐前夜雨催花落','枕上清声送梦来'],
+ ['收线','风紧纸鸢飞欲远','掌中留取一丝闲'],
+ ['访梅','踏遍南山寻早信','梅花开在小窗边'],
+ ['过岭','远看千峰无去路','行来一径入云深'],
+ ['晾书','一架旧书逢好日','拂开尘土见新题'],
+ ['添薪','炉中余火红犹在','细拾松枝续晚炊'],
+ ['潮生','石上潮痕分早晚','舟前明月照来回'],
+ ['护花','小院西风吹一夜','篱边犹有未开花'],
+ ['归雁','雁过长空排一字','前头倦了后头来'],
+ ['洗砚','砚底残墨轻轻洗','明朝好写第一行'],
+ ['听泉','溪流绕石声偏远','山径随云步自宽'],
+ ['小满','麦穗低垂风渐暖','一分未满一分春']
 ];
 const conversation={
  综合:['客官，且坐。今日想问点什么？','随手抽支签，也算咱们结个缘。','瞧这面罗盘，十门取法都在里头。','若想听听各家说法，便选十门会判。'],
@@ -1607,26 +1600,26 @@ function init({dialog,tell,topic}){
   const options=bag.filter(i=>last!==i);
   last=options[Math.floor(Math.random()*options.length)];
   bag.splice(bag.indexOf(last),1);
-  const [title,first,second,meaning]=slips[last];
+  const [title,first,second]=slips[last];
   dialog('案头小签','<div class="oracle"><div class="lot" aria-live="polite"><div class="lotId">'+ordinal(last+1)+'</div>'+
    '<h3>'+title+'</h3><div class="couplet">'+first+'，<br>'+second+'。</div><span class="seal">松风</span></div>'+
-   '<div class="lotWords"><h3>道长解签</h3><p>'+meaning+'</p><p class="fine">签筒里有二十四支原创小签，随机抽取，与生辰排盘分开。</p></div></div>'+
+   '<div class="lotWords"><p class="fine">签筒里有二十四支原创小签，随机抽取，与生辰排盘分开。</p></div></div>'+
    '<div class="lotActions"><button type="button" data-action="draw">再抽一签</button><button type="button" class="primary" id="keepLot">保存签图</button></div>');
   $('keepLot').onclick=()=>save(last);
   document.querySelector('.lot').tabIndex=-1;
   document.querySelector('.lot').focus({preventScroll:true});
  }
  async function save(index){
-  const [title,first,second,meaning]=slips[index];
+  const [title,first,second]=slips[index];
   try{
    await document.fonts.load('66px Pix');
    const c=document.createElement('canvas'),ctx=c.getContext('2d');
-   c.width=900;c.height=1290;
-   const paper=ctx.createLinearGradient(0,0,890,1250);
+   c.width=900;c.height=900;
+   const paper=ctx.createLinearGradient(0,0,890,900);
    paper.addColorStop(0,'#f3d69d');paper.addColorStop(.42,'#fff7dd');paper.addColorStop(1,'#edd1a3');
-   ctx.fillStyle=paper;ctx.fillRect(0,0,900,1290);
-   ctx.lineWidth=3;ctx.strokeStyle='#965f32';ctx.strokeRect(35,35,830,1220);
-   ctx.lineWidth=1;ctx.strokeRect(44,44,812,1202);
+   ctx.fillStyle=paper;ctx.fillRect(0,0,900,900);
+   ctx.lineWidth=3;ctx.strokeStyle='#965f32';ctx.strokeRect(35,35,830,830);
+   ctx.lineWidth=1;ctx.strokeRect(44,44,812,812);
    const ink='#193d38',red='#a9341e',brown='#684424';
    function text(s,y,font,color=ink){
     ctx.textAlign='center';ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,450,y);
@@ -1635,17 +1628,7 @@ function init({dialog,tell,topic}){
    text(title,336,'132px Pix',red);
    text(first+'，',489,'76px Pix');text(second+'。',602,'76px Pix');
    ctx.beginPath();ctx.moveTo(160,700);ctx.lineTo(740,700);ctx.stroke();
-   text('道长解签',792,'49px Pix',red);
-   let start=877,s='';
-   const font='34px "Songti SC","SimSun",serif';
-   ctx.font=font;
-   for(const ch of meaning){
-    if(ctx.measureText(s+ch).width>630&&!('，。？！、；'.includes(ch))){
-     text(s,start,font);s='';start+=60;
-    }
-    s+=ch;
-   }
-   text(s,start,font);text('原创小签   ·   民俗赏读',1183,'28px sans-serif',brown);
+   text('原创小签   ·   民俗赏读',781,'28px sans-serif',brown);
    const link=document.createElement('a');link.download='观命笺_'+ordinal(index+1)+'_'+title+'.png';
    link.href=c.toDataURL('image/png');document.body.append(link);link.click();link.remove();
    if($('keepLot'))$('keepLot').textContent='再次保存';
@@ -1741,7 +1724,7 @@ window.MingStall={init};
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=12';
+     tag.src=name+'.js?v=13';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -1858,7 +1841,7 @@ window.MingStall={init};
  }
  function loadingName(v){return v.quest?'十门会判':A.method(v.art).name}
  function readVersion(c,v,t,side){
-   return v.edition===4?V.read(c,v,t,side):A.read(c,t);
+   return v.edition===4?V.compose(c,v,t,side):A.read(c,t);
  }
  function viewSingle(id){
    const v=state.result.input,m=A.method(id),b=m.ask?v.quest:v;
@@ -1964,7 +1947,7 @@ window.MingStall={init};
    }).join('');
    const sources=[...m.books.map(b=>['《'+b.title+'》',b.sources[0][1]]),...(r.sources||[])];
    const links=sources.map(([n,u])=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+n+' ↗</a>').join(' ');
-   return '<details class="paper artDetail" open><summary>'+m.name+'排盘<small>'+r.brief+'</small></summary>'+rows+'<h3>排盘约定与原笺取法</h3><p>'+r.note+'</p><p class="fine">此处的选句说明对应「原笺」。新版按整首的方向与所问收句。时间按北京时间，诗句与解读由系统拟写。</p><p>'+links+'</p><button type="button" class="play" data-action="methodShelf">'+icon('book')+'查看本门典籍与版本</button></details>';
+   return '<details class="paper artDetail"><summary>'+m.name+'排盘<small>'+state.result.input.year+' 年</small></summary>'+rows+'<h3>排盘约定</h3><p>'+r.note+'</p><p class="fine">时间按北京时间，诗句为系统拟作。</p><p>'+links+'</p><button type="button" class="play" data-action="methodShelf">'+icon('book')+'查看本门典籍与版本</button></details>';
  }
  const input=()=>{
    const missing=$('unknown').checked||$('hour').selectedIndex<0||$('minute').selectedIndex<0;
@@ -2035,7 +2018,6 @@ window.MingStall={init};
    $('scenery').textContent='换景';
    market.talk(false);
    document.body.classList.remove('readMode');
-   guideItems=[];
    reading.hidden=true;
    $('home').hidden=false;
    $('choose').innerHTML=topics(false);
@@ -2074,9 +2056,9 @@ window.MingStall={init};
    if(r.tables)return artsDetails(r);
    const tr=(head,fn)=>'<tr><th scope="row">'+head+'</th>'+c.pillars.map(p=>'<td>'+fn(p)+'</td>').join('')+'</tr>';
    const count=Object.entries(c.tally).map(([x,v])=>x+' '+v).join('　');
-   const list=r.lines.map(s=>'<li><b>'+s.tag+'</b>　'+s.why+'<br>'+s.refs.map(link).join(' ')+'</li>').join('');
+
    const flags=c.matches.map(m=>m.label).join('、');
-   const related=r.readings.map(x=>'<section><h3>'+x.name+'</h3><p>'+x.text+'</p>'+x.refs.map(link).join(' ')+'</section>').join('');
+   const books=[...new Set(r.lines.flatMap(s=>s.refs))].map(link).join('　');
    return `<details class="paper"><summary>排盘与取象依据<small>${c.codes}</small></summary>
    <table aria-label="干支与藏干"><thead><tr><th>柱位</th>${c.pillars.map(p=>'<th scope="col">'+p.name+'</th>').join('')}</tr></thead><tbody>
    ${tr('天干',p=>p.g+'<small>'+p.gan+'</small>')}${tr('地支',p=>p.z+'<small>'+p.zhi+'</small>')}
@@ -2084,14 +2066,9 @@ window.MingStall={init};
    <p>明字五行　${count}</p>
    <p class="fine">只统计天干与地支各自的五行，不含藏干，不据数量判断旺衰或喜用。按北京时间排盘，立春换年，十二节换月，零时换日。晚子时日柱仍按当天，时干按次日起。未校正真太阳时和历史夏令时。${c.pillars.length===3?'时辰不详，省去时柱，只取前三柱。':''}</p>
    ${flags?'<p>地支关系　'+flags+'</p>':''}
-   <p><b>原笺总批取法</b>　${r.overviewRule}</p>
    <p class="fine">干支与历法对照　${link('time')} ${link('heaven')}</p>
-   <ol>${list}</ol>
-   <p class="fine">此处展示原版逐项取象。地支关系并见时，优先取涉及日支的一组，同等时按三合、相冲、六合依次选取。新版的整体判断、行运与撰句方式在对应栏目中说明。</p>
-   </details>
-   <details class="paper cross"><summary>本盘典籍对读<small>月支藏干 · 四时调候 · 日主与纳音</small></summary>
-    <div class="related">${related}</div>
-    <button type="button" data-action="usedBooks">${icon('book')}查看命笺所据的十种典籍</button>
+   <p>${books}</p>
+   <button type="button" data-action="usedBooks">${icon('book')}查看本门典籍与版本</button>
    </details>`;
  }
  function render(){
@@ -2104,74 +2081,29 @@ window.MingStall={init};
    reading.innerHTML=`<div class="tools"><div class="leftTools"><button type="button" data-action="${joint?'joint':'home'}">${icon('edit')}${state.sample?'填写':'修改'}${joint?'会判':m.ask?'问事':'生辰'}</button>
     ${joint?'<button class="switch" type="button" data-action="home">'+(document.body.classList.contains('atStall')?'返回卦摊':'返回单门')+'</button>':back}</div>
     <div class="actions"><button type="button" data-action="favorite">${icon('save')}<span id="favorite">收藏</span></button>
-    <button type="button" data-action="copy" title="含排盘时间、所选近况与爻值，请留意分享范围">${icon('copy')}复制全文</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
-    ${split}<div class="resultGrid"><section class="paper verse">
-    <img src="${picture().getAttribute('src')}" alt="">
-    <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
-    <h2>${r.title}<span class="seal">观命</span></h2>
-    <blockquote>${r.poem}</blockquote>
-    <p class="fine">${joint?'出生 · ':''}公历 ${c.solar}　${c.time}<br>农历 ${c.lunar}${joint?'<br>问事 · '+S.stamp(v.quest).replace('T',' '):''}</p>
-    <button class="brief" type="button" data-action="jump">${r.brief||c.codes}</button>
-    <div class="newControls"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
+    <button type="button" data-action="copy" title="只抄诗句和题款">${icon('copy')}复制判词</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
+    ${split}<div class="resultGrid">
+    <div class="topics verseTopics" role="group" aria-label="切换所问之事">${topics(true)}</div>
+    <section class="paper verse">
+     <img src="${picture().getAttribute('src')}" alt="">
+     <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
+     <h2>${r.title}<span class="seal">观命</span></h2>
+     <blockquote>${r.poem}</blockquote>
+     ${r.occasion?.detail?'<div class="giftVerse"><span>赠联</span><p class="couplet">'+r.occasion.detail.verse.replace('，','，<br>')+'</p></div>':''}
+    </section>
+    <div class="verseFoot"><div class="newControls"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
     ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">原笺</button>'}</div>
-    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
-    </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
-    <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3>'+(s.gloss?'<div class="verseLiteral"><b>白话</b>'+s.gloss+'</div>':'')+'<p>'+(s.gloss?'<b>解意</b>':'')+s.text+(s.example||'')+'</p></article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}
+    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}</div></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
-   if(document.body.classList.contains('atStall')){
-     const title=reading.querySelector('.notes h2');
-     title.innerHTML='<span class="hostPortrait"><img alt=""></span>道长解笺<small>松风道人</small>';
-     title.querySelector('img').src=window.MingPixel.avatarUrl;
-   }
-   readingGuide();
+   const board=reading.querySelector('.artDetail')||reading.querySelector('details.paper:not(.cycles,.reviewNote,.council)');
+   const inputs=document.createElement('div');
+   inputs.className='chartInput';
+   inputs.innerHTML='<p>'+copyInputs(r,c).slice(1,-1).join('<br>')+'<br>农历 '+c.lunar+'</p><button type="button" class="play" data-action="copyChart">复制排盘</button>';
+   board.querySelector('summary').after(inputs);
    markFavorite();
  }
- // 从本次实际出现的内容构造目录，避免把没有行运的门类引到空页。
- let guideItems=[],scheduled=false;
- function updateGuide(){
-   scheduled=false;
-   if(reading.hidden||!guideItems.length)return;
-   const available=guideItems.filter(item=>item.b.offsetWidth);
-   const atBottom=Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-1;
-   const focused=atBottom&&available.find(({target})=>target===document.activeElement&&target.getBoundingClientRect().top>=50);
-   const now=focused||available.filter(({target})=>target.getBoundingClientRect().top<=84).at(-1)||available[0];
-   for(const item of guideItems){
-     const value=item===now?'location':'false';
-     if(item.b.getAttribute('aria-current')!==value)item.b.setAttribute('aria-current',value);
-   }
- }
- function trackGuide(){
-   if(scheduled||reading.hidden)return;
-   scheduled=true;requestAnimationFrame(updateGuide);
- }
- window.addEventListener('scroll',trackGuide,{passive:true});
- window.addEventListener('resize',trackGuide);
- function readingGuide(){
-   const guide=document.createElement('div');
-   guide.className='guide';
-   guide.setAttribute('role','navigation');
-   guide.setAttribute('aria-label','命笺目录');
-   const sections=[['.resultGrid','判词','判词解读'],['.notes','解读'],['.byLine','逐句','逐句解诗'],['#meeting','对读','十门对读'],['.cycles','行运','四柱行运'],['.reviewNote','取法','判词取法'],['details.paper:not(.cycles,.reviewNote,.cross)','排盘','排盘依据'],['.cross','典籍','典籍对读']];
-   guideItems=[];
-   for(const [query,label,full] of sections){
-     const target=reading.querySelector(query);
-     if(!target)continue;
-     const b=document.createElement('button');
-     b.type='button';
-     b.innerHTML='<span>'+label+'</span><span>'+(full||label)+'</span>';
-     b.onclick=()=>{
-       if(target.tagName==='DETAILS')target.open=true;
-       target.focus({preventScroll:true});
-       target.scrollIntoView({block:'start'});
-       updateGuide();
-     };
-     target.tabIndex=-1;
-     guide.append(b);guideItems.push({target,b});
-   }
-   reading.querySelector('.resultGrid').before(guide);
-   updateGuide();
- }
+
  function dialog(title,html){
    $('drawerTitle').textContent=title;
    $('body').innerHTML=html;
@@ -2182,7 +2114,7 @@ window.MingStall={init};
    dialog('排盘与版本说明',`
    <h3>排盘约定</h3><p>输入北京时间，公历范围为 1901 至 2099 年。公农历切换保留同一天，农历闰月单列。以立春交节换年，十二节交节换月，零时换日。晚子时日柱按当天，时干按次日推。没有校正真太阳时或历史夏令时。交节时刻以本地历法库的计算值为准。</p>
    <p>四柱、禄命与节令可省略时辰。影响结果的节气在所选时段交接时，可切换前后两盘。紫微按农历年排本命，七政采用回归黄道。后五门以问事时间起盘或记录卦爻。各门取法详见判词下方。</p>
-   <p class="fine">判词与解读均为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只影响随笺赠言、末两句解读和分题对读，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制全文含排盘时间、适用的爻值及自述近况，存图也含自述近况。分享前请核对。点击外部书目需联网。</p>
+   <p class="fine">判词为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只另题一联，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制判词和存图只保留题款与诗句。「复制排盘」另含时间和适用的爻值。分享前请核对。点击外部书目需联网。</p>
    <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，题字采用 Ma Shan Zheng。<button type="button" data-action="licenses">查看开源许可</button></p>`);
  }
  const clockKey=x=>x?[x.year,x.month,x.day,!!x.lunar,x.hour,x.minute].join('-'):'';
@@ -2248,25 +2180,20 @@ window.MingStall={init};
    if(v.yao?.length)lines.push('爻值 · 自下而上　'+v.yao.join('、'));
    if(r.period?.date)lines.push('参看　'+r.period.date+side(r.period.turn,r.period.selected)+
      '　'+(v.sex===1?'男命':v.sex===0?'女命':'不排大运'));
-   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V10');
+   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V13');
    return lines;
  }
- function total(r){
-   return '总批　'+(r.talk?V.label[r.dir]+'　':'')+r.overall;
- }
- function verseNotes(s){
-   return s.gloss?['白话　'+s.gloss,'解意　'+s.text+s.example]:[s.text];
- }
  function textCard(){
-   const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+verseNotes(s).join('\n')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   const r=lineData();
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+meta()+'判词','',r.title,r.poem,
+     ...(r.occasion?.detail?['','赠联',r.occasion.detail.verse]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
- async function copy(){
-   const text=textCard();
-   try{await navigator.clipboard.writeText(text);tell('已复制全文，含排盘输入，请注意分享范围')}catch{
+ async function copy(data=false){
+   const text=data?copyInputs(lineData(),chart()).join('\n'):textCard();
+   try{await navigator.clipboard.writeText(text);tell(data?'已复制排盘，含输入时间，请注意分享范围':'已复制判词')}catch{
      const temp=document.createElement('textarea');temp.value=text;document.body.append(temp);temp.select();
      const ok=document.execCommand('copy');temp.remove();
-     if(ok)tell('已复制全文，含排盘输入，请注意分享范围');else dialog('复制全文','<textarea readonly style="width:100%;height:55vh">'+text+'</textarea>');
+     if(ok)tell(data?'已复制排盘，含输入时间，请注意分享范围':'已复制判词');else dialog(data?'复制排盘':'复制判词','<textarea readonly style="width:100%;height:55vh">'+text+'</textarea>');
    }
  }
  async function imageCard(){
@@ -2278,20 +2205,9 @@ window.MingStall={init};
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
    const ink='#1a3633',red='#a63b28',dim='#5d5448';
-   function wrap(s){
-     ctx.font='30px'+sans;
-     const lines=[];let text='';
-     for(const ch of s){
-       if(ctx.measureText(text+ch).width>860&&!'。，、！？”'.includes(ch)){lines.push(text);text=''}
-       text+=ch;
-     }
-     if(text)lines.push(text);return lines;
-   }
-   const paragraphs=r.lines.map(s=>verseNotes(s).flatMap(wrap)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
-   const later=window.MingInquiry.body(r).map(s=>wrap(s));
-   const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
-   canvas.width=1080;canvas.height=831+extra+tail+(paragraphs.flat().length+lead.length)*49+r.lines.length*100;
+   const gift=r.occasion?.detail?.verse;
+   canvas.width=1080;canvas.height=726+extra+(gift?210:0);
    const H=canvas.height;
    const draw=(s,x,y,f,c=ink,align='center')=>{ctx.textAlign=align;ctx.font=f;ctx.fillStyle=c;ctx.fillText(s,x,y)};
    ctx.fillStyle='#fffaee';ctx.fillRect(0,0,1080,H);
@@ -2308,30 +2224,17 @@ window.MingStall={init};
    draw('观命笺   ·   '+caption,540,105,'bold 32px'+font,red);
    draw(r.title,540,220,'84px '+lettering);
    r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px '+lettering));
-   let y=691+extra;
-   ctx.fillStyle='#edf0e5';ctx.fillRect(70,y-51,940,lead.length*49+21);
-   ctx.fillStyle='#305f54';ctx.fillRect(70,y-51,5,lead.length*49+21);
-   for(const s of lead){draw(s,95,y,'30px'+sans,ink,'left');y+=49}
-   y+=51;
-   for(let i=0;i<r.lines.length;i++){
-     draw(r.lines[i].line,95,y,'bold 38px'+font,ink,'left');
-     draw(r.lines[i].tag,985,y,'28px'+sans,red,'right');
-     y+=55;
-     for(const line of paragraphs[i]){draw(line,95,y,'30px'+sans,'#374943','left');y+=49}
-     y+=45;
-   }
-   if(later.length){
-     ctx.fillStyle='#b49054';ctx.fillRect(95,y-34,890,2);
-     y+=18;
-     for(const [i,rows] of later.entries())for(const line of rows){
-       draw(line,95,y,'30px'+sans,i===1?red:ink,'left');y+=49;
-     }
+   if(gift){
+     const y=604+extra;
+     ctx.fillStyle='#ad814a';ctx.fillRect(389,y,302,1);
+     draw('赠  联',540,y+61,'bold 30px'+font,red);
+     draw(gift,540,y+144,'47px '+lettering);
    }
    draw('系统拟作    ·    传统文化赏读',540,H-83,'26px'+sans,dim);
    const a=document.createElement('a');a.download='观命笺_'+loadingName(state.result.input)+'_'+r.title+'_'+r.topic+'.png';
    a.href=canvas.toDataURL('image/png');document.body.append(a);a.click();a.remove();
    tell('已生成图片，图中已隐去具体日期和时间。');
-   }catch{tell('图片生成失败，请试试复制全文。')}
+   }catch{tell('图片生成失败，请试试复制判词。')}
  }
  const sample={year:1998,month:4,day:10,lunar:false,hour:9,minute:30};
  function applyContext(value){
@@ -2340,13 +2243,13 @@ window.MingStall={init};
    if(value)v.occasion=value;else delete v.occasion;
    if(state.returnTo)state.returnTo.v.occasion=value;
    render();
-   const target=value?reading.querySelector('.saying'):$('afterword');
-   target.focus({preventScroll:true});target.scrollIntoView({block:value?'start':'center'});
+   const target=$('afterword');
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
  }
  const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),
-   seeBasis:()=>{const section=reading.querySelector('.reviewNote');section.open=true;section.querySelector('.origins').scrollIntoView({block:'start'})},
-   landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
+
+   copyChart:()=>copy(true),landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
    classic:()=>{
@@ -2354,7 +2257,7 @@ window.MingStall={init};
      if(v.occasion){delete v.occasion;tell('已清除本页近况。原笺收藏不含近况。')}
      v.edition=3;v.size=4;render();
    },
-   backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').scrollIntoView()},
+   backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').open=true;$('meeting').scrollIntoView()},
    jump:()=>{const pane=$('meeting')||reading.querySelector('.artDetail,details.paper:not(.cycles,.reviewNote,.cross)');pane.open=true;pane.scrollIntoView({block:'start'})},
    licenses:()=>{dialog('开源许可','<pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>');$('body').firstChild.textContent=window.MingLicense},
    close:()=>drawer.close()};
@@ -2385,13 +2288,13 @@ window.MingStall={init};
        else back.pside=n;
      }
      if(!state.sample)remember(v);
-     render();reading.querySelector('[data-pside="'+n+'"]').focus({preventScroll:true});
+     render();reading.querySelector('.cycles').open=true;reading.querySelector('[data-pside="'+n+'"]').focus({preventScroll:true});
      reading.querySelector('.periodHeader').scrollIntoView({block:'center'});
    }
    if(b.dataset.qside!==undefined){
      const v=state.result.input,n=Number(b.dataset.qside);
      if(!canAsk(v,state.side,n))return;
-     v.qside=n;render();$('meeting').scrollIntoView()
+     v.qside=n;render();$('meeting').open=true;$('meeting').scrollIntoView()
    }
    if(cal&&state.lunar!==(cal==='lunar'))attempt(()=>{
      if(!$('unknown').checked&&input().hour===null)throw Error('请先补全时分，或勾选「时辰不详」。');
@@ -2461,13 +2364,9 @@ window.MingStall={init};
    if((example==='#job-verses'||example==='#shop-verses')&&!drawer.open&&await demand('chart',['zi'])){
      if(location.hash!==example)return;
      openSample('zi','事业',{topic:'事业',caseId:example==='#job-verses'?0:3,bound:3});
-     const start=reading.querySelector('.byLine');
-     start.focus({preventScroll:true});
-     start.scrollIntoView({block:'start'});
    }
    if(location.hash==='#example'&&!drawer.open&&await demand('chart',['zi'])){
      openSample('zi','事业');
-     actions.askDetail();
    }
    if(location.hash==='#books'&&!$('shelf').open&&await demand('books'))window.openCatalog('top');
    if(location.hash==='#methods'&&!drawer.open)methods();

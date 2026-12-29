@@ -16,8 +16,8 @@ async function run(){
    const ids=['year','month','day','hour','minute'];
    for(const [i,x] of parts.entries())await select('#'+ids[i],x);
   };
-  const single=async()=>{await click('#form .primary');await first('.notes').waitFor()};
-  const joint=async()=>{await click('#vForm .primary');await first('#meeting').waitFor()};
+  const single=async()=>{await click('#form .primary');await first('.verse').waitFor()};
+  const joint=async()=>{await click('#vForm .primary');await first('#meeting').waitFor();await click('#meeting > summary');await click('.cycles > summary')};
   const favorite=()=>click('[data-action=favorite]');
   await load();
   await stamp(1998,4,10,9,30);
@@ -25,6 +25,7 @@ async function run(){
   await stamp(2026,2,4,4,2);
   for(const [i,n] of [7,7,7,9,8,8].entries())await select('#yao label:nth-child('+(i+1)+') select',n);
   await single();await click('[data-side="1"]');
+  await click('.artDetail > summary');
   assert.match(await read('.artDetail h3'),/寅月/);
   await click('.toJoint');await joint();
   assert.equal(await read('#meeting [aria-pressed=true]'),'交后');
@@ -36,6 +37,11 @@ async function run(){
   await joint();
   assert.match(await read('.periodHeader+p'),/2036-05-15 12:45/);
   await click('#reading [data-action=copy]');
+  await page.waitForFunction(()=>navigator.clipboard.readText().then(s=>s.includes('系统拟作')));
+  const verse=await page.evaluate(()=>navigator.clipboard.readText());
+  assert(verse.replace(/\r/g,'').includes(await read('blockquote')));assert.doesNotMatch(verse,/生辰|解意|总批|白话|逐句|排盘输入|2036-05-15/);
+  await click('details:has(> .chartInput) > summary');
+  await click('#reading [data-action=copyChart]');
   await page.waitForFunction(()=>navigator.clipboard.readText().then(s=>s.includes('排盘输入')));
   const copied=await page.evaluate(()=>navigator.clipboard.readText());
   for(const word of ['1998-04-10','09:30','2026-02-04','04:02','立春后','7、7、7、9、8、8','2036-05-15','12:45'])assert(copied.includes(word),word);
@@ -44,8 +50,9 @@ async function run(){
   await stamp(1996,1,1,6,37);await page.check('#unknown');await single();
   await click('#reading [data-action=home]');await page.uncheck('#unknown');
   assert.equal(await first('#hour').inputValue(),'6');assert.equal(await first('#minute').inputValue(),'37');
-  await single();await click('.cycles [data-action=options]');
+  await single();await click('.cycles > summary');await click('.cycles [data-action=options]');
   await page.fill('#vAt','1990-01-01T00:00');await click('#vForm .primary');
+  if(!await first('.calendarCodes').isVisible())await click('.cycles > summary');
   await first('.calendarCodes').waitFor();
   assert.equal(await page.locator('.periodRead,.readThread').count(),0);
 
