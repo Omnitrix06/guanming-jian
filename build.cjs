@@ -12,17 +12,31 @@ const {topics,branches}=require(file('engine.js'));
 const config='window.MingStart='+JSON.stringify({topics,branches,methods})+';';
 const license=['lunar-LICENSE.txt','font-OFL.txt','astronomy-LICENSE.txt','liuren-LICENSE.txt'].map(n=>read('assets/'+n)).join('\n\n');
 write('license.js','window.MingLicense = '+JSON.stringify(license)+';');
-write('library.js',join(['catalog.js','evidence.js','shelf.js']));
-write('kernel.js',join(['assets/lunar.js','verses.js','engine.js','gloss.js','arts.js','quatrains.js','yi-notes.js','insights.js','focus.js','occasion.js','review.js','inquiry.js','studio.js']));
+const {transformSync}=require('esbuild');
+const {calendar,sixRen}=require('./scripts/compact-libs.cjs');
+const compact=(code,loader='js')=>transformSync(code,{loader,target:'es2020',charset:'utf8',minify:true,legalComments:'none'}).code.trim();
+const css=f=>compact(read(f),'css');
+const lateStyles=[['detailsStyle','details.css'],['occasionStyle','occasion.css']].map(([id,name])=>
+ 'if(typeof document!=="undefined")document.getElementById("'+id+'").textContent='+JSON.stringify(css(name))+';').join('\n');
+write('library.js',compact(join(['catalog.js','evidence.js','shelf.js','studio.js'])+'\n;\n'+lateStyles));
+const ren='/*! liuren-ts-lib 3.1.0, Coaixy, Apache-2.0. Modified for supplied dates and required tables only. See liuren-LICENSE.txt. */\n'+compact(sixRen());
+write('assets/ren.js',ren);
+const lunar='/*! lunar-javascript 1.7.9, MIT, Copyright (c) 2018 6tail. Simplified Chinese subset. See assets/lunar-LICENSE.txt. */\n';
+const engine=join(['verses.js','engine.js','gloss.js','arts.js','quatrains.js','yi-notes.js','insights.js','focus.js','occasion.js','review.js','inquiry.js','paper.js']);
+write('calendar.js',lunar+compact(calendar()+'\n;\n'+read('dates.js')));
+write('kernel.js',compact(engine));
+const start=compact(join(['pixel.js','stall.js','app.js']));
 function page(offline){
- const scripts=offline?['library.js','assets/astronomy.js','assets/liuren.js','kernel.js','license.js']:[];
- const styles=f=>read(f).replace(/(assets\/[\w-]+\.woff2)(?:\?v=\d+)?/g,(src,font)=>
+ const scripts=offline?['library.js','calendar.js','assets/astronomy.js','assets/ren.js','kernel.js','license.js']:[];
+ const styles=f=>css(f).replace(/(assets\/[\w-]+\.woff2)(?:\?v=\d+)?/g,(src,font)=>
   offline||font.endsWith('inscription.woff2')?data(font,'font/woff2'):src);
  return read('entry.html')
   .replace(/<link rel="stylesheet" href="([\w-]+\.css)(?:\?[^"]*)?">/g,(_,f)=>'<style>'+styles(f)+'</style>')
   .replaceAll('assets/seal.svg',data('assets/seal.svg','image/svg+xml'))
-  .replace(/assets\/(\w+)\.webp/g,(f,name)=>offline||name==='dusk'?data(f,'image/webp'):f)
-  .replace('<!--boot-->',()=>[script(config),...scripts.concat('pixel.js','stall.js','app.js').map(f=>script(read(f)))].join('\n'));
+  .replace('assets/dusk.webp',data(offline?'assets/dusk.webp':'assets/dusk-view.webp','image/webp'))
+  .replace(/data-src="(assets\/(\w+)\.webp)"/g,(_,f,name)=>offline?
+    'data-src="'+data(f,'image/webp')+'"':'data-src="assets/'+name+'-view.webp" data-full="'+f+'"')
+  .replace('<!--boot-->',()=>[script(config),...scripts.map(f=>script(read(f))),script(start)].join('\n'));
 }
 write('index.html',page(false));
 if(process.argv[2])fs.writeFileSync(process.argv[2],page(true));

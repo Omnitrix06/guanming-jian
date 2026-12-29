@@ -1,8 +1,14 @@
 # 观命笺 · 十门会判
 
-[进入系统](https://omnitrix06.github.io/guanming-jian/?v=15)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/#books)
+[进入系统](https://omnitrix06.github.io/guanming-jian/?v=16)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/?v=16#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/?v=16#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/?v=16#books)
 
 观命笺是一个可离线使用的中文民俗阅读工具。十门可以分别排盘，也可以就同一件事会判。判词为系统拟作，仅供赏读和自省。传统术数缺乏科学预测依据，请勿用作重要决策的依据。
+
+## 第十六版 · 减少下载量
+
+首页只取一份 HTML。打开行运设置或会判表单时先载入表单、书目和样式。切换农历只需补一份历法，排盘时可以复用。七政和六壬的计算库等到实际推演再取，十门会判会用到两者。六壬直接复用排盘已有的月将、时支和日干支，省去第二套历法。
+
+线上读笺先看轻量山水图，点「保存图片」时才取该幅原画，生成宽 1080 像素的 PNG。若原图下载失败，页面会提示已改用预览图保存。离线单文件自带原图。
 
 ## 第十五版 · 提笔成笺
 
@@ -22,7 +28,7 @@
 
 ## 只题诗
 
-[看一张命笺](https://omnitrix06.github.io/guanming-jian/?v=15#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/?v=15#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/?v=15#shop-verses)
+[看一张命笺](https://omnitrix06.github.io/guanming-jian/?v=16#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/?v=16#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/?v=16#shop-verses)
 
 山水笺上只留题名、判词和印章。四句、八句、古式四句与案头小签均不附白话。打开旧收藏也沿用这一呈现方式。行运另列诗句，排盘、时刻、十门对读与典籍收在笺下，按需展开。
 
@@ -60,7 +66,7 @@
 
 ## 流量与离线
 
-默认主页将像素场景、字体子集、界面和公历表单打包到同一个 HTML 文件。抽小签、看门类、换所问不会再请求网络。查书、切农历、排盘和换景会按需请求本站的静态资源，七政和六壬的专用库在相关推演或十门会判时才加载。页面没有统计脚本和轮询。输入、演算和导出都在浏览器内完成。需全程断网使用时，选择单文件离线版。
+默认主页将像素场景、字体子集、界面和公历表单打包到同一个 HTML 文件。抽小签、看门类、换所问不会再请求网络。查书、切农历、设置、排盘、换画和存图按需请求本站的静态资源。页面没有统计脚本和轮询。输入、演算和导出都在浏览器内完成。需全程断网使用时，选择单文件离线版。
 
 ## 第一次使用
 
@@ -165,19 +171,25 @@
 
 网页与单文件使用 review.js 的 compose。ink.js、reading.js 和 story.js 保留作旧版本的本地回归对照，不打包进页面。
 
-源文件在 docs 下。engine.js 是历法和四柱引擎，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责界面、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。街景和两幅山水使用 imagegen 生成。像素人物、橘猫和摊位由 pixel.js 按整数坐标绘制。首页内嵌 inscription.woff2，笺名按需使用 title0 至 title4 字体子集，修改题字时可用 Python、fontTools 和 Brotli 运行 scripts/inscription.py 从本地 brush.woff2 重新截取。历史像素字体保留在仓库，网页和离线版都不加载。
+源文件在 docs 下。dates.js 负责日期转换，engine.js 负责历法和四柱排盘，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责首页与按需载入，paper.js 负责读笺、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。街景和两幅山水使用 imagegen 生成。像素人物、橘猫和摊位由 pixel.js 按整数坐标绘制。首页内嵌 inscription.woff2，笺名按需使用 title0 至 title4 字体子集，修改题字时可用 Python、fontTools 和 Brotli 运行 scripts/inscription.py 从本地 brush.woff2 重新截取。历史像素字体保留在仓库，网页和离线版都不加载。
 
-安装 Node.js 20 或更新版本后，在项目根目录运行以下命令。无须安装 npm 依赖。
+浏览网页或打开已有的离线版无需安装工具。重新构建时使用 Node.js 24 和 pnpm 11，在项目根目录运行以下命令。
 
 ```sh
-node --test test/*.test.cjs
-node catalog-guide.cjs
+pnpm install --frozen-lockfile --ignore-scripts
 node build.cjs "观命笺.html"
+node --test test/*.test.cjs
+node scripts/check-libraries.cjs
+node catalog-guide.cjs
 ```
 
-另有可选的浏览器回归检查。node scripts/check-v15.cjs 检查空白输入、示例隔离、旧式切换、收藏、手机首屏和动效，可在命令后传入站点地址。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/?v=15 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
+构建脚本用 acorn 分析原库依赖，保留当前页面所需的简体中文历法、星历计算和六壬课表，再用 esbuild 压缩脚本和样式。原库与许可保存在 docs/assets。scripts/check-libraries.cjs 对照原库检查 1901 至 2099 年的公农历、交节、四柱、六壬和成笺结果。替换原始 WebP 后运行 node scripts/previews.cjs，用 sharp 重新生成三张预览图，再构建页面。
 
-编辑 docs 里的 entry.html、CSS 或源脚本后，请运行 node build.cjs 更新 index.html、library.js、kernel.js 与 license.js。静态托管可直接使用 docs 目录。单文件从该目录嵌入使用到的图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
+另有可选的浏览器回归检查。node scripts/check-v15.cjs 检查空白输入、示例隔离、旧式切换、收藏、手机首屏和动效，可在命令后传入站点地址。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/?v=16 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
+
+运行 node scripts/check-traffic.cjs https://omnitrix06.github.io/guanming-jian/?v=16 可用独立会话查看首页、单门示例、会判示例和存图各阶段的累计响应体字节数，并检查切换农历、断网存图和会判加载失败后重试。结果不含请求与响应头，实际大小取决于服务器压缩方式。
+
+编辑 docs 里的 entry.html、CSS 或源脚本后，请运行 node build.cjs 更新 index.html、library.js、calendar.js、kernel.js、assets/ren.js 与 license.js。静态托管可直接使用 docs 目录。单文件从该目录嵌入使用到的图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
 
 测试包含历法库已知例、[香港天文台 2024 年 2 月历](https://www.hko.gov.hk/en/gts/astron2024/files/2024cal02.pdf)列出的立春分钟和春节日期、晚子时、闰月、时辰不详、十神、句数、关系优先级以及题目切换。测试验证程序执行与历法边界，不验证预测效果。
 

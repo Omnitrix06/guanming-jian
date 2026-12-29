@@ -30,7 +30,7 @@ test('相同卦象可以依干支择辞，仍然同取向，同盘同题可复�
 test('新构建保留只题诗的界面，不加载旧解读或旧词谱',()=>{
  const html=page('index.html'),kernel=page('kernel.js');
  assert.doesNotMatch(html+kernel+page('library.js'),/作白话解读|细解可按|诗句与总批|主互一进一缓，先查阻力|MingInk\b/);
- assert(html.includes('查看会判示例'));assert(html.includes('古式四句'));
+ assert(kernel.includes('查看会判示例'));assert(kernel.includes('古式四句'));
  assert(kernel.includes('MingQuatrains'));assert(!kernel.includes('MingStory'));
  assert.equal(html.match(/data:font\/woff2/g)?.length,1);
 });

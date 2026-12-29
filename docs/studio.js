@@ -1,11 +1,11 @@
 /* 只呈现引擎返回的选项、盘面与古籍条目。用户输入不拼入链接和标签。 */
 (function(){
 'use strict';
-const V=window.MingReview,G=window.GuanMing,$=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 function stamp(v){
  if(!v?.year||!v.month||!v.day||v.hour==null||v.minute==null)return '';
- const t=G.convert(v,false);
+ const t=v.lunar?window.MingDates.convert(v,false):v;
  return t.year+'-'+pad(t.month)+'-'+pad(t.day)+'T'+pad(t.hour)+':'+pad(t.minute);
 }
 function clock(id,caption,v){
@@ -18,15 +18,20 @@ function clock(id,caption,v){
 function getClock(id){
  const vals=(($(id+'Date')?$(id+'Date').value+'T':'')+$(id).value).split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
  const v={year,month,day,hour,minute,lunar:false};
- G.calculate(v);return v;
+ // Native date/time inputs validate civil dates without loading the almanac.
+ if(![year,month,day,hour,minute].every(Number.isInteger)||year<1901||year>2099||
+   month<1||month>12||day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate()||
+   hour<0||hour>23||minute<0||minute>59)throw Error('请核对公历日期和时分。');
+ return v;
 }
 const picker=(id,name,items,i)=>'<label class="vField">'+name+'<select id="'+id+'">'+items.map((s,k)=>'<option '+(k===i?'selected':'')+'>'+s+'</option>').join('')+'</select></label>';
-function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,ask}){
+function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,ask,prepare}){
  const time=joint||!ask;
  const separate=joint&&v.at&&(v.quest||v.independent)&&stamp(v.at)!==stamp(q);
  const setSex=picker('vSex','传统排运参数',['不排大运','女命','男命'],v.sex===0?1:v.sex===1?2:0);
  const length=picker('vLength','判词篇幅',['四句 · 短笺','八句 · 长笺'],v.size===8?1:0);
- const choose=picker('vTopic','所问之事',G.topics,G.topics.indexOf(topic));
+ const {topics}=window.MingStart;
+ const choose=picker('vTopic','所问之事',topics,topics.indexOf(topic));
  dialog(joint?'十门会判':'判词与行运',
  '<form id="vForm">'+
  (joint?'<div class="vLead"><p>生辰看长线，问事看当下。</p><button type="button" id="jointExample">查看会判示例</button></div>'+
@@ -41,12 +46,23 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
  Array.from({length:6},(_,i)=>picker('jy'+i,'初二三四五上'[i]+'爻',['–','6','7','8','9'],values[i]>=6?values[i]-5:0)).join('')+
  '</div><div id="castStatus" class="fine" role="status"></div><p class="fine">周易和六爻共用一卦。也可手填，6 老阴、7 少阳、8 少阴、9 老阳。</p>':time?clock('vAt','参看时刻 · 公历北京时间',v.at||now()):'')+
  '<p id="vError" role="alert"></p><button type="submit" class="primary"><span></span>'+(joint?'生成会判':'应用设置')+'<span></span></button></form>');
+ const form=$('vForm');
+ async function ready(){
+  if(form.inert)return false;
+  form.inert=true;
+  $('vError').textContent='正在载入会判资料…';
+  try{
+   if(!await prepare()||!form.isConnected||!$('drawer').open)return false;
+   $('vError').textContent='';
+   return true;
+  }finally{form.inert=false}
+ }
  const fail=message=>{$('vError').textContent=message;$('vError').scrollIntoView({block:'nearest'})};
  if(joint){
   const follow=()=>{$('vAt').disabled=$('vIndependent').hidden=$('vFollow').checked};
   $('vFollow').onchange=follow;follow();
   $('vNow').onclick=()=>$('vAsk').value=stamp(now());
-  $('jointExample').onclick=()=>{close();sample($('vTopic').value,$('vLength').selectedIndex?8:4)};
+  $('jointExample').onclick=async()=>{if(!await ready())return;close();sample($('vTopic').value,$('vLength').selectedIndex?8:4)};
   const showCast=()=>{
    const names=Array.from({length:6},(_,i)=>['待定','老阴','少阳','少阴','老阳'][$('jy'+i).selectedIndex]);
    const count=names.filter(n=>n!=='待定').length;
@@ -62,7 +78,7 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
    showCast();
   };
  }
- $('vForm').onsubmit=e=>{
+ form.onsubmit=async e=>{
    e.preventDefault();
    try{
     const o={size:$('vLength').selectedIndex?8:4,sex:time?[null,0,1][$('vSex').selectedIndex]:v.sex??null,at:v.at||now()};
@@ -73,6 +89,7 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
       if(stamp(quest)<stamp(b))return fail('问事时刻不应早于出生时刻。');
       const at=$('vFollow').checked?quest:getClock('vAt');
       Object.assign(o,b,{art:'zi',quest,yao,at,independent:stamp(at)!==stamp(quest)});
+      if(!await ready())return;
     }else if(time){
       o.at=getClock('vAt');
       o.independent=v.quest?stamp(v.quest)!==stamp(o.at):!!v.independent||stamp(v.at)!==stamp(o.at);
@@ -111,7 +128,7 @@ function cycles(v,r){
  (t.calendarOnly?'<p class="calendarCodes">历法对照　年柱 '+t.annual.code+'　月柱 '+t.monthly.code+'</p>':
  '<table><thead><tr><th>层次</th><th>干支</th><th>天干十神与五行</th></tr></thead><tbody>'+[t.decade,t.annual,t.monthly].filter(Boolean).map(x=>'<tr><th>'+x.title+'</th><td>'+x.code+'</td><td>' +x.meaning+'</td></tr>').join('')+'</tbody></table>')+
  (t.steps.length?'<div class="decades">'+t.steps.map(x=>'<span '+(x.current?'class="activeStep"':'')+'><b>'+x.code+'</b>'+x.stamp.slice(0,10)+' 起</span>').join('')+'</div>':'')+
- '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。交节所在分钟可选交前、交后。若与问事时刻相同，两个选择同步。</p>'+sources(V.refs.cycle):'')+'</details>';
+ '<p class="fine">按北京时间、立春换年、十二节换月。排运采用历法库第二法，阳男阴女顺、阴男阳女逆，按出生到顺逆相邻节的分钟数折算，约三日折一年。每十年换一步运。交节所在分钟可选交前、交后。若与问事时刻相同，两个选择同步。</p>'+sources(window.MingReview.refs.cycle):'')+'</details>';
 }
 function more(v,r){
  if(!r.main)return '';

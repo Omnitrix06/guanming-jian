@@ -2,7 +2,8 @@
 (function (root) {
   'use strict';
   const node = typeof module === 'object';
-  const { Solar, Lunar, LunarYear, LunarUtil } = node ? require('./assets/lunar.js') : root;
+  const {months,convert}=node?require("./dates.js"):root.MingDates;
+  const { Solar, LunarUtil } = node ? require('./assets/lunar.js') : root;
   const book = node ? require('./verses.js') : root.MingBook;
   const { urls } = node ? require('./catalog.js') : root.MingCatalog;
   const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥', elements = '木火土金水';
@@ -38,23 +39,6 @@
   const trines = ['申子辰','亥卯未','寅午戌','巳酉丑'];
   const opposing = ['子午','丑未','寅申','卯酉','辰戌','巳亥'];
   const pairs = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
-  function months(year, lunar) {
-    if (lunar) return LunarYear.fromYear(year).getMonthsInYear().map(m=>{
-      const i=m.getMonth();
-      return {i, label: (i<0?'闰':'')+LunarUtil.MONTH[Math.abs(i)]+'月', days:m.getDayCount()};
-    });
-    return Array.from({length:12},(_,k)=>({i:k+1,label:(k+1)+'月',days:new Date(Date.UTC(year,k+1,0)).getUTCDate()}));
-  }
-  function convert(input, toLunar) {
-    const {year,month,day,lunar}=input;
-    if (![year,month,day].every(Number.isInteger) || year<1900 || year>2100 || typeof lunar!=='boolean')
-      throw Error('请检查出生年月日。');
-    const item=months(year,lunar).find(m=>m.i===month);
-    if (!item || day<1 || day>item.days) throw Error('该月份没有这一天，请重新选择日期。');
-    if (lunar===toLunar) return {...input};
-    const d=lunar?Lunar.fromYmd(year,month,day).getSolar():Solar.fromYmd(year,month,day).getLunar();
-    return {...input,lunar:toLunar,year:d.getYear(),month:d.getMonth(),day:d.getDay()};
-  }
   // 五行相生次序。同行、我生、我克、克我、生我，分阴阳异同。
   const gods = [['比肩','劫财'],['食神','伤官'],['偏财','正财'],['七杀','正官'],['偏印','正印']];
   const categories=['比劫','食伤','财星','官杀','印星'];
