@@ -339,5 +339,30 @@ function resume(){
 new MutationObserver(resume).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',resume);
 reduce.addEventListener('change',resume);resume();
-window.MingPixel={avatarUrl};
+// 只在新写笺时借用卦摊的道人、衣袖和手。盖印前撤下小画。
+function write(paper){
+ if(reduce.matches)return;
+ const pen=layer(152,154,()=>{});
+ pen.className='writer';pen.setAttribute('aria-hidden','true');paper.append(pen);
+ const started=performance.now();
+ function lift(now){
+   const elapsed=now-started;
+   if(elapsed>620||!pen.isConnected||reduce.matches){pen.remove();return}
+   const t=Math.min(1,elapsed/510),rise=Math.sin(Math.PI*t),dy=-Math.round(16*rise),dx=Math.round(10*t);
+   const old=ctx;ctx=pen.getContext('2d');ctx.clearRect(0,0,152,154);
+   at(70,0,cloak);ctx.drawImage(face,-42,Math.round(2*t));
+   rect(D,3,130,145,14);rect(rust,4,132,143,10);rect(light,54,132,73,8);
+   rect(plum,74,137,Math.max(1,Math.round(24*t)),1);
+   at(70+dx,dy,()=>{
+     shape(robe1,13,119,29,102,46,110,37,128,24,127);
+     line(D,13,137,28,72,31,73,16,137,13,137);
+     line(gold,15,130,29,74);line(ochre,16,129,29,76);
+     shape(hair2,14,127,18,128,17,133,12,140,11,135);
+     hand();
+   });
+   ctx=old;requestAnimationFrame(lift);
+ }
+ requestAnimationFrame(lift);
+}
+window.MingPixel={avatarUrl,write};
 })();

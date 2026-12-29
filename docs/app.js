@@ -69,9 +69,15 @@
  }
  const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
  const opt=(v,label)=>'<option value="'+v+'">'+label+'</option>';
- const selected=id=>Number($(id).value);
+ const selected=id=>$(id).value===''?null:Number($(id).value);
  let A=window.MingArts||{methods:base.methods,method:id=>base.methods.find(m=>m.id===id)};
  const session={art:'zi',birth:null,question:null};
+ const emptyBirth=()=>({year:null,month:null,day:null,hour:null,minute:null,lunar:false,pending:true});
+ const isDemo=()=>!reading.hidden&&state.sample;
+ function leaveExample(){
+   if(/^#(example|job-verses|shop-verses|joint|methods|books)$/.test(location.hash))
+     window.history.replaceState(null,'',location.href.split('#')[0]);
+ }
  const selectedArt=()=>A.method(session.art);
  const resultArt=()=>A.method(state.result.input.art);
  let V=window.MingReview,S=window.MingStudio;
@@ -81,7 +87,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=14';
+     tag.src=name+'.js?v=15';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -120,7 +126,7 @@
  // 生辰、问事和行运分别记录。只有同一时刻才沿用交节选择。
  const rememberedSides={};
  const instant=v=>v?.hour===null&&v?.year?JSON.stringify([v.year,v.month,v.day,v.lunar]):S.stamp(v);
- const lastSide=(type,v)=>rememberedSides[type]?.when===instant(v)?rememberedSides[type]?.side||0:0;
+ const lastSide=(type,v)=>rememberedSides[type]&&rememberedSides[type].when===instant(v)?rememberedSides[type]?.side||0:0;
  const same=(u,v)=>!!u&&!!v&&!!S.stamp(u)&&S.stamp(u)===S.stamp(v);
  function align(v,side){
    if(!v.quest)return;
@@ -155,17 +161,18 @@
    settings.independent=!!v.independent;
    $('optionText').textContent=(settings.size===8?'八句':'四句')+(selectedArt().ask?' · 设置':' · 行运设置');
  }
+ function exampleJoint(topic,size){
+   const quest={year:2026,month:3,day:22,hour:10,minute:15,lunar:false};
+   openCard({...sample,art:'zi',size,quest,at:quest,sex:1,yao:[7,7,7,9,8,8]},topic,0,true);
+ }
  function configure(joint){
-   const active=!reading.hidden;
+   const active=!reading.hidden&&!(joint&&state.sample);
    const v=active?state.result.input:settings;
    const ask=active?resultArt().ask:selectedArt().ask;
    const base=active?v:input();
    S.configure({joint,dialog,close:()=>drawer.close(),birth:ask?session.birth:base,q:v.quest||(ask?base:session.question)||currentClock(),v,
     values:v.yao||coinValues(),topic:state.topic,now:currentClock,ask,
-    sample:(topic,size)=>{
-      const quest={year:2026,month:3,day:22,hour:10,minute:15,lunar:false};
-      openCard({...sample,art:'zi',size,quest,at:quest,sex:1,yao:[7,7,7,9,8,8]},topic,0,true);
-    },
+    sample:exampleJoint,
     submit:(options,topic)=>{
      if(joint){
        const birthSide=active&&!ask&&same(v,options)&&state.result.change?state.side:lastSide('birth',options);
@@ -174,7 +181,7 @@
        const pside=same(options.at,options.quest)?qside:same(options.at,v.at)?v.pside||0:0;
        const context=active&&topic===state.topic&&same(options,ask?session.birth:base)&&
          (!ask||same(options.quest,base))&&(!v.quest||same(options.quest,v.quest));
-       return openCard({...options,qside,pside,occasion:context?v.occasion:undefined},topic,birthSide,false);
+       return openCard({...options,qside,pside,occasion:context?v.occasion:undefined},topic,birthSide,false,false,false,true);
      }
      const sameAt=S.stamp(v.at)===S.stamp(options.at);
      options.pside=sameAt?(v.quest&&S.stamp(v.at)===S.stamp(v.quest)?v.qside||0:v.pside||0):0;
@@ -256,7 +263,7 @@
    $('coins').hidden=!m.coins;
    if(m.coins&&v.yao)fillCoins(v.yao);
    populate(v,keepTime);
-   if(v.hour===null&&!m.optional){
+   if(v.hour===null&&!v.pending&&!m.optional){
      $('unknown').checked=false;
      $('hour').disabled=$('minute').disabled=false;
      $('hour').selectedIndex=$('minute').selectedIndex=-1;
@@ -268,31 +275,27 @@
    if(drawer.open)drawer.close();
    if($('shelf').open)$('shelf').close();
    const m=A.method(id),old=selectedArt(),wasReading=!reading.hidden;
+   if(isDemo())return openSample(id,state.topic,resultArt().ask===m.ask?state.result.input.occasion:null);
    const record=input();
-   if($('hour').selectedIndex<0||$('minute').selectedIndex<0)record.hour=record.minute=null;
    session[old.ask?'question':'birth']=record;
-   const v={...(m.ask?(session.question||currentClock()):session.birth),...settings,art:id};
+   const v={...(m.ask?(session.question||currentClock()):(session.birth||emptyBirth())),...settings,art:id};
    if(m.coins)v.yao=coinValues();
    if(wasReading&&old.ask===m.ask)v.occasion=state.result.input.occasion;
-   if(wasReading&&state.sample)return openSample(id,state.topic,v.occasion);
-   const ready=(v.hour!==null||m.optional)&&(!m.coins||v.yao.every(Boolean));
+
+   const ready=v.year&&v.month&&v.day&&!v.pending&&(v.hour!==null||m.optional)&&(!m.coins||v.yao.every(Boolean));
    if(wasReading&&old.ask===m.ask&&ready)return openCard(v,state.topic,lastSide(m.ask?'question':'birth',v),false,false,true);
    setup(id,v,old.ask===m.ask&&v.hour===null);showHome();
    $('pick').focus({preventScroll:true});
  }
  function methods(){
    const groups=[false,true].map(ask=>'<section><h3>'+(ask?'问事起盘':'生辰排盘')+'</h3>'+A.methods.filter(m=>m.ask===ask).map(m=>
-    '<button type="button" data-play="'+m.id+'" aria-pressed="'+(session.art===m.id)+'"><span>'+pad(m.rank)+'</span><span><strong>'+m.name+'</strong><small>'+m.tip+'</small></span></button>').join('')+'</section>').join('');
+    '<button type="button" data-play="'+m.id+'" aria-pressed="'+((isDemo()?resultArt().id:session.art)===m.id)+'"><span>'+pad(m.rank)+'</span><span><strong>'+m.name+'</strong><small>'+m.tip+'</small></span></button>').join('')+'</section>').join('');
    dialog('十门推演','<div class="methods">'+groups+'</div><p class="fine">'+(reading.hidden?'选择门类后填写日期或卦爻。':state.sample?'正在查看示例，切换后将显示该门示例。':'同组会沿用当前时间。需要补充卦爻或时辰时，将返回填写页。')+'生辰与问事时间分开记录。</p>');
  }
  function openSample(id,topic='综合',occasion){
    const m=A.method(id),v={...(m.ask?{year:2020,month:3,day:22,lunar:false,hour:3,minute:0}:sample),art:m.id};
    if(m.coins)v.yao=[7,7,7,9,8,8];
-   if(id!==session.art){
-     session[selectedArt().ask?'question':'birth']=input();
-     setup(m.id,(m.ask?session.question:session.birth)||(m.ask?currentClock():sample));
-   }
-   openCard({...v,occasion,size:settings.size,sex:settings.sex,at:settings.at||currentClock()},topic,0,true);
+   openCard({...v,occasion,size:isDemo()?state.result.input.size:settings.size,sex:null,at:{year:2026,month:3,day:22,hour:10,minute:15,lunar:false}},topic,0,true);
  }
  function artsDetails(r){
    const m=resultArt();
@@ -307,16 +310,17 @@
    return '<details class="paper artDetail"><summary>'+m.name+'排盘<small>'+state.result.input.year+' 年</small></summary>'+rows+'<h3>排盘约定</h3><p>'+r.note+'</p><p class="fine">时间按北京时间，诗句为系统拟作。</p><p>'+links+'</p><button type="button" class="play" data-action="methodShelf">'+icon('book')+'查看本门典籍与版本</button></details>';
  }
  const input=()=>{
-   const missing=$('unknown').checked||$('hour').selectedIndex<0||$('minute').selectedIndex<0;
-   return {year:selected('year'),month:selected('month'),day:selected('day'),lunar:state.lunar,hour:missing?null:selected('hour'),minute:missing?null:selected('minute')};
+   const pending=!$('unknown').checked&&(!$('hour').value||!$('minute').value);
+   const missing=$('unknown').checked||pending;
+   return {year:selected('year'),month:selected('month'),day:selected('day'),lunar:state.lunar,...(pending?{pending:true,draftHour:selected('hour'),draftMinute:selected('minute')}:{}),hour:missing?null:selected('hour'),minute:missing?null:selected('minute')};
  };
  function dates(m,d) {
-   const ms=G.months(selected('year'),state.lunar);
-   $('month').innerHTML=ms.map(x=>opt(x.i,x.label)).join('');
+   const ms=G.months(selected('year')??2000,state.lunar);
+   $('month').innerHTML=opt('','月')+ms.map(x=>opt(x.i,x.label)).join('');
    const cur=ms.find(x=>x.i===m)||ms.find(x=>x.i===Math.abs(m))||ms[0];
-   $('month').value=cur.i;
-   $('day').innerHTML=series(cur.days,i=>opt(i+1,state.lunar?G.dayNames[i+1]:i+1+'日'));
-   $('day').value=Math.min(d,cur.days);
+   $('month').value=m==null?'':cur.i;
+   $('day').innerHTML=opt('','日')+series(m==null?31:cur.days,i=>opt(i+1,state.lunar?G.dayNames[i+1]:i+1+'日'));
+   $('day').value=d==null?'':Math.min(d,m==null?31:cur.days);
  }
  let lastKnown=null,entered=false,wantedDay=1;
  function time(manual=false) {
@@ -338,23 +342,23 @@
    state.lunar=v.lunar;
    document.querySelectorAll('[data-cal]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.cal==='lunar')===v.lunar));
    const low=v.lunar?1900:1901;
-   $('year').innerHTML=series(2100-low,i=>opt(2099-i,(2099-i)+'年'));
-   $('year').value=v.year;
+   $('year').innerHTML=opt('','年')+series(2100-low,i=>opt(2099-i,(2099-i)+'年'));
+   $('year').value=v.year??'';
    wantedDay=v.day;dates(v.month,wantedDay);
-   $('unknown').checked=v.hour===null;
-   $('hour').value=v.hour??'';
-   $('minute').value=v.minute??'';
+   $('unknown').checked=v.hour===null&&!v.pending;
+   $('hour').value=v.hour??v.draftHour??'';
+   $('minute').value=v.minute??v.draftMinute??'';
    time();
    $('warning').hidden=true;
  }
- $('hour').innerHTML=series(24,h=>opt(h,pad(h)+' 时 · '+G.branches[Math.floor((h+1)/2)%12]+'时'));
- $('minute').innerHTML=series(60,m=>opt(m,pad(m)+' 分'));
+ $('hour').innerHTML=opt('','时')+series(24,h=>opt(h,pad(h)+' 时 · '+G.branches[Math.floor((h+1)/2)%12]+'时'));
+ $('minute').innerHTML=opt('','分')+series(60,m=>opt(m,pad(m)+' 分'));
  $('unknown').onchange=()=>time(true);
  $('hour').onchange=$('minute').onchange=()=>{entered=true};
  $('day').onchange=()=>{wantedDay=selected('day')};
  $('year').onchange=$('month').onchange=()=>dates(selected('month'),wantedDay);
  $('form').addEventListener('change',()=>{
-   const missing=!$('unknown').checked&&($('hour').value===''||$('minute').value==='');
+   const missing=!$('unknown').checked&&entered&&($('hour').value===''||$('minute').value==='');
    if(missing)$('warning').textContent='请填写小时和分钟，或勾选「时辰不详」。';
    $('warning').hidden=!missing;
  });
@@ -362,7 +366,8 @@
    e.preventDefault();
    if(!$('unknown').checked&&input().hour===null)return tell('请先补全时分。');
    const v=formInput(),topic=state.topic;
-   if(await demand('chart',[v.art]))attempt(()=>openCard(v,topic,lastSide(selectedArt().ask?'question':'birth',v),false,false,true));
+   if(!v.year||!v.month||!v.day)return tell('请先填全年月日。');
+   if(await demand('chart',[v.art]))attempt(()=>openCard(v,topic,lastSide(selectedArt().ask?'question':'birth',v),false,false,true,true));
  });
  function attempt(fn) {
    try{fn()}catch(e){$('warning').textContent=e.message;$('warning').hidden=false}
@@ -370,7 +375,12 @@
  function topics(compact){
    return G.topics.map(name=>'<button type="button" data-topic="'+name+'" aria-pressed="'+(name===state.topic)+'">'+(compact?'':icon(name))+name+'</button>').join('');
  }
- function showHome(){
+ function showHome(initial=false){
+   if(!initial){
+     leaveExample();
+     if(isDemo())state.topic=session.personalTopic||'综合';
+     state.result=null;state.returnTo=null;state.sample=false;reading.replaceChildren();
+   }
    $('notice').hidden=true;
    $('scenery').textContent='换景';
    market.talk(false);
@@ -380,7 +390,9 @@
    $('choose').innerHTML=topics(false);
    window.scrollTo(0,0);
  }
- function openCard(v,topic,side,sample,keep=false,keepDraft=false){
+ function openCard(v,topic,side,sample,keep=false,keepDraft=false,write=false){
+   if(sample&&!isDemo())session.personalTopic=state.topic;
+   if(!sample)leaveExample();
    $('notice').hidden=true;
    if(!keep)state.returnTo=null;
    v={edition:4,size:4,at:currentClock(),...v};
@@ -402,6 +414,10 @@
    document.body.classList.add('readMode');
    $('scenery').textContent='换画';
    render();
+   if(write){
+     const paper=reading.querySelector('.verse');paper.classList.add('writing');
+     if(document.body.classList.contains('atStall'))window.MingPixel.write(paper);
+   }
    reading.focus({preventScroll:true});
    window.scrollTo(0,0);
  }
@@ -441,7 +457,7 @@
     <button type="button" data-action="copy" title="只抄诗句和题款">${icon('copy')}复制判词</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
     ${split}<div class="resultGrid">
     <div class="topics verseTopics" role="group" aria-label="切换所问之事">${topics(true)}</div>
-    <section class="paper verse${v.edition===4?' inkTitle':''}">
+    <section class="paper verse${v.edition===4?' inkTitle':''}" data-ink="${r.dir==='待'?'木':r.theme||''}">
      <img src="${picture().getAttribute('src')}" alt="">
      <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
      <h2>${r.title}<span class="seal">观命</span></h2>
@@ -449,15 +465,15 @@
      ${r.occasion?.detail?'<div class="giftVerse"><span>赠联</span><p class="couplet">'+r.occasion.detail.verse.replace('，','，<br>')+'</p></div>':''}
     </section>
     <div class="verseFoot"><div class="formatPicker"><div class="newControls" role="group" aria-label="笺式"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
-    ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">原笺</button>'}</div>
+    ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">古式四句</button>'}</div>
     <button type="button" class="aboutFormat" data-action="formats" aria-haspopup="dialog">笺式说明</button></div>
     ${window.MingInquiry.panel(r)}
-    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}</div></div>
+    ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">'+(state.sample?'用我的资料做十门会判':'用这份资料做十门会判')+'</button>'+(state.sample?'<button type="button" class="sampleAll" data-action="sampleAll">查看会判示例</button>':''):''}</div></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    const board=reading.querySelector('.artDetail')||reading.querySelector('details.paper:not(.cycles,.reviewNote,.council)');
    const inputs=document.createElement('div');
    inputs.className='chartInput';
-   inputs.innerHTML='<p>'+copyInputs(r,c).slice(1,-1).join('<br>')+'<br>农历 '+c.lunar+'</p><button type="button" class="play" data-action="copyChart">复制排盘</button>';
+   inputs.innerHTML='<p>'+copyInputs(r,c).slice(1,-1).join('<br>')+'<br>农历 '+c.lunar+'</p><button type="button" class="play" data-action="copyChart">复制排盘输入</button>';
    board.querySelector('summary').after(inputs);
    markFavorite();
  }
@@ -504,41 +520,129 @@
  function markFavorite(){
    if($('favorite'))$('favorite').textContent=saved().some(s=>key(s)===key(current()))?'已收藏':'收藏';
  }
- function favorite(){
-   const rec=current(), list=saved(), found=list.findIndex(s=>key(s)===key(rec));
-   if(found<0 && list.length>=100)return tell('已收藏 100 份，请先移除不需要的命笺。');
-   if(found<0)list.unshift(rec);else list.splice(found,1);
-   if(store(list)){markFavorite();tell(found<0?'已收藏至本机的「我的命笺」':'已取消收藏')}
+ const methodCode=x=>x.v.quest?'joint':x.v.art||'zi';
+ const formatName=v=>v.edition!==4?'古式四句':v.size===8?'八句 · 长笺':'四句 · 短笺';
+ const cardDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(x.savedDay)?x.savedDay:'早期收藏';
+ const alias=x=>typeof x.alias==='string'?x.alias.trim().slice(0,24):'';
+ let opened=[],removed=null,undoTimer;
+ function restore(){
+   if(!removed)return;
+   const list=saved(),{rec,index}=removed;
+   if(!list.some(x=>key(x)===key(rec))){
+     if(list.length>=100)return tell('已达收藏上限。');
+     list.splice(index,0,rec);
+     if(!store(list))return;
+   }
+   clearTimeout(undoTimer);removed=null;
+   $('notice').hidden=true;markFavorite();
+   if(drawer.open&&$('cardList'))history();
+   else tell('已恢复收藏');
  }
- let opened=[];
+ function removeAt(list,index){
+   const [rec]=list.splice(index,1);
+   if(!store(list))return;
+   removed={rec,index};clearTimeout(undoTimer);
+   undoTimer=setTimeout(()=>{
+     removed=null;$('restoreRow')?.remove();
+     if($('notice').querySelector('[data-action=restore]'))$('notice').hidden=true;
+   },9000);
+   markFavorite();
+   if(drawer.open&&$('cardList'))history();
+   else{
+     clearTimeout(timer);
+     $('notice').innerHTML='已取消收藏　<button type="button" data-action="restore">撤销</button>';
+     $('notice').hidden=false;
+   }
+ }
+ function favorite(){
+   const rec=current(),list=saved(),found=list.findIndex(s=>key(s)===key(rec));
+   if(found>=0)return removeAt(list,found);
+   if(removed&&key(removed.rec)===key(rec))return restore();
+   if(list.length>=100)return tell('已收藏 100 份，请先移除不需要的命笺。');
+   const now=new Date();
+   rec.savedDay=[now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-');
+   list.unshift(rec);
+   if(store(list)){markFavorite();tell('已收藏至本机的「我的命笺」')}
+ }
+ function renameCard(index){
+   const rec=opened[index];
+   dialog('命笺别名','<form id="renameForm"><label class="vField">别名（选填，最多 24 字）<input id="aliasText" maxlength="24" autocomplete="off"></label><p class="fine">别名仅保存在当前浏览器，不随判词复制或存图。留空可清除。</p><button type="submit" class="primary">保存别名</button><button type="button" data-action="history">返回收藏</button></form>');
+   $('aliasText').value=alias(rec);$('aliasText').focus();
+   $('renameForm').onsubmit=e=>{
+     e.preventDefault();
+     const list=saved(),item=list.find(x=>key(x)===key(rec));
+     if(item){item.alias=$('aliasText').value.trim();if(!store(list))return}
+     history();
+   };
+ }
  function history(){
+   const art=$('savedMethod')?.value,day=$('savedDay')?.value;
    opened=saved();
-   let html=opened.length?'<p class="fine">收藏只保存在当前浏览器。点开可重读，移除后不再留存。</p>':'<p>还没有收藏的命笺。</p><p class="fine">生成后点击「收藏」，就能在这里重新打开。收藏仅保存在本机当前浏览器。</p>';
-   opened.forEach((x,i)=>{
+   const ids=new Set(opened.map(methodCode));
+   const days=[...new Set(opened.map(cardDay))].sort((a,b)=>Number(a==='早期收藏')-Number(b==='早期收藏')||b.localeCompare(a));
+   let html=removed?'<div id="restoreRow" role="status">已移除一份命笺<button type="button" class="play" data-action="restore">撤销</button></div>':'';
+   html+=opened.length?'<p class="fine">收藏仅留在本机。日期按收藏当天分组，旧记录以当前版本重排。</p>'+
+    '<div class="savedPick"><select id="savedMethod" aria-label="按门类筛选">'+opt('','全部门类')+
+    [...A.methods,{id:'joint',name:'十门会判'}].filter(m=>ids.has(m.id)).map(m=>opt(m.id,m.name)).join('')+
+    '</select><select id="savedDay" aria-label="按收藏日期筛选">'+opt('','全部日期')+days.map(d=>opt(d,d)).join('')+'</select></div>':
+    '<p>还没有收藏的命笺。</p><p class="fine">写笺后点击「收藏」，就能在这里重新打开。收藏仅保存在当前浏览器。</p>';
+   dialog('我的命笺',html+'<div id="cardList"></div>');
+   if(!opened.length)return;
+   if(ids.has(art))$('savedMethod').value=art;
+   if(days.includes(day))$('savedDay').value=day;
+   const cache=new Map();
+   function entry(x,i){
+     if(cache.has(i))return cache.get(i);
+     const el=document.createElement('div');el.className='savedCard';
+     cache.set(i,el);
+     const drop=document.createElement('button');
+     drop.type='button';drop.dataset.delete=i;drop.textContent='移除';
      try{
        const corrected=x.side===1&&same(x.v,x.v.quest)&&!x.v.qside;
        const input=corrected?{...x.v,qside:1}:x.v;
-       const a=A.calculate(input), c=a.charts[x.side]||a.charts[0],r=readVersion(c,input,x.topic,x.side),title=loadingName(input)+' · '+r.title;
+       const a=A.calculate(input), c=a.charts[x.side]||a.charts[0],r=readVersion(c,input,x.topic,x.side);
+       const title=loadingName(input)+' · '+r.title+' · '+x.topic+(x.sample?'（示例）':'');
        const question=input.quest?'　问事 '+S.stamp(input.quest).replace('T',' ')+(r.joint?.turn?(input.qside?' 交后':' 交前'):''):'';
        const tracking=r.period?.date?'　参看 '+r.period.date+(r.period.turn?(r.period.selected?' 交后':' 交前'):''):'';
-       const nearby=r.occasion?.detail?' · '+window.MingInquiry.label(r.occasion.detail):x.v.occasion?' · 旧版近况已隐藏':'';
-       const wipe=x.v.occasion?'<button type="button" class="wipeEntry" data-wipe="'+i+'">清除近况</button>':'';
-       html+='<div class="entry"><button type="button" data-load="'+i+'"><strong>'+title+' · '+x.topic+nearby+(x.sample?'（示例）':'')+'</strong><span class="fine">'+c.solar+'　'+c.time+(a.change?(x.side?' 交节后':' 交节前'):'')+question+tracking+(corrected?'　同分钟问事按交后重读':'')+'</span></button>'+wipe+'<button type="button" aria-label="移除'+title+'" data-delete="'+i+'">'+icon('remove')+'</button></div>';
-     } catch{html+='<div class="entry">旧记录无法读取<button data-delete="'+i+'">移除</button></div>'}
-   });
-   dialog('我的命笺',html);
+       const nearby=r.occasion?.detail?' · '+window.MingInquiry.label(r.occasion.detail):'';
+       const caption=formatName(input);
+       el.innerHTML='<button type="button" data-load="'+i+'"><b></b><strong></strong><span></span><small></small></button><div class="editSaved"><button type="button" data-rename="'+i+'">改别名</button>'+(x.v.occasion?'<button type="button" data-wipe="'+i+'">清除近况</button>':'')+'</div>';
+       el.querySelector('b').textContent=caption;
+       el.querySelector('strong').textContent=alias(x)||title;
+       el.querySelector('span').textContent=(alias(x)?title:'')+nearby.replace(/^ · /,alias(x)?' · ':'');
+       el.querySelector('small').textContent=c.solar+'　'+c.time+((a.change||r.joint?.birthTurn)?(x.side?' 交节后':' 交节前'):'')+question+tracking+(corrected?'　同分钟问事按交后重读':'');
+       drop.setAttribute('aria-label','移除'+alias(x)+title+caption);
+       el.querySelector('.editSaved').append(drop);
+     }catch{el.textContent='旧记录无法读取';el.append(drop)}
+     return el;
+   }
+   function show(){
+     const list=$('cardList');list.replaceChildren();
+     const filter=$('savedMethod').value,date=$('savedDay').value;
+     for(const d of days){
+       if(date&&d!==date)continue;
+       const heading=document.createElement('h3');heading.textContent=d;
+       opened.forEach((x,i)=>{
+         if(cardDay(x)!==d||(filter&&methodCode(x)!==filter))return;
+         if(!heading.parentNode)list.append(heading);
+         list.append(entry(x,i));
+       });
+     }
+     if(!list.childElementCount)list.textContent='这一天没有该门类的收藏。';
+   }
+   $('savedMethod').onchange=$('savedDay').onchange=show;show();
  }
  function copyInputs(r,c){
    const v=state.result.input,t=state.result.change;
    const date=u=>S.stamp(u).replace('T',' ');
    const side=(turn,s)=>turn?'　'+turn.name+(s?'后':'前')+'（'+turn.at+'）':'';
-   const lines=['排盘输入 · 公历北京时间', (resultArt().ask?'问事':'出生')+'　'+
+   const lines=['排盘输入 · 公历北京时间','门类　'+loadingName(v)+(state.sample?'（示例）':''), (resultArt().ask?'问事':'出生')+'　'+
      (v.hour===null?c.solar+' 时辰不详':date(v))+side(t,state.side)];
    if(v.quest)lines.push('问事　'+date(v.quest)+side(r.joint?.turn,v.qside));
    if(v.yao?.length)lines.push('爻值 · 自下而上　'+v.yao.join('、'));
    if(r.period?.date)lines.push('参看　'+r.period.date+side(r.period.turn,r.period.selected)+
      '　'+(v.sex===1?'男命':v.sex===0?'女命':'不排大运'));
-   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V14');
+   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'古式四句')+'　观命笺 V15');
    return lines;
  }
  function textCard(){
@@ -560,7 +664,7 @@
    const bg=picture();
    const lettering=getComputedStyle(reading.querySelector('blockquote')).fontFamily;
    const titleFace=getComputedStyle(reading.querySelector('.verse h2')).fontFamily;
-   await Promise.all([document.fonts.load('84px '+titleFace,r.title),
+   await Promise.all([document.fonts.load('84px '+titleFace,r.title).catch(()=>[]),
      document.fonts.load('54px '+lettering,r.poem+(r.occasion?.detail?.verse||'')),bg.decode()]);
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
@@ -608,23 +712,23 @@
  }
  function formats(){
    const v=state.result.input;
-   const old=resultArt().id==='zi'?'四柱原笺的四句依次看日干、时令、地支关系或日支意象，最后用十神回应所问。':'每句各取本门的一项盘面信息，按旧版的次序成诗。';
+   const old=resultArt().id==='zi'?'四柱的古式判词的四句依次看日干、时令、地支关系或日支意象，最后用十神回应所问。':'每句各取本门的一项盘面信息，按旧版的次序成诗。';
    dialog('笺式说明','<div class="formatInfo">'+
      '<h3>四句 · 短笺</h3><p>每句七字。前两句写景，后两句照应所问。</p>'+
-     '<h3>八句 · 长笺</h3><p>沿用短笺的起首两句，中间多写四句，末两句可能换词。两种篇幅用的是同一张盘，判断方向相同。</p>'+
-     (v.quest?'<p class="fine">十门会判只提供短笺和长笺。单看一门时也可选原笺。</p>':
-      '<h3>原笺 · 旧版四句</h3><p>“原”指本站早期的写法，诗句由本站拟作。'+old+'</p>'+
-      '<p class="fine">原笺不附赠联。切到原笺会清除本页近况，已经收藏的命笺不受影响。</p>')+'</div>');
+     '<h3>八句 · 长笺</h3><p>沿用短笺的起首两句，中间添两联，末两句与短笺相同。两种篇幅用的是同一张盘，判断方向相同。</p>'+
+     (v.quest?'<p class="fine">十门会判只提供短笺和长笺。单看一门时也可选古式四句。</p>':
+      '<h3>古式四句 · 旧版写法</h3><p>沿用本站早期的取象顺序，诗句为本站拟作。'+old+'</p>'+
+      '<p class="fine">查看古式时暂收赠联，切回四句或八句即可恢复。古式收藏和存图均不含近况。</p>')+'</div>');
  }
- const actions={formats,askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
+ const actions={formats,restore,askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),
 
-   copyChart:()=>copy(true),landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
+   copyChart:()=>copy(true),landscape,home:showHome,sample:()=>openSample(session.art,state.topic),sampleAll:()=>exampleJoint(state.topic,state.result.input.size),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,
    methods,now:()=>populate(currentClock()),cast:toss,methodShelf:()=>window.openCatalog('all',resultArt().id),
    options:()=>configure(false),joint:()=>configure(true),draw:market.draw,talk:market.talk,
    classic:()=>{
      const v=state.result.input;
-     if(v.occasion){delete v.occasion;tell('已清除本页近况。原笺收藏不含近况。')}
+     if(v.occasion&&v.edition===4)tell('赠联暂收，切回四句或八句可见。');
      v.edition=3;v.size=4;render();
    },
    backJoint:()=>{const b=state.returnTo;openCard(b.v,state.topic,b.side,b.sample);$('meeting').open=true;$('meeting').scrollIntoView()},
@@ -639,9 +743,9 @@
      if(!await demand('books'))return;
    }else if(action==='licenses'){
      if(!await demand('license'))return;
-   }else if((cal==='lunar'&&!state.lunar)||action==='options'||action==='sample'||action==='joint'||
+   }else if((cal==='lunar'&&!state.lunar)||action==='options'||action==='sample'||action==='joint'||action==='sampleAll'||
              (b.dataset.play&&!reading.hidden)||(action==='history'&&saved().length)){
-     const ids=action==='joint'?['joint']:action==='history'?saved().map(c=>c.v.quest?'joint':c.v.art):[b.dataset.play||session.art];
+     const ids=(action==='joint'||action==='sampleAll')?['joint']:action==='history'?saved().map(c=>c.v.quest?'joint':c.v.art):[b.dataset.play||session.art];
      if(!await demand('chart',ids))return;
    }
    if(b.dataset.play)selectMethod(b.dataset.play);
@@ -667,9 +771,9 @@
      v.qside=n;render();$('meeting').open=true;$('meeting').scrollIntoView()
    }
    if(cal&&state.lunar!==(cal==='lunar'))attempt(()=>{
-     if(!$('unknown').checked&&input().hour===null)throw Error('请先补全时分，或勾选「时辰不详」。');
-     const v=G.convert(input(),!state.lunar);
-     if(v.year<1901&&!v.lunar || v.year>2099)throw Error('换算后超出范围，请重新选择日期。');
+     const raw=input();
+     const v=raw.year&&raw.month&&raw.day?G.convert(raw,!state.lunar):{...raw,lunar:!state.lunar};
+     if(v.year!=null&&(v.year<1901&&!v.lunar || v.year>2099))throw Error('换算后超出范围，请重新选择日期。');
      setup(session.art,v,true);
    });
    if(topic){
@@ -704,7 +808,7 @@
        delete list[index].v.occasion;
        const merged=uniqueCards(list).length<list.length;
        if(store(list)){
-         if(!reading.hidden&&key(current())===before){
+         if(!reading.hidden&&(key(current())===before||key({...current(),v:{...state.result.input,edition:4,size:opened[index].v.size}})===before)){
            delete state.result.input.occasion;
            if(state.returnTo)delete state.returnTo.v.occasion;
            render()
@@ -714,11 +818,11 @@
        }
      }else history();
    }
+   if(b.dataset.rename!==undefined)renameCard(Number(b.dataset.rename));
    if(b.dataset.delete!==undefined){
      const index=Number(b.dataset.delete),list=saved();
      if(list[index]&&key(list[index])===key(opened[index])){
-       list.splice(index,1);
-       if(store(list)){history();markFavorite()}
+       removeAt(list,index);
      }else history();
    }
    if(action&&actions[action])actions[action]();
@@ -727,8 +831,8 @@
    const rect=drawer.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)drawer.close();
  }});
  fillCoins();
- setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});entered=false;
- showHome();
+ setup('zi',emptyBirth());entered=false;
+ showHome(true);
  const openIndex=async()=>{
    const example=location.hash;
    if((example==='#job-verses'||example==='#shop-verses')&&!drawer.open&&await demand('chart',['zi'])){

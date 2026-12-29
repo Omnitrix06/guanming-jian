@@ -108,7 +108,7 @@ function lu(c,topic){
  paired(e,d.nayin.at(-1),'年日纳音','年为'+y.nayin+'，日为'+d.nayin+'，'),
  closing((h||m).nayin.at(-1),topic,'lu',(h?'时柱':'月柱')+(h||m).nayin)],
  tables:[table('年命与各柱纳音','柱位 干支 纳音 与年音关系',c.pillars.map(p=>[p.name,p.g+p.z,p.nayin,relation(e,p.nayin.at(-1))]))],
- note:'沿用立春换年。禄、命、身分取年干、年支、年柱纳音，另按年干查禄位。末句用'+(h?'时':'月')+'柱纳音五行。这里只比较纳音，不推古法格局与行运。'};
+ note:'沿用立春换年。禄、命、身分取年干、年支、年柱纳音，另按年干查禄位。古式末句用'+(h?'时':'月')+'柱纳音五行。这里只比较纳音，不推古法格局与行运。'};
 }
 const seasons=twos('冬阳一线透疏林 雪尽溪桥雁影低 冰深泉底动微澜 柳眼初开向暖风 春雨沾衣草色新 雷过山中万窍开 花影平分昼夜长 清风吹绿陌头桑 一畦新雨润茶芽 绿阴初覆小池塘 麦穗微黄尚未齐 田间收种两相催 日长庭树午阴圆 轻风过竹送初蝉 暮雨翻荷洗暑尘 一叶随风报早秋 暑气渐收云自闲 露凝秋草一庭白 平分秋色照江天 凉入芦花雁字斜 霜染层林万叶丹 柴门渐掩北风来 松间初雪印归踪 满山飞雪护梅根');
 function base(c,topic){
@@ -127,7 +127,7 @@ function base(c,topic){
  ['风到前溪又一程','这一节已走过大半。收好用得上的经验，给下个阶段空出时间。']][q],'古人记此候为“'+images[q]+'”。'),
  element(e,c.m+'月 · '+e+'旺','依月支取当令之象。'),closing(c.elem,topic,'base','日干'+c.dm)],
  tables:[table('节内三候','候序 物候 进度',images.map((x,i)=>[names[i],x,both&&(i===q||i===other)?'可能':i===q?'此时':i<q?'已过':'将至'])),table('五行时令','旺 相 休 囚 死',[order])],
- note:'据相邻节气交接时刻将这一节气等分三段，近似划候。物候用历法库所列传统名称，不能代表当地实况。寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。旺相休囚死是时令术语，不涉及人的安危。末句取日干五行。'};
+ note:'据相邻节气交接时刻将这一节气等分三段，近似划候。物候用历法库所列传统名称，不能代表当地实况。寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。旺相休囚死是时令术语，不涉及人的安危。古式末句取日干五行。'};
 }
 
 
@@ -157,7 +157,7 @@ function wei(c,topic){
  second===first?element(el(z[pivot]),here(pivot)+' · '+z[pivot],'命迁一线同参'+first+'，再看'+z[pivot]+'位的五行。'):line(here(pivot)+' · '+second,[starPoems[j],(pivot===pick(pivot)?'此宫见':'此宫无主星，借对宫')+second+'，取其'+meanings[j]]),
  closing(el(z[focus]),topic,'wei',here(focus)+'在'+z[focus]+'，')],
  tables:[table('十二宫与十四主星','宫位 宫干支 主星 身宫',palaces.map((name,i)=>{const b=mod(life-i,12);return [name,stem(b)+z[b],wheel[b].join('、')||'无主星',b===body?'身宫':'—']}))],
- note:'农历正月从寅起，顺数至生月，逆时定命、顺时定身。以春节换年，闰月十六日起按下月安宫，日期仍取本日。命宫纳音'+tone+'，得'+ju+'。生数'+c.day+'补'+fill+'，紫微在'+z[emperor]+'，天府在'+z[store]+'。综合参迁移，事业看官禄，姻缘看夫妻，财运看财帛，学业借福德看心性。末句取所问宫支五行。只排本命主星，不另排辅煞与限运。',
+ note:'农历正月从寅起，顺数至生月，逆时定命、顺时定身。以春节换年，闰月十六日起按下月安宫，日期仍取本日。命宫纳音'+tone+'，得'+ju+'。生数'+c.day+'补'+fill+'，紫微在'+z[emperor]+'，天府在'+z[store]+'。综合参迁移，事业看官禄，姻缘看夫妻，财运看财帛，学业借福德看心性。古式末句取所问宫支五行。只排本命主星，不另排辅煞与限运。',
  sources:[['安星法对读','https://ziweiscience.com/index.php/2024/06/25/anxingfa/']]};
 }
 const degrees=v=>(Math.round(mod(v,360)*100)%36000/100).toFixed(2)+'°';
@@ -193,7 +193,7 @@ function star(c,topic){
  lines:[line('月相 · '+moonNames[p],[moonPoem[p],moonText[p]]),element(ph[near-2],'五曜 · '+titles[near],'五曜中取黄经最接近月亮的'+titles[near]+'入诗。'),
  line('四余 · '+titles[point],extras[point-7],'四余中，'+titles[point]+'与太阳的黄经差最小，约'+degrees(dist(0,point))+'。'),closing(el(lunar),topic,'star','月在'+lunar+'宫，')],
  tables:[table('七政与四余 · 回归黄道','星曜 黄经 黄道宫 宫支',degreesAll.map((v,i)=>[titles[i],degrees(v),zodiac[sign(i)],house(i)]))],
- note:'七政用 Astronomy Engine 2.1.19 计算地心视黄经，春分点起十二等宫。月相按日月黄经差分八段。四余为推算点，依《清史稿》卷五十所载修订名目，以计都为月球平升交点、罗睺为其对点，月孛为平远地点。紫炁依清历日行约 126.720777 角秒匀推，历元近似取 1743 年 12 月 23 日北京地方平时零点。远近仅比较黄经差，末句取月宫支五行。未排地平命宫、宿度与限运。',
+ note:'七政用 Astronomy Engine 2.1.19 计算地心视黄经，春分点起十二等宫。月相按日月黄经差分八段。四余为推算点，依《清史稿》卷五十所载修订名目，以计都为月球平升交点、罗睺为其对点，月孛为平远地点。紫炁依清历日行约 126.720777 角秒匀推，历元近似取 1743 年 12 月 23 日北京地方平时零点。远近仅比较黄经差，古式末句取月宫支五行。未排地平命宫、宿度与限运。',
  sources:[['《清史稿》卷五十','https://zh.wikisource.org/zh-hant/清史稿/卷50'],['星历算法','https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md'],['月球平轨道要素','https://pymeeus.readthedocs.io/en/latest/_modules/pymeeus/Moon.html']]};
 }
 
@@ -253,7 +253,7 @@ function oracle(c,topic){
    overall:dir(x)+'为'+name(x)+'，归'+tri[palace]+'宫，宫属'+triEl[palace]+'。世爻看自己，应爻看对面，二者为'+relation(a.e,b.e)+'。'+(variant?moving+'爻发动，变为'+name(y)+'卦。':'六爻皆静，先看当前的相处方式。'),
    lines:[branch(a.b,'世 · '+a.kin,who(a,shi,'世')),branch(b.b,'应 · '+b.kin,who(b,ying,'应')),paired(a.e,b.e,'世应关系','按世、应地支看，'),closing(a.e,topic,'liuyao','世爻'+a.b)],
    tables:[table('纳甲装卦 · '+c.m+'月 '+d.g+d.z+'日','爻位 本卦 纳甲 六亲 六神 之卦',arr(6,j=>{const i=5-j,v=rows[i],g=draw(i);return [seats[i]+pos(i),g[2],v.stem+v.b+v.e,v.kin,v.beast,g[3]]}))],
-   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。世应取象并用世爻五行收句，本表只列世应、六亲。细解可按来意参看明爻，未推旺衰与应期。',
+   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。古式以世应取象并用世爻五行收句，本表只列世应、六亲。赠联可按来意参看明爻，未推旺衰与应期。',
    sources:[['纳甲与世应规则','https://lhttjdr.github.io/calendar/docs/folk/liuyao']]};
  }
  if(isMei){
@@ -263,13 +263,13 @@ function oracle(c,topic){
    return {title,brief:name(x)+' · 互'+name(u)+' · 变'+name(y),
     overall:'本卦'+name(x)+'，'+moving+'爻动。'+tri[a]+e+'为体，'+tri[b]+f+'为用，'+['体用比和','体生用','体克用','用克体','用生体'][rel(e,f)]+'。以'+name(u)+'看过程，以'+name(y)+'看变化后的另一种走法。',
     lines:[gua('本卦',x),paired(e,f,'体用','以体为己、以用为事，'),gua('变卦',y),closing(e,topic,'mei','体卦'+tri[a])],tables,
-    note:'农历年支'+c.yearBranch+'取'+(z.indexOf(c.yearBranch)+1)+'，月取'+Math.abs(c.month)+'，日取'+c.day+'，合'+sum+'，除八取上卦。加'+z[c.h]+'时数'+(c.h+1)+'得'+(sum+c.h+1)+'，除八取下卦，除六取动爻。余零取末位，闰月按同月数。二三四爻为下互、三四五爻为上互。动爻所在为用，静者为体。末句取体卦五行。',
+    note:'农历年支'+c.yearBranch+'取'+(z.indexOf(c.yearBranch)+1)+'，月取'+Math.abs(c.month)+'，日取'+c.day+'，合'+sum+'，除八取上卦。加'+z[c.h]+'时数'+(c.h+1)+'得'+(sum+c.h+1)+'，除八取下卦，除六取动爻。余零取末位，闰月按同月数。二三四爻为下互、三四五爻为上互。动爻所在为用，静者为体。古式末句取体卦五行。',
     sources:[['《梅花易数》卷一','https://zh.wikisource.org/zh-hans/梅花易數/卷一']]};
  }
  const changed=variant?gua('之卦',y):trigLine(hi,'上卦','上卦用来看外部环境。');
  return {title,brief,overall:dir(x)+'为'+name(x)+'，下'+tri[lo]+'上'+tri[hi]+'。'+(variant?moving+'爻动，变为'+dir(y)+name(y)+'。先看眼下的处境，再想一想变化后该如何回应。':'六爻皆静，合看上下两象，想一想哪些条件值得保持。'),
  lines:[gua('本卦',x),trigLine(lo,'下卦','下卦借作自己可以先动手的地方。'),changed,closing(triEl[y>>3],topic,'yi',name(y)+'的上卦'+tri[y>>3])],tables,
- note:key+'本笺取《大象》意象作白话解读，多爻动时一并变卦，不另择单条爻辞断事。末句取'+(variant?'之':'本')+'卦上卦的五行。日期只作起卦记录。',
+ note:key+'本笺参照《大象》取象，多爻动时一并变卦，不另择单条爻辞断事。古式末句取'+(variant?'之':'本')+'卦上卦的五行。日期不参与定卦，干支可影响新版诗句的措辞。',
  sources:[['《周易》大象','https://zh.wikisource.org/zh-hans/周易/大象']]};
 }
 
@@ -301,7 +301,7 @@ function dun(c,topic){
  trigLine(tri.indexOf(house[ring[starAt]]),'值符落宫',star+'随时干落'+label(ring[starAt])+'。'),
  paired(houseEl[ring[pos]],e,'门与宫',door+'属'+houseEl[ring[pos]]+'，所落宫属'+e+'，'),closing(e,topic,'dun',label(ring[doorAt]))],
  tables:[{...table('九宫转盘 · 上南下北','宫位 八神 九星 八门 天盘 地盘',seq.map(cell)),grid:true}],
- note:'按时家转盘拆补，遇节气换局，甲己符头定三元。时柱'+h.g+h.z+'在'+gz(10*xun)+'旬，遁于'+key+'。中五寄坤，天禽随天芮。末句取值使所落宫的五行。休、生、伤、杜、景、死、惊、开是传统门名，只取象意，不作人身吉凶判断。',
+ note:'按时家转盘拆补，遇节气换局，甲己符头定三元。时柱'+h.g+h.z+'在'+gz(10*xun)+'旬，遁于'+key+'。中五寄坤，天禽随天芮。古式末句取值使所落宫的五行。休、生、伤、杜、景、死、惊、开是传统门名，只取象意，不作人身吉凶判断。',
  sources:[['时家转盘方法参照','https://github.com/SpenserCai/qimen-rs']]};
 }
 function ren(c,topic){
@@ -321,7 +321,7 @@ function ren(c,topic){
  tables:[table('四课 · 自右向左读','课次 四课 三课 二课 一课',[['上神',...arr(4,i=>k['ke'+(4-i)][0][0])],['下神',...arr(4,i=>k['ke'+(4-i)][0][1])]]),
  table('三传 · '+s.keTi,'次序 地支 天将 六亲 遁干',three.map((a,i)=>[labels[i],...a.map(v=>v||'空')])),
  table('天地盘','地盘 天盘 天将',Object.keys(p.diPan).map(i=>[p.diPan[i],p.tianPan[i],p.tianJiang[i]]))],
- note:'按中气换月将，月将加占时，取日干支及其上神立四课。三传按 liuren-ts-lib 3.1.0 内置课表，涉害等取法与部分传本有别。判词分读三传地支，末句取末传五行，不据此断具体应期。',
+ note:'按中气换月将，月将加占时，取日干支及其上神立四课。三传按 liuren-ts-lib 3.1.0 内置课表，涉害等取法与部分传本有别。古式分读三传地支，末句取末传五行，不据此断具体应期。',
  sources:[['六壬课表与算法','https://github.com/look-fate/liuren-ts-lib']]};
 }
 const calculators={lu,wei,star,base,yi:oracle,liuyao:oracle,mei:oracle,dun,ren};

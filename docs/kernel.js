@@ -8986,7 +8986,7 @@ function lu(c,topic){
  paired(e,d.nayin.at(-1),'年日纳音','年为'+y.nayin+'，日为'+d.nayin+'，'),
  closing((h||m).nayin.at(-1),topic,'lu',(h?'时柱':'月柱')+(h||m).nayin)],
  tables:[table('年命与各柱纳音','柱位 干支 纳音 与年音关系',c.pillars.map(p=>[p.name,p.g+p.z,p.nayin,relation(e,p.nayin.at(-1))]))],
- note:'沿用立春换年。禄、命、身分取年干、年支、年柱纳音，另按年干查禄位。末句用'+(h?'时':'月')+'柱纳音五行。这里只比较纳音，不推古法格局与行运。'};
+ note:'沿用立春换年。禄、命、身分取年干、年支、年柱纳音，另按年干查禄位。古式末句用'+(h?'时':'月')+'柱纳音五行。这里只比较纳音，不推古法格局与行运。'};
 }
 const seasons=twos('冬阳一线透疏林 雪尽溪桥雁影低 冰深泉底动微澜 柳眼初开向暖风 春雨沾衣草色新 雷过山中万窍开 花影平分昼夜长 清风吹绿陌头桑 一畦新雨润茶芽 绿阴初覆小池塘 麦穗微黄尚未齐 田间收种两相催 日长庭树午阴圆 轻风过竹送初蝉 暮雨翻荷洗暑尘 一叶随风报早秋 暑气渐收云自闲 露凝秋草一庭白 平分秋色照江天 凉入芦花雁字斜 霜染层林万叶丹 柴门渐掩北风来 松间初雪印归踪 满山飞雪护梅根');
 function base(c,topic){
@@ -9005,7 +9005,7 @@ function base(c,topic){
  ['风到前溪又一程','这一节已走过大半。收好用得上的经验，给下个阶段空出时间。']][q],'古人记此候为“'+images[q]+'”。'),
  element(e,c.m+'月 · '+e+'旺','依月支取当令之象。'),closing(c.elem,topic,'base','日干'+c.dm)],
  tables:[table('节内三候','候序 物候 进度',images.map((x,i)=>[names[i],x,both&&(i===q||i===other)?'可能':i===q?'此时':i<q?'已过':'将至'])),table('五行时令','旺 相 休 囚 死',[order])],
- note:'据相邻节气交接时刻将这一节气等分三段，近似划候。物候用历法库所列传统名称，不能代表当地实况。寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。旺相休囚死是时令术语，不涉及人的安危。末句取日干五行。'};
+ note:'据相邻节气交接时刻将这一节气等分三段，近似划候。物候用历法库所列传统名称，不能代表当地实况。寅卯木、巳午火、申酉金、亥子水、辰戌丑未土。旺相休囚死是时令术语，不涉及人的安危。古式末句取日干五行。'};
 }
 
 
@@ -9035,7 +9035,7 @@ function wei(c,topic){
  second===first?element(el(z[pivot]),here(pivot)+' · '+z[pivot],'命迁一线同参'+first+'，再看'+z[pivot]+'位的五行。'):line(here(pivot)+' · '+second,[starPoems[j],(pivot===pick(pivot)?'此宫见':'此宫无主星，借对宫')+second+'，取其'+meanings[j]]),
  closing(el(z[focus]),topic,'wei',here(focus)+'在'+z[focus]+'，')],
  tables:[table('十二宫与十四主星','宫位 宫干支 主星 身宫',palaces.map((name,i)=>{const b=mod(life-i,12);return [name,stem(b)+z[b],wheel[b].join('、')||'无主星',b===body?'身宫':'—']}))],
- note:'农历正月从寅起，顺数至生月，逆时定命、顺时定身。以春节换年，闰月十六日起按下月安宫，日期仍取本日。命宫纳音'+tone+'，得'+ju+'。生数'+c.day+'补'+fill+'，紫微在'+z[emperor]+'，天府在'+z[store]+'。综合参迁移，事业看官禄，姻缘看夫妻，财运看财帛，学业借福德看心性。末句取所问宫支五行。只排本命主星，不另排辅煞与限运。',
+ note:'农历正月从寅起，顺数至生月，逆时定命、顺时定身。以春节换年，闰月十六日起按下月安宫，日期仍取本日。命宫纳音'+tone+'，得'+ju+'。生数'+c.day+'补'+fill+'，紫微在'+z[emperor]+'，天府在'+z[store]+'。综合参迁移，事业看官禄，姻缘看夫妻，财运看财帛，学业借福德看心性。古式末句取所问宫支五行。只排本命主星，不另排辅煞与限运。',
  sources:[['安星法对读','https://ziweiscience.com/index.php/2024/06/25/anxingfa/']]};
 }
 const degrees=v=>(Math.round(mod(v,360)*100)%36000/100).toFixed(2)+'°';
@@ -9071,7 +9071,7 @@ function star(c,topic){
  lines:[line('月相 · '+moonNames[p],[moonPoem[p],moonText[p]]),element(ph[near-2],'五曜 · '+titles[near],'五曜中取黄经最接近月亮的'+titles[near]+'入诗。'),
  line('四余 · '+titles[point],extras[point-7],'四余中，'+titles[point]+'与太阳的黄经差最小，约'+degrees(dist(0,point))+'。'),closing(el(lunar),topic,'star','月在'+lunar+'宫，')],
  tables:[table('七政与四余 · 回归黄道','星曜 黄经 黄道宫 宫支',degreesAll.map((v,i)=>[titles[i],degrees(v),zodiac[sign(i)],house(i)]))],
- note:'七政用 Astronomy Engine 2.1.19 计算地心视黄经，春分点起十二等宫。月相按日月黄经差分八段。四余为推算点，依《清史稿》卷五十所载修订名目，以计都为月球平升交点、罗睺为其对点，月孛为平远地点。紫炁依清历日行约 126.720777 角秒匀推，历元近似取 1743 年 12 月 23 日北京地方平时零点。远近仅比较黄经差，末句取月宫支五行。未排地平命宫、宿度与限运。',
+ note:'七政用 Astronomy Engine 2.1.19 计算地心视黄经，春分点起十二等宫。月相按日月黄经差分八段。四余为推算点，依《清史稿》卷五十所载修订名目，以计都为月球平升交点、罗睺为其对点，月孛为平远地点。紫炁依清历日行约 126.720777 角秒匀推，历元近似取 1743 年 12 月 23 日北京地方平时零点。远近仅比较黄经差，古式末句取月宫支五行。未排地平命宫、宿度与限运。',
  sources:[['《清史稿》卷五十','https://zh.wikisource.org/zh-hant/清史稿/卷50'],['星历算法','https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md'],['月球平轨道要素','https://pymeeus.readthedocs.io/en/latest/_modules/pymeeus/Moon.html']]};
 }
 
@@ -9131,7 +9131,7 @@ function oracle(c,topic){
    overall:dir(x)+'为'+name(x)+'，归'+tri[palace]+'宫，宫属'+triEl[palace]+'。世爻看自己，应爻看对面，二者为'+relation(a.e,b.e)+'。'+(variant?moving+'爻发动，变为'+name(y)+'卦。':'六爻皆静，先看当前的相处方式。'),
    lines:[branch(a.b,'世 · '+a.kin,who(a,shi,'世')),branch(b.b,'应 · '+b.kin,who(b,ying,'应')),paired(a.e,b.e,'世应关系','按世、应地支看，'),closing(a.e,topic,'liuyao','世爻'+a.b)],
    tables:[table('纳甲装卦 · '+c.m+'月 '+d.g+d.z+'日','爻位 本卦 纳甲 六亲 六神 之卦',arr(6,j=>{const i=5-j,v=rows[i],g=draw(i);return [seats[i]+pos(i),g[2],v.stem+v.b+v.e,v.kin,v.beast,g[3]]}))],
-   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。世应取象并用世爻五行收句，本表只列世应、六亲。细解可按来意参看明爻，未推旺衰与应期。',
+   note:key+'按本卦八宫定位世应，以宫五行定六亲，日干起六神。古式以世应取象并用世爻五行收句，本表只列世应、六亲。赠联可按来意参看明爻，未推旺衰与应期。',
    sources:[['纳甲与世应规则','https://lhttjdr.github.io/calendar/docs/folk/liuyao']]};
  }
  if(isMei){
@@ -9141,13 +9141,13 @@ function oracle(c,topic){
    return {title,brief:name(x)+' · 互'+name(u)+' · 变'+name(y),
     overall:'本卦'+name(x)+'，'+moving+'爻动。'+tri[a]+e+'为体，'+tri[b]+f+'为用，'+['体用比和','体生用','体克用','用克体','用生体'][rel(e,f)]+'。以'+name(u)+'看过程，以'+name(y)+'看变化后的另一种走法。',
     lines:[gua('本卦',x),paired(e,f,'体用','以体为己、以用为事，'),gua('变卦',y),closing(e,topic,'mei','体卦'+tri[a])],tables,
-    note:'农历年支'+c.yearBranch+'取'+(z.indexOf(c.yearBranch)+1)+'，月取'+Math.abs(c.month)+'，日取'+c.day+'，合'+sum+'，除八取上卦。加'+z[c.h]+'时数'+(c.h+1)+'得'+(sum+c.h+1)+'，除八取下卦，除六取动爻。余零取末位，闰月按同月数。二三四爻为下互、三四五爻为上互。动爻所在为用，静者为体。末句取体卦五行。',
+    note:'农历年支'+c.yearBranch+'取'+(z.indexOf(c.yearBranch)+1)+'，月取'+Math.abs(c.month)+'，日取'+c.day+'，合'+sum+'，除八取上卦。加'+z[c.h]+'时数'+(c.h+1)+'得'+(sum+c.h+1)+'，除八取下卦，除六取动爻。余零取末位，闰月按同月数。二三四爻为下互、三四五爻为上互。动爻所在为用，静者为体。古式末句取体卦五行。',
     sources:[['《梅花易数》卷一','https://zh.wikisource.org/zh-hans/梅花易數/卷一']]};
  }
  const changed=variant?gua('之卦',y):trigLine(hi,'上卦','上卦用来看外部环境。');
  return {title,brief,overall:dir(x)+'为'+name(x)+'，下'+tri[lo]+'上'+tri[hi]+'。'+(variant?moving+'爻动，变为'+dir(y)+name(y)+'。先看眼下的处境，再想一想变化后该如何回应。':'六爻皆静，合看上下两象，想一想哪些条件值得保持。'),
  lines:[gua('本卦',x),trigLine(lo,'下卦','下卦借作自己可以先动手的地方。'),changed,closing(triEl[y>>3],topic,'yi',name(y)+'的上卦'+tri[y>>3])],tables,
- note:key+'本笺取《大象》意象作白话解读，多爻动时一并变卦，不另择单条爻辞断事。末句取'+(variant?'之':'本')+'卦上卦的五行。日期只作起卦记录。',
+ note:key+'本笺参照《大象》取象，多爻动时一并变卦，不另择单条爻辞断事。古式末句取'+(variant?'之':'本')+'卦上卦的五行。日期不参与定卦，干支可影响新版诗句的措辞。',
  sources:[['《周易》大象','https://zh.wikisource.org/zh-hans/周易/大象']]};
 }
 
@@ -9179,7 +9179,7 @@ function dun(c,topic){
  trigLine(tri.indexOf(house[ring[starAt]]),'值符落宫',star+'随时干落'+label(ring[starAt])+'。'),
  paired(houseEl[ring[pos]],e,'门与宫',door+'属'+houseEl[ring[pos]]+'，所落宫属'+e+'，'),closing(e,topic,'dun',label(ring[doorAt]))],
  tables:[{...table('九宫转盘 · 上南下北','宫位 八神 九星 八门 天盘 地盘',seq.map(cell)),grid:true}],
- note:'按时家转盘拆补，遇节气换局，甲己符头定三元。时柱'+h.g+h.z+'在'+gz(10*xun)+'旬，遁于'+key+'。中五寄坤，天禽随天芮。末句取值使所落宫的五行。休、生、伤、杜、景、死、惊、开是传统门名，只取象意，不作人身吉凶判断。',
+ note:'按时家转盘拆补，遇节气换局，甲己符头定三元。时柱'+h.g+h.z+'在'+gz(10*xun)+'旬，遁于'+key+'。中五寄坤，天禽随天芮。古式末句取值使所落宫的五行。休、生、伤、杜、景、死、惊、开是传统门名，只取象意，不作人身吉凶判断。',
  sources:[['时家转盘方法参照','https://github.com/SpenserCai/qimen-rs']]};
 }
 function ren(c,topic){
@@ -9199,7 +9199,7 @@ function ren(c,topic){
  tables:[table('四课 · 自右向左读','课次 四课 三课 二课 一课',[['上神',...arr(4,i=>k['ke'+(4-i)][0][0])],['下神',...arr(4,i=>k['ke'+(4-i)][0][1])]]),
  table('三传 · '+s.keTi,'次序 地支 天将 六亲 遁干',three.map((a,i)=>[labels[i],...a.map(v=>v||'空')])),
  table('天地盘','地盘 天盘 天将',Object.keys(p.diPan).map(i=>[p.diPan[i],p.tianPan[i],p.tianJiang[i]]))],
- note:'按中气换月将，月将加占时，取日干支及其上神立四课。三传按 liuren-ts-lib 3.1.0 内置课表，涉害等取法与部分传本有别。判词分读三传地支，末句取末传五行，不据此断具体应期。',
+ note:'按中气换月将，月将加占时，取日干支及其上神立四课。三传按 liuren-ts-lib 3.1.0 内置课表，涉害等取法与部分传本有别。古式分读三传地支，末句取末传五行，不据此断具体应期。',
  sources:[['六壬课表与算法','https://github.com/look-fate/liuren-ts-lib']]};
 }
 const calculators={lu,wei,star,base,yi:oracle,liuyao:oracle,mei:oracle,dun,ren};
@@ -9213,97 +9213,189 @@ const api={calculate,read,methods,method,cast,najia,hexNames,timeHex,fourPoints}
 if(node)module.exports=api;else root.MingArts=api;
 })(globalThis);
 ;
-/* 七言词谱。每行含两种主语，后续四组各两种述语，依次为进、守、缓、变。
-   每首锁定一条叙事线。偶句同用普通话 ang/iang/uang 韵，未套近体平仄。 */
+/* 成联选诗。主象、方向和所问先由排盘确定，历日只参与措辞选择。
+   每行依次为起、承、转、合中的一联。方括号内仅替换同一位置的词。 */
 (function(root){
 'use strict';
-const sw=s=>s.split(' ');
-const mood=sw('进 守 缓 变');
-const frames=[
- ['竹径','阶前 篱边 门前 山中 溪头 阶下 庭中 窗前',[
- '新篁 青竹 迎风起 穿云去 依岩立 临风立 承寒露 凝霜色 随风转 斜穿径',
- '嫩叶 细叶 接朝阳 引曙光 带清香 护幽芳 覆薄霜 染微黄 映斜阳 换新装',
- '竹笋 春笋 争先出 穿泥起 披青箨 藏深节 犹待雨 眠泥底 斜穿土 从旁出',
- '清泉 细雨 润千行 送清凉 护根长 养幽芳 入土凉 滴声长 绕短墙 过石梁',
- '竹影 枝影 拂衣过 连云动 依墙静 随人坐 浓如墨 遮来路 随日转 横斜出',
- '竹径 幽径 达山庄 到南冈 引清凉 带花香 尚凝霜 入苍茫 转回廊 通别乡'
+const split=s=>s.trim().split(/\s+/);
+function expand(line){
+ const match=line.match(/\[([^\]]+)\]/);
+ if(!match)return [line];
+ return split(match[1]).flatMap(word=>expand(line.replace(match[0],word)));
+}
+function pairs(s){
+ return s.trim().split(/\s*\n\s*/).map(row=>row.split('，').map(expand));
+}
+// 木火土金水各有四景，顺序为进、守、缓、变。起句中的主物直接入题。
+const views=[
+ ['篱外 溪边 山寺 阶前','新篁 青竹 修篁 疏竹',[
+  '穿云起 迎风举',
+  '依岩立 凝清露',
+  '犹含雾 低垂叶',
+  '随风转 斜穿径'
  ]],
- ['灯花','窗前 楼头 庭中 帘边 门前 檐下 阁中 阶前',[
- '灯火 烛火 随风起 通宵照 无声照 依然在 含烟暗 微微颤 随风转 移新处',
- '灯花 烛花 吐焰长 照明堂 映短墙 伴书香 隔轻霜 透微光 落衣裳 映回廊',
- '夜色 暮色 开云隙 迎初月 深如水 沉如墨 遮人眼 迷归路 随风散 随星转',
- '星河 明月 照千乡 引归航 洒清光 伴疏窗 隔云长 未生光 转西厢 照他乡',
- '夜雨 晚雨 随风歇 收声早 敲窗细 滴檐静 连宵落 催人止 随风转 穿帘入',
- '檐灯 纱灯 照前方 引客忙 护微光 伴夜长 待朝阳 隐薄霜 换新光 移过墙'
+ ['小阁 帘前 西窗 楼头','青灯 寒灯 烛花 银灯',[
+  '明如昼 初添焰',
+  '依然在 明还静',
+  '明复暗 时摇影',
+  '移新处 随风转'
  ]],
- ['南畴','村前 溪边 山间 田间 城南 桥头 坡前 陇头',[
- '沃土 新土 迎春醒 开新垄 留根脉 藏新种 犹带冻 凝寒气 经犁转 初翻起',
- '麦苗 青苗 沐朝阳 拔节长 护田庄 满南冈 畏寒霜 待晴光 换新妆 向暖阳',
- '春水 渠水 穿畦去 开新路 依堤过 沿畦走 逢沙阻 犹未至 随坡转 分流去',
- '和风 微风 送稻香 度平冈 拂田庄 带草香 过野凉 带微霜 换旧凉 转东墙',
- '老农 耕者 扶犁进 荷锄起 巡阡陌 看禾黍 停锄望 犹观雨 移新垄 开新畦',
- '谷穗 新谷 映晴阳 渐盈仓 带清香 压枝黄 待秋阳 待天光 换新粮 送邻庄'
+ ['陌上 山前 溪南 村边','新苗 青苗 麦苗 禾苗',[
+  '承好雨 迎风起',
+  '依畦长 低含露',
+  '犹待雨 微垂叶',
+  '分畦种 随沟转'
  ]],
- ['琢玉','案前 灯前 山中 窗前 庭中 堂前 斋中 阁中',[
- '璞玉 白玉 初开面 迎光现 存真色 藏温润 犹蒙尘 仍含雾 初磨就 新裁罢',
- '玉纹 石纹 透华光 映晴阳 细而长 辨圆方 隐微光 待端详 换新妆 映斜阳',
- '巧匠 玉匠 操刀起 扬眉笑 量深浅 依纹琢 停刀看 犹斟酌 调刀势 另裁样',
- '玉屑 石屑 落衣裳 舞斜阳 伴炉香 入匣藏 带微凉 映寒霜 转流光 沾素裳',
- '清水 泉水 涤尘去 穿石过 无声绕 平如镜 凝寒色 微生冻 随纹转 分流去',
- '玉色 宝色 露锋芒 耀明堂 润而光 静中藏 待磨光 尚深藏 换新光 别有光'
+ ['石上 灯前 砚旁 案头','寒玉 璞玉 良玉 白玉',[
+  '初磨就 开新面',
+  '藏真色 含温润',
+  '犹蒙尘 纹难辨',
+  '重裁罢 初更样'
  ]],
- ['行舟','滩头 江心 江边 湖中 湾中 洲前 矶前 波间',[
- '小艇 轻舟 乘潮去 迎风发 依堤泊 临流住 逢风阻 犹搁浅 回帆去 寻新渡',
- '白帆 归帆 趁风张 过重冈 映斜阳 带水光 隔烟茫 待风扬 转他乡 向南方',
- '浪头 潮水 推舟去 穿湾入 轻拍岸 依沙落 高如壁 拦归路 随风转 分南北',
- '渔灯 船灯 引归航 照前方 守微光 伴夜长 隔寒霜 隐苍茫 过横塘 照别航',
- '白鹭 沙鸟 凌空起 冲云去 收双翼 依舟立 低飞急 避风雨 回头望 寻新渚',
- '水路 航路 接长江 向朝阳 近渔庄 入荷香 雾茫茫 隔风霜 转横塘 见新航'
+ ['江上 汀边 浦口 湾头','轻舟 渔舟 小艇 客舟',[
+  '乘潮去 迎风发',
+  '依沙泊 临堤住',
+  '犹搁浅 逢风阻',
+  '寻新渡 回帆去'
  ]]
 ];
-const finals=[
- ['山间 云间 江头 溪边 天边 城南 林间 岭南','心事 心愿 书笺上 付行旅 说与月 藏怀里 留明日 搁一夜 重新理 从头叙','明月 星光 照行装 伴归航 静临窗 入小窗 隔薄霜 隐微茫 照他乡 过短墙'],
- ['铺开 细看 初看 翻开 展开 再看 试看 重翻','长策 新计 交同伴 付初试 分头记 留案上 询同道 细推敲 重修订 从头议','图卷 蓝图 见锋芒 意气扬 辨短长 定周详 待商量 待端详 换新章 易旧章'],
- ['门前 桥边 窗前 帘前 庭中 檐下 阶前 楼头','心意 衷曲 当面叙 向君诉 寄明月 藏诗里 留几日 迟些诉 换词说 重新叙','双影 人影 共徜徉 倚斜阳 伴茶香 映轩窗 隔纱窗 待春阳 转回廊 过短墙'],
- ['村前 田间 城南 山间 江边 桥头 坡前 村南','收支 钱谷 分行记 逐条列 依时记 分开计 查明细 再清点 从头算 重新计','稻穗 麦穗 映晴阳 渐盈仓 带清香 粒粒香 待秋阳 尚含霜 换新粮 送邻坊'],
- ['重温 再读 初翻 细读 灯前 窗前 重翻 夜读','疑处 难处 亲身试 细求证 先圈点 逐条记 留明日 书笺上 换角看 从头问','一卷 千卷 见华章 放清光 字生香 意味长 待思量 待推详 换新章 别有方']
+// 偶句各有两组四字起首、两种三字收束，均近押 ang。
+const seconds=pairsOne(
+'[一庭 满庭 半园 一园][晴翠 新绿 碧色 清影][过东墙 映朝阳]',
+'[满阶 一庭 半庭 满园][竹影 清影 翠影 疏影][护幽芳 落横塘]',
+'[千峰 前山 远峰 群山][宿雾 烟霭 冷雾 云影][掩朝阳 隔山房]',
+'[疏枝 新枝 一枝 长枝][斜倚 低拂 轻拂 横过][旧垣墙 短篱墙]',
+'[一痕 满窗 半窗 一庭][红焰 暖色 晴光 灯影][照中堂 动华堂]',
+'[半窗 一窗 满窗 一帘][灯影 微焰 清辉 暖色][伴书香 映短墙]',
+'[满庭 一帘 半窗 一庭][夜雨 疏雨 寒雨 檐雨][隔重廊 入回廊]',
+'[隔帘 穿帘 隔窗 临窗][人影 疏影 花影 清影][过回廊 入西厢]',
+'[一川 半川 半村 十里][春色 新绿 晴翠 青色][遍南乡 上高冈]',
+'[几畦 半坡 一川 十亩][麦色 新绿 禾色 青色][护田庄 接平冈]',
+'[满天 远山 前山 千峰][云气 轻雾 云影 烟霭][隔斜阳 掩晴光]',
+'[一湾 半渠 一渠 半池][春水 清水 新水 溪水][绕山冈 入横塘]',
+'[一痕 半分 一分 三分][清色 玉色 华彩 冷翠][动华堂 映朝阳]',
+'[半分 一分 一痕 三分][玉色 微白 清色 冷翠][静中藏 匣中藏]',
+'[一层 半分 一痕 几分][薄雾 轻霭 浮翳 微尘][掩寒光 隐清光]',
+'[一弯 半轮 一轮 半弯][新月 明月 素月 秋月][映雕梁 照横塘]',
+'[一帆 半帆 孤帆 归帆][先带 轻带 斜挂 高挂][海天光 明月光]',
+'[半篙 一篙 一湾 半江][烟水 碧水 秋水 春水][浸斜阳 带残阳]',
+'[满川 千重 满江 连天][云雾 烟雨 风雨 暮霭][锁潇湘 隔横塘]',
+'[一湾 半江 一江 半篙][新水 春水 秋水 碧水][入横塘 过渔庄]'
+);
+function pairsOne(...lines){return lines.map(expand)}
+const firsts=views.flatMap(([sites,things,lines])=>lines.map(row=>
+ split(sites).flatMap(site=>split(things).flatMap(thing=>split(row).map(verb=>site+thing+verb)))));
+// 颔联仍写本景，颈联由景入人。两联各自成对。
+const middle=[
+ pairs('[细叶 长枝]分明承宿露，疏根次第入苍茫\n石缝泉声通涧底，苔痕屐齿印山房\n鸟穿密叶声犹近，风入疏林韵更长\n[一径 半岭]松风摇翠袖，半溪云气湿衣裳'),
+ pairs('[砚底 笔底]墨痕犹带润，案头书卷自生香\n漏声隔院催银箭，月色穿帘上画梁\n一纸微黄铺几上，数行浓淡入诗囊\n风敲竹牖惊残梦，月转[梧桐 芭蕉]满石床'),
+ pairs('[沟头 溪头]水浅鱼吹沫，村外风轻燕掠塘\n草笠斜遮花下路，短蓑闲挂柳边墙\n水沿旧埂分深浅，鸟隔疏林答短长\n[远树 长堤]一行连古渡，平芜千顷接斜阳'),
+ pairs('[一线 几道]细纹如水曲，半边清影似凝霜\n石有[千层 千重]藏素质，水经百折见清光\n纹回似月沉潭底，色淡如烟笼野塘\n浮尘拭去棱初见，细字镌来意未央'),
+ pairs('[近浦 隔岸]芦花摇白雪，远村灯火隔苍茫\n石濑有声分两岸，沙鸥无语立斜阳\n潮来暗涨[芦根 滩头]水，雁过低回荻岸霜\n云沉远岫千峰暝，月出空江两岸凉')
+];
+const turn=[
+ pairs('忽有[一声 鸣泉]穿树出，行人已在古桥旁\n正叹天涯音信远，忽闻驿马响山冈\n昨夜柴扉深锁处，今朝已有客登堂\n[遥看 忽看]山外云初散，才见人间路更长'),
+ pairs('门掩落花人未扫，客来同坐小轩凉\n世间多少匆匆客，独有闲人认故乡\n不问山南山北事，且听檐下燕商量\n偶逢[旧友 故人]谈前事，相对无言一盏香'),
+ pairs('欲问行期人未至，空闻远寺一钟长\n几度[凭栏 临窗]听雁过，谁将尺素寄南塘\n前路有尘遮望眼，隔林犹见旧亭荒\n纵有佳音来日近，此时疏雨尚沾裳'),
+ pairs('回看昨日来时路，斜出疏林接野塘\n行到断桥疑路尽，忽闻岭外卖花郎\n旧日柴门今不见，谁家新柳拂垂杨\n[欲寻 重寻]旧迹人先笑，花落东风别处香')
 ];
 
-const banks=frames.map(([title,loc,rows])=>rows.map(r=>[sw(loc),sw(r)]));
-const last=finals.map(([loc,x,y])=>[[sw('且将 试把 欲将 愿把 先将 且把 今将 还将'),sw(x)],[sw(loc),sw(y)]]);
-function pack(bank,mode,n){
- const [loc,w]=bank;
- return loc[n%8]+w[(n>>3)%2]+w[2+mode*2+(n>>4)%2];
-}
-function catalog(){
- const unique=new Set();
- for(const group of [...banks,...last])for(const bag of group)for(let m=0;m<4;m++)for(let n=0;n<32;n++)unique.add(pack(bag,m,n));
- return unique;
-}
-// 种子只在同一意象和同一判断的同义表达中选字，绝不决定吉凶。
-function compose({theme,dir,topic,seed,size,source}){
- const k='木火土金水'.indexOf(theme),i=['综合','事业','姻缘','财运','学业'].indexOf(topic),m=mood.indexOf(dir);
- if(k<0||i<0||m<0)throw Error('判词取象不完整');
- const chosen=[...banks[k],...last[i]],slots=size===8?[0,1,2,3,4,5,6,7]:[0,1,6,7];
- let v=17;
- for(const ch of seed)v=(Math.imul(v,131)+ch.charCodeAt(0))>>>0;
- const used=new Set(),nouns=new Set();
+// 尾联按所问与方向选取。典故化入诗中，均为本站拟作。
+const close=[
+ // 综合
+ pairs('[若问 借问]前程[何处去 何处是]，[千山 一程]花信[到身旁 入诗囊]\n[旧日 昨夜]柴门[今始启 迎风启]，[有人 何人]携酒[过溪梁 到山庄]\n[谁家 何处]青鸟[传佳信 衔书至]，[万里 一路]春风[入锦囊 到家乡]'),
+ pairs('[一卷 半卷]闲书[消永日 随身在]，[满园 一窗]风物[入诗囊 胜金章]\n[不向 莫向]浮云[争去住 询归计]，[小庭 一庭]花木[自芬芳 有余香]\n[旧时 昨夜]明月[今犹在 依然好]，[一盏 半瓯]清茶[话故乡 送晚凉]'),
+ pairs('[欲问 若问]归期[山不语 云未散]，[一声 几声]啼鸟[在他乡 隔垂杨]\n[莫将 休将]一夜[风兼雨 云中事]，[便作 当作]平生[冷与凉 雪与霜]\n[何须 何劳]更问[山前路 来时路]，[迟日 春深]花开[满路香 到故乡]'),
+ pairs('[当年 旧时]认得[来时路 门前柳]，[今日 如今]清溪[过别乡 绕新庄]\n[山回 峰回]未见[当年驿 旧时驿]，[却有 忽有]桃花[出短墙 照行囊]\n[人间 尘中]旧梦[随风散 如云散]，[一枕 半窗]新晴[到草堂 入山房]'),
+ // 事业
+ pairs('[十年 数年]磨就[匣中剑 腰间剑]，[今日 今朝]青锋[试晓霜 露锋芒]\n[久藏 曾藏]一卷[凌云赋 登楼赋]，[今日 今朝]落笔[动明堂 见文章]\n[昨闻 初闻]驿使[传书至 登门早]，[千里 万里]长风[送客航 拂锦囊]'),
+ pairs('[莫因 休因]市上[千金价 喧声起]，[轻换 轻抛]家传[百炼钢 旧文章]\n[十年 平生]手艺[从头看 潜心琢]，[寸铁 顽铁]经年[也放光 自有光]\n[莫嫌 休嫌]案上[功夫细 书成晚]，[一字 一联]磨来[纸上香 见文章]'),
+ pairs('[长安 京华]未报[登科信 春闱信]，[灯下 窗下]犹闻[翰墨香 古卷香]\n[匣中 腰间]宝剑[锋犹在 尚未试]，[一寸 一线]寒芒[待晓霜 暗中藏]\n[莫催 休催]驿马[穿云去 连宵去]，[关外 山外]犹凝[草上霜 满地霜]'),
+ pairs('[旧时 昨宵]一纸[封侯策 经纶策]，[换得 换作]他乡[锦绣章 翰墨香]\n[河东 城南]旧馆[无人问 门前冷]，[岭外 江南]新开[讲学堂 试墨堂]\n[昨日 旧日]移栽[阶下桂 庭前桂]，[今朝 而今]花发[别庭香 满庭香]'),
+ // 姻缘
+ pairs('[青鸟 春燕]衔来[双鲤信 一纸书]，[隔帘 隔花]人笑[试新妆 理红妆]\n[一声 几声]环佩[穿花近 随风近]，[两袖 满襟]春风[带暗香 染兰香]\n[何人 谁曾]拾得[同心结 双鱼佩]，[并肩 携手]花间[看夕阳 数鸳鸯]'),
+ pairs('[莫问 休问]人间[多少诺 千金约]，[故人 两人]灯下[话家常 剪烛长]\n[旧时 当年]红线[今犹在 依然系]，[一双 双双]燕子[认雕梁 守画梁]\n[共剪 同剪]西窗[三寸烛 一寸烛]，[一壶 半壶]清茗[两人尝 共品尝]'),
+ pairs('[双鱼 尺书]未到[人先倦 春将暮]，[两地 千里]相思[共月光 望家乡]\n[欲寄 欲写]相思[无一字 还停笔]，[风吹 月移]花影[过东墙 到西厢]\n[谁知 何时]青鸟[归来日 传书日]，[几粒 一缕]相思[满绣囊 入诗囊]'),
+ pairs('[旧时 当时]约在[桥东见 花前见]，[却向 偏向]桥西[遇故郎 闻佩香]\n[红笺 花笺]写罢[从头读 重裁过]，[换作 别写]新词[寄远方 寄潇湘]\n[若问 重问]鹊桥[何处在 何处渡]，[一弯 一轮]明月[照他乡 隔短墙]'),
+ // 财运
+ pairs('[远客 行商]归时[帆正满 船初泊]，[一篙 半船]明月[载茶香 伴稻香]\n[市桥 村桥]新挂[招茶幌 沽酒旗]，[十里 满街]春风[送酒香 带茶香]\n[去岁 前春]曾留[三粒种 一囊种]，[今秋 今朝]收得[满庭香 一仓粮]'),
+ pairs('[檐前 阶前]留取[三升谷 半升粟]，[来岁 明年]犹能[种满冈 绿满冈]\n[细数 静数]囊中[三五贯 钱千百]，[粗茶 清粥]淡饭[也生香 亦有香]\n[旧时 昨日]晒得[新秋谷 田间谷]，[今日 今朝]犹存[半廪粮 一窖粮]'),
+ pairs('[欲问 试问]市中[新米价 丝绢价]，[桥头 城南]商贾[正商量 尚思量]\n[商船 茶船]犹在[三江外 青山外]，[账上 簿中]空余[一纸黄 旧墨香]\n[未闻 未逢]布谷[催耕日 啼春日]，[莫把 休将]青苗[作满仓 算作粮]'),
+ pairs('[旧店 旧铺]门前[车马少 无人过]，[新茶 新醅]却在[渡头香 别处香]\n[城东 溪东]昨日[收蚕茧 沽春酒]，[市北 桥西]今朝[换稻粮 换盐粮]\n[换得 换取]桑麻[三亩地 一畦地]，[秋来 春来]别有[一番香 一段香]'),
+ // 学业
+ pairs('[寒窗 灯前]读破[千重卷 万言书]，[笔底 纸上]风雷[动八方 满华章]\n[昨夜 昨宵]新裁[云锦句 凌云赋]，[今朝 今日]桂子[满庭香 落书囊]\n[卷中 书中]忽得[前贤意 千秋意]，[落笔 挥笔]如闻[金石扬 玉声扬]'),
+ pairs('[旧书 旧篇]百读[生新意 知深意]，[一点 半窗]灯花[伴墨香 照书床]\n[一篇 一行]小楷[临池写 灯前写]，[墨染 毫染]清泉[字字香 纸生香]\n[案头 窗前]读尽[先贤句 前人句]，[留得 养得]胸中[万卷香 一脉香]'),
+ pairs('[卷中 篇中]一字[频回首 犹难解]，[天晓 明朝]携书[叩讲堂 问师长]\n[寻幽 穷经]未到[穷源处 无疑处]，[灯下 窗下]还须[细较量 细思量]\n[欲解 未解]先贤[言外意 书中意]，[暂留 先留]余纸[待重详 待晨光]'),
+ pairs('[旧时 向来]只向[书中觅 卷中觅]，[今日 今朝]方知[水石香 草木香]\n[翻过 读过]前人[千卷注 千篇注]，[忽从 却从]窗外[见文章 识文章]\n[抛开 暂收]旧日[朱批本 批笺本]，[自写 重题]胸中[锦绣章 未竟章]')
+];
 
- const lines=slots.map(slot=>{
-   const b=chosen[slot];v=(Math.imul(v,1664525)+1013904223)>>>0;
-   let n=v>>>27;
-   for(let t=0;t<32;t++){
-     const w=pack(b,m,n);
-     if(!used.has(w.slice(0,2))&&!nouns.has(w.slice(-1)))break;
-     n=(n+1)%32;
-   }
-   const line=pack(b,m,n);used.add(line.slice(0,2));nouns.add(line.slice(-1));
-   return {line,variant:m*2+((n>>4)&1),source,slot};
- });
- return {title:frames[k][0]+['初开','静守','待晴','新境'][m],lines,poem:lines.map((s,i)=>s.line+(i%2?'。':'，')).join('\n')};
+const titles=[
+ ['凌云 初晴 迎风 破晓','清影 倚石 凝露 幽居','待晴 含烟 听雨 迟春','出墙 横斜 斜径 新枝'],
+ ['初明 春晓 映堂 破夜','书香 伴月 夜读 守夜','待晓 疏雨 夜长 听雨','移影 回廊 西窗 新照'],
+ ['迎春 新晴 朝露 初雨','含露 深根 静野 向阳','待雨 迟春 望云 薄雾','分畦 新水 新垄 曲岸'],
+ ['初磨 生辉 初明 出尘','深藏 怀光 守真 含辉','蒙尘 待琢 藏光 含雾','新裁 重琢 新月 流光'],
+ ['乘潮 借风 远渡 扬帆','泊岸 斜阳 静泊 归湾','待渡 听雨 候风 烟波','回帆 转湾 新渡 寻津']
+].flat().map(split);
+const names=views.map((v,k)=>[...new Set(split(v[1]).join('')+titles.slice(4*k,4*k+4).flat().join('')+(k===0?'留白待时':''))].join(''));
+const joinPairs=groups=>groups.map(rows=>rows.flatMap(([a,b])=>a.flatMap(x=>b.map(y=>[x,y]))));
+const allClose=joinPairs(close);
+// 生时未明且逐段有分歧，单用待时句，勿借四向的尾联暗作定论。
+const mist=joinPairs([
+ pairs('[此中 个中]尚有[三分白 一分白]，[留与 且待]来人[补一行 写余章]\n[一笺 半笺]浓淡[留余地 分深浅]，[几笔 一痕]烟云[未可量 待端详]'),
+ pairs('[案头 灯前]两策[犹分卷 各成卷]，[未落 尚缺]朱砂[一点章 半枚章]\n[前程 行程]尚在[云深处 烟深处]，[驿路 关山]未分[短与长 哪一方]'),
+ pairs('[两心 两情]各有[千重意 千般意]，[一纸 半笺]难书[短与长 暖与凉]\n[红笺 花笺]一角[犹空白 还空白]，[未识 难知]双星[隔几霜 会何方]'),
+ pairs('[入仓 归仓]几斛[犹难计 还难计]，[簿上 账中]留空[两三行 未盖章]\n[一年 春秋]收支[分两页 分开记]，[待到 留待]开仓[再过量 细思量]'),
+ pairs('[书中 卷中]尚有[无题句 无名句]，[空下 权留]余笺[待续章 待来章]\n[篇中 卷中]数处[还留白 仍留白]，[未写 难书]终篇[第几行 最末行]')
+]);
+const pause=joinPairs([pairs('日影移来分午后，漏声数罢到昏黄\n数遍铜壶犹未定，隔帘日影有短长\n几处钟声分远近，半庭树影辨阴阳\n未识当时更漏数，且留一角纸微黄')])[0];
+const firstMist=views.map(([sites,things])=>split(sites).flatMap(site=>split(things).map(thing=>site+thing+'影未定')));
+const secondMist=expand('[隔帘 天边 远山 隔云][依稀 隐约 朦胧 犹留][一线光 半缕光 淡月光 晓星光]');
+
+const bridge=joinPairs(middle),pivot=joinPairs(turn);
+function catalog(){
+ return new Set([...firsts.flat(),...seconds.flat(),...bridge.flat(2),...pivot.flat(2),...allClose.flat(2),...mist.flat(2),...pause.flat(),...firstMist.flat(),...secondMist]);
 }
-const api={compose,catalog,mood};
-if(typeof module==='object')module.exports=api;else root.MingInk=api;
+function number(text){
+ let a=17;
+ for(const ch of text)a=(Math.imul(131,a)+ch.charCodeAt(0))>>>0;
+ a=Math.imul(a^(a>>>16),0x45d9f3b);return (a^(a>>>16))>>>0;
+}
+function distinct(lines){
+ return new Set(lines.map(s=>s.slice(0,2))).size===lines.length&&new Set(lines.map(s=>s.at(-1))).size===lines.length;
+}
+function compose({theme,dir,topic,seed,size,source},chart){
+ const k='木火土金水'.indexOf(theme),m='进守缓变待'.indexOf(dir),t=['综合','事业','姻缘','财运','学业'].indexOf(topic);
+ if(k<0||m<0||t<0)throw Error('判词取象不完整');
+ const pending=m===4,idx=k*4+m,tail=pending?mist[t]:allClose[t*4+m],calendar=chart?.codes||'';
+ const n=number(seed+'·'+calendar),a=pending?firstMist[k]:firsts[idx],b=pending?secondMist:seconds[idx];
+ // 同一日卦爻的组合用不同起笔。干支仅影响文辞，不新增断法。
+ const coins=(source==='yi'||source==='liuyao')&&chart?.yao?.length===6;
+ const pick=coins?(chart.yao.reduce((v,x)=>v*4+x-6,0)*12347+number(source+calendar+topic))>>>0:n;
+ const line1=a[pick%a.length],line2=b[Math.floor(pick/a.length)%b.length];
+ const h=Math.floor(pick/(a.length*b.length))%tail.length;
+ const title=pending?'留白待时':line1.slice(2,4)+titles[idx][(n>>>21)%4];
+ const stem=[line1,line2];
+ // 用相同的八句底稿出长短笺。先取整联，再依次试其余成联，保留句首和句脚的硬约束。
+ const order=(rows,start)=>rows.slice(start).concat(rows.slice(0,start));
+ const transition=pending?pause:pivot[m];
+ const endings=order(tail,h),joins=order(bridge[k],(n>>>8)%bridge[k].length),turns=order(transition,(n>>>13)%transition.length);
+ for(const end of endings){
+   const short=stem.concat(end);
+   if(!distinct(short))continue;
+   for(const link of joins){
+     if(!distinct(short.concat(link)))continue;
+     for(const turn of turns){
+       const full=stem.concat(link,turn,end);
+       if(!distinct(full))continue;
+       const lines=(size===8?[0,1,2,3,4,5,6,7]:[0,1,6,7]).map(slot=>({line:full[slot],source,slot}));
+       return {title,lines,poem:lines.map((r,i)=>r.line+(i%2?'。':'，')).join('\n')};
+     }
+   }
+ }
+ throw Error('此组诗联没有合适的韵脚');
+}
+const api={compose,catalog,names};
+if(typeof module==='object')module.exports=api;else root.MingQuatrains=api;
 })(globalThis);
 ;
 (function(root,notes){if(typeof module==='object')module.exports=notes;else root.YiNotes=notes})(globalThis,
@@ -10048,7 +10140,7 @@ if(node)module.exports=api;else root.MingOccasion=api;
 'use strict';
 const node=typeof module==='object';
 const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):root.MingArts;
-const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
+const Ink=node?require('./quatrains.js'):root.MingQuatrains,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
 const I=node?require('./insights.js'):root.MingInsights;
 
@@ -10235,7 +10327,7 @@ function grouping(list,ids){
  const dir=conflict?'缓':revise?(opposite?'缓':'变'):a.dir;
  const align=list.filter(v=>v.dir===a.dir).map(v=>v.name);
  const alt=list.filter(v=>v.dir!==a.dir).map(v=>v.name+'取'+v.dir);
- const note=conflict?'主互一进一缓，先查阻力，取“缓”。':revise?'三门旁参同取“'+others[0].dir+'”，与主参不同，合看取“'+dir+'”。':diff?'两门着眼点不同，依主参定调。':'主参和互参同向。';
+ const note=conflict?'主互一进一缓，取“缓”。':revise?'三门旁参同取“'+others[0].dir+'”，与主参不同，合看取“'+dir+'”。':diff?'两门着眼点不同，依主参定调。':'主参和互参同向。';
  const why='主参'+a.name+'取'+a.dir+'，互参'+b.name+'取'+b.dir+'。'+
     (conflict?'一进一缓，取缓，旁参不改。':revise?'旁参'+others.map(r=>r.name).join('、')+'同取'+others[0].dir+'，合看取'+dir+'。':'旁参未形成一致异向，沿用主参。');
  return {a,b,dir,diff,conflict,revise,why,text:a.name+'取“'+a.dir+'”，'+b.name+'取“'+b.dir+'”。'+note,
@@ -10262,7 +10354,7 @@ function all(v,topic='综合',side=0,qside=0){
  }
  return {rows,charts,originals,turn,birthTurn,...compare(rows,topic)};
 }
-function compose(c,v,topic='综合',side=0){
+function compose(c,v,topic='综合',side=0,poet=Ink){
  const raw=A.read(c,topic);
  const joint=v.quest?all(v,topic,side,v.qside||0):null;
  const main=joint?joint.ask.a:judge(c,topic,raw);
@@ -10273,14 +10365,14 @@ function compose(c,v,topic='综合',side=0){
  const overview=basis+(joint?'':move);
  // 校订“强弱待辨”的措辞时，已存完整四柱的选句顺序保持不变。
  const seed=[main.id,main.brief,topic,dir,theme,main.basis.replace('强弱待辨','强弱参见'),joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
- const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,source:main.id});
+ const poetry=dir==='待'&&poet!==Ink?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):poet.compose({theme,dir,topic,seed,size:v.size||4,source:main.id},c);
  const result={...raw,...poetry,brief:joint?'生辰 · '+joint.birth.dir+'　问事 · '+joint.ask.dir+'　合看 · '+dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
  result.occasion=O.interpret(result,c,v);
  return result;
 }
 // 旧版文字只供本地历史版本回归。网页和离线单页均使用 compose，不打包释文。
 function read(c,v,topic='综合',side=0){
- const result=compose(c,v,topic,side);
+ const result=compose(c,v,topic,side,require('./ink.js'));
  const Story=require('./story.js');
  Object.assign(result,Story.interpret(result,c));
  if(result.occasion.detail)result.occasion.detail.closing=result.lines.slice(-2).map(s=>s.text);
@@ -10339,15 +10431,19 @@ window.MingInquiry={ask,panel,basis,label};
 const V=window.MingReview,G=window.GuanMing,$=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 function stamp(v){
- if(!v||v.hour===null)return '';
+ if(!v?.year||!v.month||!v.day||v.hour==null||v.minute==null)return '';
  const t=G.convert(v,false);
  return t.year+'-'+pad(t.month)+'-'+pad(t.day)+'T'+pad(t.hour)+':'+pad(t.minute);
 }
 function clock(id,caption,v){
+ if(id==='vBirth'&&v?.year&&v.month&&v.day&&v.hour==null){
+  const day=stamp({...v,hour:0,minute:0}).slice(0,10);
+  return '<div><label class="vField">出生日期<input id="vBirthDate" type="date" required min="1901-01-01" max="2099-12-31" value="'+day+'"></label><label class="vField">请补出生时分<input type="time" id="vBirth" required></label></div>';
+ }
  return '<label class="vField">'+caption+'<input type="datetime-local" required id="'+id+'" min="1901-01-01T00:00" max="2099-12-31T23:59" value="'+stamp(v)+'"></label>';
 }
 function getClock(id){
- const vals=$(id).value.split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
+ const vals=(($(id+'Date')?$(id+'Date').value+'T':'')+$(id).value).split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
  const v={year,month,day,hour,minute,lunar:false};
  G.calculate(v);return v;
 }
@@ -10414,8 +10510,8 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
 }
 const sources=refs=>'<div class="refLinks">'+refs.map(([s,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+s+'</a>').join(' ')+'</div>';
 function group(g,caption,rows){
- return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
- rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
+ return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+g.dir+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
+ rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
 }
 function hourChoices(p){
  if(!p.options)return '';
@@ -10447,7 +10543,7 @@ function cycles(v,r){
 function more(v,r){
  if(!r.main)return '';
  const j=r.joint,m=r.main;
- const groups=j?'<details class="paper council" id="meeting"><summary>十门对读<small>生辰 · 问事</small></summary><p class="meetingResult">生辰取“'+j.birth.dir+'”　问事取“'+j.ask.dir+'”　合看取“'+j.dir+'”</p><p>'+j.note+'</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，主互一进一缓取缓。其余先依主参，若三门旁参同向且异于主参，则两方有缓取缓，否则取变。两组合看，有缓先缓，其次看变，再看守，两边都进才进。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
+ const groups=j?'<details class="paper council" id="meeting"><summary>十门对读<small>生辰 · 问事</small></summary><p class="meetingResult">生辰取“'+j.birth.dir+'”　问事取“'+j.ask.dir+'”　合看取“'+j.dir+'”</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，主互一进一缓时取缓。其余先依主参，若三门旁参同向且异于主参，则两方有缓取缓，否则取变。两组合看，有缓先缓，其次看变，再看守，两边都进才进。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
  (j.turn?'<div class="qturn">问事时段交'+j.turn.name+' '+j.turn.at+'　<button type="button" data-qside="0" aria-pressed="'+(!v.qside)+'">交前</button> <button type="button" data-qside="1" aria-pressed="'+(!!v.qside)+'">交后</button></div>':'')+
  '<div class="sides">'+group(j.birth,'生辰 · 长期',j.rows.slice(0,5))+group(j.ask,'问事 · 当前',j.rows.slice(5))+'</div><p class="fine">点击各门查看取法、保留意见和原篇。四向标签仅用于核对各门取象。</p></details>':'';
  return groups+cycles(v,r)+'<details class="paper reviewNote"><summary>所据典籍<small>'+m.name+'</small></summary>'+

@@ -4,15 +4,19 @@
 const V=window.MingReview,G=window.GuanMing,$=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 function stamp(v){
- if(!v||v.hour===null)return '';
+ if(!v?.year||!v.month||!v.day||v.hour==null||v.minute==null)return '';
  const t=G.convert(v,false);
  return t.year+'-'+pad(t.month)+'-'+pad(t.day)+'T'+pad(t.hour)+':'+pad(t.minute);
 }
 function clock(id,caption,v){
+ if(id==='vBirth'&&v?.year&&v.month&&v.day&&v.hour==null){
+  const day=stamp({...v,hour:0,minute:0}).slice(0,10);
+  return '<div><label class="vField">出生日期<input id="vBirthDate" type="date" required min="1901-01-01" max="2099-12-31" value="'+day+'"></label><label class="vField">请补出生时分<input type="time" id="vBirth" required></label></div>';
+ }
  return '<label class="vField">'+caption+'<input type="datetime-local" required id="'+id+'" min="1901-01-01T00:00" max="2099-12-31T23:59" value="'+stamp(v)+'"></label>';
 }
 function getClock(id){
- const vals=$(id).value.split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
+ const vals=(($(id+'Date')?$(id+'Date').value+'T':'')+$(id).value).split(/[-T:]/).map(Number),[year,month,day,hour,minute]=vals;
  const v={year,month,day,hour,minute,lunar:false};
  G.calculate(v);return v;
 }
@@ -79,8 +83,8 @@ function configure({joint,dialog,close,birth,q,values,v,topic,now,submit,sample,
 }
 const sources=refs=>'<div class="refLinks">'+refs.map(([s,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+s+'</a>').join(' ')+'</div>';
 function group(g,caption,rows){
- return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+V.label[g.dir]+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
- rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.basis+'</p><p>'+r.limit+'</p><p class="fine">'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
+ return '<section class="vGroup"><h3>'+caption+'<span data-dir="'+g.dir+'">'+g.dir+'</span></h3><p>'+g.text+'</p><p class="fine">'+g.shared+g.other+'</p>'+
+ rows.map(r=>'<details class="vItem"><summary><strong>'+r.name+'</strong><em>'+(r.id===g.a.id?'主参':r.id===g.b.id?'互参':'旁参')+'</em><b data-dir="'+r.dir+'">'+r.dir+'</b></summary><p>'+r.brief+'</p><p>'+r.rule[0]+'　'+r.rule[1]+'</p>'+sources(r.refs)+'<button type="button" class="play" data-deep="'+r.id+'">单看此门排盘</button></details>').join('')+'</section>';
 }
 function hourChoices(p){
  if(!p.options)return '';
@@ -112,7 +116,7 @@ function cycles(v,r){
 function more(v,r){
  if(!r.main)return '';
  const j=r.joint,m=r.main;
- const groups=j?'<details class="paper council" id="meeting"><summary>十门对读<small>生辰 · 问事</small></summary><p class="meetingResult">生辰取“'+j.birth.dir+'”　问事取“'+j.ask.dir+'”　合看取“'+j.dir+'”</p><p>'+j.note+'</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，主互一进一缓取缓。其余先依主参，若三门旁参同向且异于主参，则两方有缓取缓，否则取变。两组合看，有缓先缓，其次看变，再看守，两边都进才进。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
+ const groups=j?'<details class="paper council" id="meeting"><summary>十门对读<small>生辰 · 问事</small></summary><p class="meetingResult">生辰取“'+j.birth.dir+'”　问事取“'+j.ask.dir+'”　合看取“'+j.dir+'”</p><p class="fine">问事 '+stamp(v.quest).replace('T',' ')+' · 自下而上 '+v.yao.join('、')+'。主参与互参随所问变化，主互一进一缓时取缓。其余先依主参，若三门旁参同向且异于主参，则两方有缓取缓，否则取变。两组合看，有缓先缓，其次看变，再看守，两边都进才进。各门可能共享时间、五行或卦象，不计算胜率。</p>'+
  (j.turn?'<div class="qturn">问事时段交'+j.turn.name+' '+j.turn.at+'　<button type="button" data-qside="0" aria-pressed="'+(!v.qside)+'">交前</button> <button type="button" data-qside="1" aria-pressed="'+(!!v.qside)+'">交后</button></div>':'')+
  '<div class="sides">'+group(j.birth,'生辰 · 长期',j.rows.slice(0,5))+group(j.ask,'问事 · 当前',j.rows.slice(5))+'</div><p class="fine">点击各门查看取法、保留意见和原篇。四向标签仅用于核对各门取象。</p></details>':'';
  return groups+cycles(v,r)+'<details class="paper reviewNote"><summary>所据典籍<small>'+m.name+'</small></summary>'+

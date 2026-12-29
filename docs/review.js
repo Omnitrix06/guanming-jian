@@ -5,7 +5,7 @@
 'use strict';
 const node=typeof module==='object';
 const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):root.MingArts;
-const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
+const Ink=node?require('./quatrains.js'):root.MingQuatrains,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
 const I=node?require('./insights.js'):root.MingInsights;
 
@@ -192,7 +192,7 @@ function grouping(list,ids){
  const dir=conflict?'缓':revise?(opposite?'缓':'变'):a.dir;
  const align=list.filter(v=>v.dir===a.dir).map(v=>v.name);
  const alt=list.filter(v=>v.dir!==a.dir).map(v=>v.name+'取'+v.dir);
- const note=conflict?'主互一进一缓，先查阻力，取“缓”。':revise?'三门旁参同取“'+others[0].dir+'”，与主参不同，合看取“'+dir+'”。':diff?'两门着眼点不同，依主参定调。':'主参和互参同向。';
+ const note=conflict?'主互一进一缓，取“缓”。':revise?'三门旁参同取“'+others[0].dir+'”，与主参不同，合看取“'+dir+'”。':diff?'两门着眼点不同，依主参定调。':'主参和互参同向。';
  const why='主参'+a.name+'取'+a.dir+'，互参'+b.name+'取'+b.dir+'。'+
     (conflict?'一进一缓，取缓，旁参不改。':revise?'旁参'+others.map(r=>r.name).join('、')+'同取'+others[0].dir+'，合看取'+dir+'。':'旁参未形成一致异向，沿用主参。');
  return {a,b,dir,diff,conflict,revise,why,text:a.name+'取“'+a.dir+'”，'+b.name+'取“'+b.dir+'”。'+note,
@@ -219,7 +219,7 @@ function all(v,topic='综合',side=0,qside=0){
  }
  return {rows,charts,originals,turn,birthTurn,...compare(rows,topic)};
 }
-function compose(c,v,topic='综合',side=0){
+function compose(c,v,topic='综合',side=0,poet=Ink){
  const raw=A.read(c,topic);
  const joint=v.quest?all(v,topic,side,v.qside||0):null;
  const main=joint?joint.ask.a:judge(c,topic,raw);
@@ -230,14 +230,14 @@ function compose(c,v,topic='综合',side=0){
  const overview=basis+(joint?'':move);
  // 校订“强弱待辨”的措辞时，已存完整四柱的选句顺序保持不变。
  const seed=[main.id,main.brief,topic,dir,theme,main.basis.replace('强弱待辨','强弱参见'),joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
- const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,source:main.id});
+ const poetry=dir==='待'&&poet!==Ink?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):poet.compose({theme,dir,topic,seed,size:v.size||4,source:main.id},c);
  const result={...raw,...poetry,brief:joint?'生辰 · '+joint.birth.dir+'　问事 · '+joint.ask.dir+'　合看 · '+dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
  result.occasion=O.interpret(result,c,v);
  return result;
 }
 // 旧版文字只供本地历史版本回归。网页和离线单页均使用 compose，不打包释文。
 function read(c,v,topic='综合',side=0){
- const result=compose(c,v,topic,side);
+ const result=compose(c,v,topic,side,require('./ink.js'));
  const Story=require('./story.js');
  Object.assign(result,Story.interpret(result,c));
  if(result.occasion.detail)result.occasion.detail.closing=result.lines.slice(-2).map(s=>s.text);

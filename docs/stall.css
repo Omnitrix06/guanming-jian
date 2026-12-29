@@ -1,5 +1,9 @@
 /* 卦摊与点击范围共用 224 × 196 网格。 */
-#reading .verse.inkTitle h2{font-family:var(--inscription)}
+#reading .verse.inkTitle[data-ink="木"] h2{font-family:TitleInk0,var(--inscription)}
+#reading .verse.inkTitle[data-ink="火"] h2{font-family:TitleInk1,var(--inscription)}
+#reading .verse.inkTitle[data-ink="土"] h2{font-family:TitleInk2,var(--inscription)}
+#reading .verse.inkTitle[data-ink="金"] h2{font-family:TitleInk3,var(--inscription)}
+#reading .verse.inkTitle[data-ink="水"] h2{font-family:TitleInk4,var(--inscription)}
 .atStall.readMode .verse h2{font-size:clamp(32px,3.2vw,48px)}
 .atStall.readMode .verse blockquote{font-size:clamp(24px,2vw,30px);line-height:1.84}
 .atStall.readMode .verse .seal{font-size:.4em}
@@ -231,3 +235,35 @@
 .readMode.atStall .hostPortrait img{width:100%;left:0;top:0;image-rendering:pixelated}
 .atStall #drawer:has(.oracle) .lot{background:#ffeab3;box-shadow:none;outline:2px solid #8c4b36;border:3px solid #e99557}
 @media(prefers-reduced-motion:reduce){#sunDust{display:none}}
+
+/* 小屏先保证全套选择与落笔入口，保留卦摊的点击区域。 */
+@media(max-width:560px){
+ .atStall:not(.readMode){--world:min(100vw,max(248px,calc(133svh - 746px)))}
+ .atStall #home{padding-top:calc(var(--signH) - var(--cap) + 14px)}
+ .atStall #form{padding-block:14px 11px}
+ .atStall .hub{margin-bottom:8px}
+ .atStall .hub button,.atStall .hub span{padding-block:2px 7px}
+ .atStall #pick{padding-block:6px}
+ .atStall #form .row{margin:7px 0 4px}
+ .atStall #form .topics button{flex-direction:row;gap:3px;padding:8px 0;min-height:41px}
+ .atStall #form .topics svg{width:17px;height:17px}
+ .atStall #form .primary{margin-top:13px;height:46px}
+ .atStall #form .date select,.atStall #form .time select{height:40px}
+ .atStall #form .topics{gap:5px}
+}
+@media(max-width:560px) and (max-height:739px){
+ .atStall:not(.readMode){--world:min(100vw,max(212px,calc(133svh - 651px)));--cap:43px;--signH:calc(var(--world)*.75 + var(--cap) + 65px)}
+ .atStall .host{min-height:48px;padding-block:14px 7px}
+ .atStall .prop span{font-size:13px;padding:4px 6px}
+ .atStall #form #pick small{display:none}
+ .atStall #form .hub{margin-bottom:4px}
+ .atStall #form #pick{padding-block:3px}
+ .atStall #form{padding-top:11px}
+ .atStall #pick .compass{height:26px;width:26px}
+ .atStall #form .row{margin:4px 0 2px}
+ .atStall #form .primary{margin-top:9px;height:42px}
+ .atStall #form .date select,.atStall #form .time select{height:36px}
+}
+@media(max-width:374px){
+ .atStall #form .topics svg{display:none}
+}

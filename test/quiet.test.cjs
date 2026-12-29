@@ -11,7 +11,9 @@ test('只题诗在十门、五题、两种篇幅保留正诗、赠联和行运�
    ...(m.id==='joint'?{quest:at}:{}),occasion:{topic,caseId:0,bound:3}};
   const chart=A.calculate(v).charts[0],now=V.compose(chart,v,topic),old=V.read(chart,v,topic);
   assert.equal(now.talk,undefined);
-  assert.equal(now.poem,old.poem);
+  assert.equal(now.poem,V.compose(chart,v,topic).poem);
+  assert.equal(now.dir,old.dir);
+  assert.equal(now.theme,old.theme);
   assert.equal(now.occasion.detail.verse,old.occasion.detail.verse);
   assert.deepEqual(now.period?.readings?.map(x=>x.verse),old.period?.readings?.map(x=>x.verse));
   assert.equal(now.lines.length,size);
@@ -38,6 +40,7 @@ test('十门和会判切换长短笺保留方向、题名和起首，单门原�
    assert.equal(short.dir,long.dir);
    assert.equal(short.title,long.title);
    assert.deepEqual(short.lines.slice(0,2).map(x=>x.line),long.lines.slice(0,2).map(x=>x.line));
+   assert.deepEqual(short.lines.slice(-2).map(x=>x.line),long.lines.slice(-2).map(x=>x.line));
    assert.equal(short.lines.length,4);
    assert.equal(long.lines.length,8);
    if(!v.quest)assert.equal(A.read(chart,topic).lines.length,4);
