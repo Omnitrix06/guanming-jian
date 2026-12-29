@@ -949,11 +949,35 @@ dialog::backdrop{background:#142c2780;backdrop-filter:blur(6px)}
 .followClock input{width:17px;height:17px;accent-color:var(--jade)}
 #vIndependent:not([hidden]){margin-bottom:16px}
 .calendarCodes{padding:12px;background:#f5eddc;color:#634122}
-.groupWhy{margin:0 0 16px;color:#335d50}
-.groupWhy summary{display:list-item;font-size:.95rem;cursor:pointer}
-.notes .readThread{margin:0 0 19px;border-left:3px solid #b48a47;padding:3px 0 3px 12px;font-size:.93rem}
-.readThread a{color:var(--jade);font-weight:700}
-.notes article .lineClue{display:block;margin-top:5px;color:#52665b;font:400 .83rem/1.65 var(--sans)}
+.notes .overall{background:#f6eddb;border-left:3px solid #aa713c;border-radius:1px;font:600 1.08rem/1.85 var(--song);color:#3b392d;margin-bottom:12px;text-align:left}
+.notes .overall b{font-weight:700;color:#8e3a26}
+.saying{scroll-margin-top:72px;outline:0}
+.saying dl,.saying dd{margin:0}
+.saying dl{padding:3px 0 18px;display:grid;gap:10px}
+.saying dl>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:12px}
+.saying dt{font:700 1.03rem var(--song);letter-spacing:.08em;color:#276254;white-space:nowrap}
+.saying dl>div:nth-child(2) dt{color:#93432d}
+.saying dd{color:#313f39;font:400 1rem/1.78 var(--sans)}
+.notes .saying .crossNote{color:#744531;margin:0 0 10px;font-size:.95rem}
+.byLine{display:flex;align-items:center;gap:14px;padding:3px 0 15px}
+.byLine:after{content:'';flex:1;height:1px;background:#d2c2a6}
+.byLine strong{font:700 1.1rem var(--song);letter-spacing:.12em;color:#6b5434}
+.byLine .periodLink{order:1;color:#24594c;font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
+.notes .afterword{margin:0 0 19px;padding:12px 15px;background:#f0f3e9;border:1px solid #bcceb9;border-radius:3px}
+.notes .afterword .limits{padding:0}
+.notes .afterword .giftSource{padding:0}
+.notes .afterword .couplet{font-size:1.17rem;letter-spacing:.04em;line-height:1.6;margin:10px 0 4px}
+.notes article h3{justify-content:start;gap:12px;font:700 1.12rem/1.55 var(--song);color:#193f35}
+.notes article h3 span{order:-1;border:1px solid #caab8d;border-radius:2px;font:500 .79rem/1.2 var(--song);padding:3px 6px;background:transparent}
+.notes article p{margin-top:5px;line-height:1.8;text-align:left}
+@media(max-width:520px){
+ .notes .overall{padding:10px 12px;font-size:1.03rem}
+ .saying dl>div{gap:8px}
+ .saying dd{font-size:.96rem}
+ .notes article h3{gap:8px;font-size:1.04rem}
+ .notes .afterword{padding:10px}
+ .notes .afterword .couplet{font-size:1.04rem}
+}
 .periodRead,.periodHeader{scroll-margin-top:92px}
 .periodRead{padding:10px 0}
 .periodRead h3{font:700 1.18rem var(--song)}
@@ -1712,7 +1736,7 @@ window.MingStall={init};
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=10';
+     tag.src=name+'.js?v=11';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -2088,7 +2112,7 @@ window.MingStall={init};
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+(s.clue?'<small class="lineClue">取意　'+s.clue+'</small>':'')+'</article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+'</article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
@@ -2222,9 +2246,12 @@ window.MingStall={init};
    lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V10');
    return lines;
  }
+ function total(r){
+   return '总批　'+(r.talk?V.label[r.dir]+'　':'')+r.overall;
+ }
  function textCard(){
    const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text+(s.clue?'\n取意　'+s.clue:'')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
  async function copy(){
    const text=textCard();
@@ -2252,7 +2279,7 @@ window.MingStall={init};
      }
      if(text)lines.push(text);return lines;
    }
-   const paragraphs=r.lines.map(s=>wrap(s.text)),lead=wrap('总批　'+r.overall);
+   const paragraphs=r.lines.map(s=>wrap(s.text)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
    const later=window.MingInquiry.body(r).map(s=>wrap(s));
    const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
@@ -2305,7 +2332,8 @@ window.MingStall={init};
    if(value)v.occasion=value;else delete v.occasion;
    if(state.returnTo)state.returnTo.v.occasion=value;
    render();
-   const target=$('afterword');target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+   const target=value?reading.querySelector('.saying'):$('afterword');
+   target.focus({preventScroll:true});target.scrollIntoView({block:value?'start':'center'});
  }
  const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),

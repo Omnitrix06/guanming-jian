@@ -8,6 +8,7 @@ const G=node?require('./engine.js'):root.GuanMing,A=node?require('./arts.js'):ro
 const Ink=node?require('./ink.js'):root.MingInk,yi=node?require('./yi-notes.js'):root.YiNotes;
 const C=node?require('./catalog.js'):root.MingCatalog;
 const I=node?require('./insights.js'):root.MingInsights;
+const Story=node?require('./story.js'):root.MingStory;
 const O=node?require('./occasion.js'):root.MingOccasion;
 const {Solar,LunarUtil:L}=node?require('./assets/lunar.js'):root;
 const elements='木火土金水',el=b=>L.WU_XING_GAN[b]||L.WU_XING_ZHI[b],step=(x,n)=>elements[(elements.indexOf(x)+n+5)%5];
@@ -224,25 +225,16 @@ function read(c,v,topic='综合',side=0){
  const main=joint?joint.ask.a:judge(c,topic,raw);
  const dir=joint?joint.dir:main.dir,theme=joint?joint.theme:main.theme;
  const basis=joint?'生辰取“'+joint.birth.dir+'”，问事取“'+joint.ask.dir+'”，合看取“'+dir+'”。'+joint.note:main.basis;
- const condition=joint?joint.ask.text+joint.note:main.limit;
  const period=(!c.art||c.art==='zi')?I.finishPeriod(addPeriod(v,c,side),c,topic):null;
- const move=dir==='待'?'生时未定，下面只列各时段共同可见的线索。':modes[dir],action=dir==='待'?[]:counsel(topic,dir);
+ const move=dir==='待'?'生时未定，下面只列各时段共同可见的线索。':modes[dir];
  const overview=basis+(joint?'':move);
  // 校订“强弱待辨”的措辞时，已存完整四柱的选句顺序保持不变。
  const seed=[main.id,main.brief,topic,dir,theme,main.basis.replace('强弱待辨','强弱参见'),joint?joint.rows.map(r=>r.brief).join('／'):''].join('·');
- const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,voice:joint?joint.birth.a.basis:main.basis,condition,move,action,source:main.id,turn:joint?main.basis:main.rule[1]});
+ const poetry=dir==='待'?I.unplaced(theme,topic,main.basis,v.size,c,period.p.options):Ink.compose({theme,dir,topic,seed,size:v.size||4,source:main.id});
  const result={...raw,...poetry,brief:joint?'生辰 · '+joint.birth.dir+'　问事 · '+joint.ask.dir+'　合看 · '+dir:raw.brief,overall:overview,raw,main,dir,theme,joint,period};
  result.occasion=O.interpret(result,c,v);
- const detail=result.occasion.detail;
- if(detail)result.lines=result.lines.map(line=>line.slot<6?line:{
-   ...line,tag:'自述 · '+detail.labels[0],text:detail.closing[line.slot-6]
- });
- if(dir!=='待')result.lines=result.lines.map(line=>line.slot<6?line:{...line,text:Ink.explainLine(line.line,topic)+line.text});
- const root=joint?joint.birth.a:main;
- const reason=dir==='待'?'逐时试排 · 方向未定':joint?'两组合看 · '+dir:main.rule[0]+' · '+dir;
- const ref=[root.name+' · '+theme+'象',reason,main.name+' · '+main.rule[0],reason,theme+'象 · 细察',reason];
- const last=detail?detail.labels.join(' · ')+' · '+detail.applied:topic+' · '+dir;
- result.lines=result.lines.map(line=>({...line,clue:ref[line.slot]||last}));
+ Object.assign(result,Story.interpret(result,c));
+ if(result.occasion.detail)result.occasion.detail.closing=result.lines.slice(-2).map(s=>s.text);
  return result;
 }
 const api={read,all,judge,compare,natal,addPeriod,rules,refs,label,counsel};

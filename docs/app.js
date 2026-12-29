@@ -81,7 +81,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=10';
+     tag.src=name+'.js?v=11';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -457,7 +457,7 @@
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+(s.clue?'<small class="lineClue">取意　'+s.clue+'</small>':'')+'</article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+'</article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
@@ -591,9 +591,12 @@
    lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V10');
    return lines;
  }
+ function total(r){
+   return '总批　'+(r.talk?V.label[r.dir]+'　':'')+r.overall;
+ }
  function textCard(){
    const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'','总批　'+r.overall,'','判词解读',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text+(s.clue?'\n取意　'+s.clue:'')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
  async function copy(){
    const text=textCard();
@@ -621,7 +624,7 @@
      }
      if(text)lines.push(text);return lines;
    }
-   const paragraphs=r.lines.map(s=>wrap(s.text)),lead=wrap('总批　'+r.overall);
+   const paragraphs=r.lines.map(s=>wrap(s.text)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
    const later=window.MingInquiry.body(r).map(s=>wrap(s));
    const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
@@ -674,7 +677,8 @@
    if(value)v.occasion=value;else delete v.occasion;
    if(state.returnTo)state.returnTo.v.occasion=value;
    render();
-   const target=$('afterword');target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+   const target=value?reading.querySelector('.saying'):$('afterword');
+   target.focus({preventScroll:true});target.scrollIntoView({block:value?'start':'center'});
  }
  const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),

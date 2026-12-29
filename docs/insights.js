@@ -59,17 +59,29 @@ const smallSteps={
  偏印:['再翻邻卷辨同异','另找一个例子核对当前的疑问'],
  正印:['旧卷新添一页笺','把这一回用得上的资料单列一页']
 };
-const aim={综合:'眼下的安排',事业:'手上的工作',姻缘:'双方的相处',财运:'日常用度',学业:'学习计划'};
+const aim={综合:'论眼前的事',事业:'说到前程',姻缘:'说到两个人的情分',财运:'说到家常用度',学业:'说到读书做学问'};
+const images={
+ 比肩:['并辔是两匹马挨着走，缰绳仍各在手里。','这一程，同行的人分得清各自的路，反倒能相伴得久。'],
+ 劫财:['同坐一条船，若人人都抢着掌舵，船就只好打转。','人情可以长久，谁能替谁作主，却得早些讲明。'],
+ 食神:['这盏茶贵在火候，水一滚就倒，茶香还出不来。','日复一日的细功夫，最初不起眼，往后才尝得出滋味。'],
+ 伤官:['旧曲还是旧曲，换了指法，听的人就能听出新意。','一句话让人听懂容易，叫人肯听进去，倒须慢慢练。'],
+ 偏财:['桥两头的行商各有见闻，问过两边才晓得路上的花费。','来往的机会再多，也得留意自己肯拿什么去换。'],
+ 正财:['粮仓里点得清的那几袋，才够一家人安排日子。','这一程要算长账。常年接得上的，才禁得住细水长流。'],
+ 七杀:['急雨来时先系舟，手上许多事也有个缓急之分。','一遇忙乱，先保全那件丢了最难补的事。'],
+ 正官:['上了台阶还得过门槛，门里的规矩值得早些打听。','规矩弄清了，知道哪一步由自己作主，脚下反而从容。'],
+ 偏印:['旁开一卷，是让另一份见闻来印证手里的这一份。','久走一条路，最容易把惯例当成了唯一的走法。'],
+ 正印:['案上那卷旧书，是前人留给后来者的一段路。','多年积下的手记和经验，回头翻看，常能替人省些弯路。']
+};
 function periodReading(row,c,topic){
  const god=G.relation(c.dm,row.code[0]).god,[annualLine,point,annualAction]=voices[god];
  const [line,action]=row.title==='流月'?smallSteps[god]:[annualLine,annualAction];
- const time={大运:'长线',流年:'这一年',流月:'这个节月'}[row.title];
+ const scene=row.title==='流月'?'这一个月，且把“'+line+'”落在一件小事上。':images[god][row.title==='大运'?1:0];
  const image=dayImages[G.branches.indexOf(row.code[1])];
  const scope=row.title==='大运'?'十载看'+{分工:'同舟',边界:'分寸',熟练:'积功',表达:'新声',取舍:'去留',收支:'盈虚',压力:'缓急',规则:'绳墨',旁证:'异同',积累:'耕耘'}[point]:image;
  const flag=G.links([c.pillars[2].z,row.code[1]])[0];
  const caution=flag?.type==='相冲'?'与日支相冲，留一步调整的余地。':flag?.type==='六合'?'与日支六合，可留意协作的条件。':'';
  return {...row,god,point,verse:row.code+scope+'，'+line+'。',
-   reading:time+'从'+god+'取“'+point+'”意。就'+aim[topic]+'，'+action+'。'+caution};
+   reading:scene+aim[topic]+'，'+action+'。'+caution+'（取象于'+god+'）'};
 }
 function finishPeriod(t,c,topic){
  if(!t?.annual||t.calendarOnly)return t;

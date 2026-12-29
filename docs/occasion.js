@@ -112,9 +112,7 @@ const lens={
  偏印:['旁证','再找一例做法不同的经历对照','看看换了条件后还有哪一点成立。'],
  正印:['积累','先把已有的材料按用途归拢','挑一份最能说明情况的记录留作凭据。']
 };
-const moves={
- 进:'先从可以马上做的一步入手。',守:'先看手头已有的条件。',缓:'先核实还拿不准的地方。',变:'试着换个角度比较。',待:'把已有事实与待确认的条件分开。'
-};
+
 function describe(r,c){
  const id=r.main.id,orig=r.joint?r.joint.originals.find((_,i)=>r.joint.rows[i].id===id):r.raw;
  if(id==='zi')return c.pillars.length===3?'生时未详。时柱可能补入新的根或透干，强弱仅作三柱初读。':'格局看月令，扶抑看根气与生助。二者各有所问，不能从日干推出家境或性格。';
@@ -156,16 +154,13 @@ function interpret(r,c,v){
  const use=gods.length===1?lens[gods[0]]:null;
  const lensName=n?.options?'各段共同的'+gods[0]:j?'生辰四柱的'+gods[0]:gods[0];
  const varying=gods.length>1;
- const compare=varying?gods.map(g=>'“'+lens[g][0]+'”').join('、'):'';
- const different=varying?'不同时段的月令线索有'+gods.join('、')+'，可分别从'+compare+'考虑。':'';
  const suggestion=applied==='待'?pair[0]:scene[2+i];
  const hint=use?'从'+lensName+'借“'+use[0]+'”意，'+use[1]+'。':
    varying?'时柱未定，可分别想想'+gods.map(g=>lens[g][1]).join('，或')+'。':'';
  const advice=suggestion+hint+bound[2];
- const clue=use?(j?'四柱参看'+n.name:n.options?lensName:n.name)+'，这里读作“'+use[0]+'”。':different||assessment?.reason||j?.note||r.main.basis;
- const next=use?use[2]:varying?'先核实与'+compare+'有关的现实条件。':moves[applied];
- const closing=[clue+(applied==='待'?moves.待:pair[0]),next+pair[1]];
- return {...base,detail:{code,labels,verse,origin,bridge,advice,kin,applied,closing}};
+ const practical=suggestion;
+ return {...base,detail:{code,labels,verse,origin,bridge,advice,kin,applied,practical}};
+
 }
 function citations(r){
  const o=r.occasion;

@@ -21,20 +21,27 @@ function ask(r,dialog,done){
    if(pick)done(pick.code);
  };
 }
+function weigh(r){
+ if(!r.talk)return [];
+ const t=r.talk;
+ return [['利在',t.gain],['当心',t.caution],['转机',t.turn]];
+}
 function panel(r){
  const o=r.occasion;if(!o)return '';
- const d=o.detail;
- const open='<div class="afterword" id="afterword" tabindex="-1">';
- const before=d?'<div class="askBar"><strong>因事赠言</strong>'+btn('askDetail','改近况')+btn('forgetDetail','清除')+'</div>'+
- '<p class="selfReport">你说的近况　'+label(d)+'</p><p class="couplet">'+d.verse+'</p>'+
- '<p>'+d.bridge+d.advice+'</p><details class="giftSource"><summary>赠言怎样取象？</summary><p>'+d.origin+'</p></details>'+(d.kin?'<p class="kin">'+d.kin+'</p>':''):
+ const d=o.detail,t=r.talk,j=r.joint;
+ const clauses=weigh(r).map(([key,line])=>'<div><dt>'+key+'</dt><dd>'+line+'</dd></div>').join('');
+ const saying='<div class="saying" tabindex="-1">'+(t.note?'<p class="crossNote">'+t.note+'</p>':'')+'<dl>'+clauses+'</dl></div>';
+ const change=d?'<div class="askBar"><strong>因事赠言</strong>'+btn('askDetail','改近况')+btn('forgetDetail','清除')+'</div>'+
+ '<p class="selfReport">你说的近况　'+label(d)+'</p><p class="couplet">'+d.verse+'</p><p>'+t.gift+'</p>'+
+ (d.kin?'<p class="kin">'+d.kin+'</p>':'')+
+ '<details class="giftSource"><summary>赠言怎样取象？</summary><p>'+d.origin+'</p><p>'+d.bridge+d.advice+'</p></details>':
  '<div class="askBar"><strong>同盘也有不同际遇</strong><button type="button" data-action="askDetail" aria-haspopup="dialog">补充近况，细解此笺</button></div>';
- const time=r.period?.readings?'<p class="readThread"><a href="#periodRead">行运判词 ↓</a>　'+r.period.thread+'</p>':'';
- const j=r.joint;
- const decision=j?'<details class="groupWhy"><summary>主参、互参、旁参怎样影响总批？</summary><p>生辰组　'+j.birth.why+'</p><p>问事组　'+j.ask.why+'</p><p>两组有缓先缓，再看变、守，两边都进才取进。这是本站的合看约定。</p></details>':'';
- return decision+time+open+before+'<details class="limits"><summary>这张盘能看出什么？</summary><p>'+o.notice+'</p>'+
- '<p>正诗依盘面与所问拟写。处境由你提供，赠言是道长的今解。</p>'+
- btn('seeBasis','查本笺所据典籍 ↗')+'</details></div>';
+ const source='<details class="limits"><summary>道长为何这样解？</summary><p>'+t.method+'</p>'+
+ (j?'<p>生辰组　'+j.birth.why+'</p><p>问事组　'+j.ask.why+'</p>':'')+
+ '<p>'+o.notice+'</p><p class="fine">诗与白话为本站拟作。这里的转机指可以留意的迹象，不能据此断定结果或日期。</p>'+btn('seeBasis','查本笺所据典籍 ↗')+'</details>';
+ const time=r.period?.readings?'<a class="periodLink" href="#periodRead">另看行运 ↓</a>':'';
+ return saying+'<div class="afterword" id="afterword" tabindex="-1">'+change+source+'</div>'+
+ '<div class="byLine"><strong>逐句细解</strong>'+time+'</div>';
 }
 function basis(r){
  const o=r.occasion;
@@ -46,19 +53,22 @@ function basis(r){
  entry.links.slice(0,2).map(([title,url])=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+title+' ↗</a>').join('　')+'</div>';
  }).join('')+'</section>';
 }
-function body(r){
+function body(r,withDate=false){
  const d=r.occasion?.detail;
  const t=r.period,more=[];
  if(t?.p.options)more.push('逐时试排　'+t.p.options.summary+t.p.options.common);
- if(t?.calendarOnly)more.push('历法对照　'+t.date+'　年柱'+t.annual.code+'　月柱'+t.monthly.code+'。'+t.info);
- if(t?.readings)more.push('行运判词　'+t.date+(t.turn?' · '+t.turn.name+(t.selected?'交后':'交前'):''),...t.readings.map(x=>x.title+'　'+x.verse+x.reading));
- return [...(d?['你说的近况　'+label(d),'因事赠言　'+d.verse,d.bridge+d.advice,...(d.kin?[d.kin]:[])]:[]),...more];
+ if(t?.calendarOnly)more.push('历法对照　'+(withDate?t.date:'')+'　年柱'+t.annual.code+'　月柱'+t.monthly.code+'。'+t.info);
+ if(t?.readings)more.push('行运判词　'+(withDate?t.date:'')+(t.turn?' · '+t.turn.name+(t.selected?'交后':'交前'):''),...t.readings.map(x=>x.title+'　'+x.verse+x.reading));
+ return [...(d?['你说的近况　'+label(d),'因事赠言　'+d.verse,r.talk.gift,...(d.kin?[d.kin]:[])]:[]),...more];
 }
 function text(r){
  if(!r.occasion)return [];
- return ['','本笺取象',r.occasion.notice,...body(r),...(r.occasion.detail?[r.occasion.detail.origin]:[]),'','本笺用书与取舍',...O.citations(r).map(k=>{
+ return ['',...body(r,true),'','本笺取象',r.talk.method,r.occasion.notice,...(r.occasion.detail?[r.occasion.detail.origin,r.occasion.detail.bridge+r.occasion.detail.advice]:[]),'','本笺用书与取舍',...O.citations(r).map(k=>{
    const b=E.book(k);return '《'+C.byId[k].title+'》'+b.role+'　'+b.decision+' '+b.links[0][1];
  })];
 }
-window.MingInquiry={ask,panel,basis,body,text,label};
+function keyPoints(r){
+ return [...(r.talk?.note?[r.talk.note]:[]),...weigh(r).map(([key,line])=>key+'　'+line)];
+}
+window.MingInquiry={ask,panel,basis,body,text,label,keyPoints};
 })();

@@ -3,11 +3,35 @@
 .followClock input{width:17px;height:17px;accent-color:var(--jade)}
 #vIndependent:not([hidden]){margin-bottom:16px}
 .calendarCodes{padding:12px;background:#f5eddc;color:#634122}
-.groupWhy{margin:0 0 16px;color:#335d50}
-.groupWhy summary{display:list-item;font-size:.95rem;cursor:pointer}
-.notes .readThread{margin:0 0 19px;border-left:3px solid #b48a47;padding:3px 0 3px 12px;font-size:.93rem}
-.readThread a{color:var(--jade);font-weight:700}
-.notes article .lineClue{display:block;margin-top:5px;color:#52665b;font:400 .83rem/1.65 var(--sans)}
+.notes .overall{background:#f6eddb;border-left:3px solid #aa713c;border-radius:1px;font:600 1.08rem/1.85 var(--song);color:#3b392d;margin-bottom:12px;text-align:left}
+.notes .overall b{font-weight:700;color:#8e3a26}
+.saying{scroll-margin-top:72px;outline:0}
+.saying dl,.saying dd{margin:0}
+.saying dl{padding:3px 0 18px;display:grid;gap:10px}
+.saying dl>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:12px}
+.saying dt{font:700 1.03rem var(--song);letter-spacing:.08em;color:#276254;white-space:nowrap}
+.saying dl>div:nth-child(2) dt{color:#93432d}
+.saying dd{color:#313f39;font:400 1rem/1.78 var(--sans)}
+.notes .saying .crossNote{color:#744531;margin:0 0 10px;font-size:.95rem}
+.byLine{display:flex;align-items:center;gap:14px;padding:3px 0 15px}
+.byLine:after{content:'';flex:1;height:1px;background:#d2c2a6}
+.byLine strong{font:700 1.1rem var(--song);letter-spacing:.12em;color:#6b5434}
+.byLine .periodLink{order:1;color:#24594c;font-size:.91rem;text-decoration:underline;text-underline-offset:4px}
+.notes .afterword{margin:0 0 19px;padding:12px 15px;background:#f0f3e9;border:1px solid #bcceb9;border-radius:3px}
+.notes .afterword .limits{padding:0}
+.notes .afterword .giftSource{padding:0}
+.notes .afterword .couplet{font-size:1.17rem;letter-spacing:.04em;line-height:1.6;margin:10px 0 4px}
+.notes article h3{justify-content:start;gap:12px;font:700 1.12rem/1.55 var(--song);color:#193f35}
+.notes article h3 span{order:-1;border:1px solid #caab8d;border-radius:2px;font:500 .79rem/1.2 var(--song);padding:3px 6px;background:transparent}
+.notes article p{margin-top:5px;line-height:1.8;text-align:left}
+@media(max-width:520px){
+ .notes .overall{padding:10px 12px;font-size:1.03rem}
+ .saying dl>div{gap:8px}
+ .saying dd{font-size:.96rem}
+ .notes article h3{gap:8px;font-size:1.04rem}
+ .notes .afterword{padding:10px}
+ .notes .afterword .couplet{font-size:1.04rem}
+}
 .periodRead,.periodHeader{scroll-margin-top:92px}
 .periodRead{padding:10px 0}
 .periodRead h3{font:700 1.18rem var(--song)}
