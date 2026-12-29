@@ -81,7 +81,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=11';
+     tag.src=name+'.js?v=12';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -457,7 +457,7 @@
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}
     </section><section class="paper notes"><h2>判词解读</h2><div class="topics" role="group" aria-label="切换所问之事">${topics(true)}</div>
     <p class="overall" data-dir="${r.dir||''}"><b>${r.dir?V.label[r.dir]:'总批'}</b>${r.overall}</p>
-    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3><p>'+s.text+'</p>'+'</article>').join('')}</section></div>
+    ${window.MingInquiry.panel(r)}${r.lines.map(s=>'<article><h3>'+s.line+'<span>'+s.tag+'</span></h3>'+(s.gloss?'<div class="verseLiteral"><b>白话</b>'+s.gloss+'</div>':'')+'<p>'+(s.gloss?'<b>解意</b>':'')+s.text+(s.example||'')+'</p></article>').join('')}</section></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
    if(document.body.classList.contains('atStall')){
      const title=reading.querySelector('.notes h2');
@@ -492,7 +492,7 @@
    guide.className='guide';
    guide.setAttribute('role','navigation');
    guide.setAttribute('aria-label','命笺目录');
-   const sections=[['.resultGrid','判词','判词解读'],['.notes','解读'],['#meeting','对读','十门对读'],['.cycles','行运','四柱行运'],['.reviewNote','取法','判词取法'],['details.paper:not(.cycles,.reviewNote,.cross)','排盘','排盘依据'],['.cross','典籍','典籍对读']];
+   const sections=[['.resultGrid','判词','判词解读'],['.notes','解读'],['.byLine','逐句','逐句解诗'],['#meeting','对读','十门对读'],['.cycles','行运','四柱行运'],['.reviewNote','取法','判词取法'],['details.paper:not(.cycles,.reviewNote,.cross)','排盘','排盘依据'],['.cross','典籍','典籍对读']];
    guideItems=[];
    for(const [query,label,full] of sections){
      const target=reading.querySelector(query);
@@ -594,9 +594,12 @@
  function total(r){
    return '总批　'+(r.talk?V.label[r.dir]+'　':'')+r.overall;
  }
+ function verseNotes(s){
+   return s.gloss?['白话　'+s.gloss,'解意　'+s.text+s.example]:[s.text];
+ }
  function textCard(){
    const c=chart(),r=lineData();
-   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+s.text),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
+   return ['观命笺 · '+loadingName(state.result.input)+' · '+r.title+'｜'+meta()+'判词',...copyInputs(r,c),'',r.brief||c.codes,'',r.poem,'',total(r),...window.MingInquiry.keyPoints(r),'','逐句细解',...r.lines.map(s=>s.line+'（'+s.tag+'）\n'+verseNotes(s).join('\n')),...window.MingInquiry.text(r),...S.extraText(r),...(r.tables?['','排盘与取法',...r.tables.flatMap(t=>[t.title,t.head.join('　'),...t.rows.map(a=>a.join('　'))]),r.note]:[]),'','系统拟作，仅供传统文化赏读。'].join('\n');
  }
  async function copy(){
    const text=textCard();
@@ -624,7 +627,7 @@
      }
      if(text)lines.push(text);return lines;
    }
-   const paragraphs=r.lines.map(s=>wrap(s.text)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
+   const paragraphs=r.lines.map(s=>verseNotes(s).flatMap(wrap)),lead=[total(r),...window.MingInquiry.keyPoints(r)].flatMap(wrap);
    const later=window.MingInquiry.body(r).map(s=>wrap(s));
    const tail=later.length?88+later.flat().length*49:0;
    const extra=(r.lines.length-4)*72;
@@ -794,6 +797,14 @@
  setup('zi',{year:2000,month:1,day:1,lunar:false,hour:12,minute:0});entered=false;
  showHome();
  const openIndex=async()=>{
+   const example=location.hash;
+   if((example==='#job-verses'||example==='#shop-verses')&&!drawer.open&&await demand('chart',['zi'])){
+     if(location.hash!==example)return;
+     openSample('zi','事业',{topic:'事业',caseId:example==='#job-verses'?0:3,bound:3});
+     const start=reading.querySelector('.byLine');
+     start.focus({preventScroll:true});
+     start.scrollIntoView({block:'start'});
+   }
    if(location.hash==='#example'&&!drawer.open&&await demand('chart',['zi'])){
      openSample('zi','事业');
      actions.askDetail();

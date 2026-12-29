@@ -13,7 +13,7 @@ const config='window.MingStart='+JSON.stringify({topics,branches,methods})+';';
 const license=['lunar-LICENSE.txt','font-OFL.txt','pixel-OFL.txt','astronomy-LICENSE.txt','liuren-LICENSE.txt'].map(n=>read('assets/'+n)).join('\n\n');
 write('license.js','window.MingLicense = '+JSON.stringify(license)+';');
 write('library.js',join(['catalog.js','evidence.js','shelf.js']));
-write('kernel.js',join(['assets/lunar.js','verses.js','engine.js','gloss.js','arts.js','ink.js','yi-notes.js','insights.js','focus.js','occasion.js','story.js','review.js','inquiry.js','studio.js']));
+write('kernel.js',join(['assets/lunar.js','verses.js','engine.js','gloss.js','arts.js','ink.js','yi-notes.js','insights.js','focus.js','occasion.js','reading.js','story.js','review.js','inquiry.js','studio.js']));
 function page(offline){
  const scripts=offline?['library.js','assets/astronomy.js','assets/liuren.js','kernel.js','license.js']:[];
  const styles=f=>read(f).replace(/(assets\/[\w-]+\.woff2)(?:\?v=\d+)?/g,(src,font)=>

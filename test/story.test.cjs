@@ -17,8 +17,13 @@ test('五种景物与五题的逐句说解覆盖词谱，点出的字确在原�
     assert(!/undefined|NaN|月令先看|支遇冲|本气线索|日主，/.test(item.text));
     if(item.slot>=6)assert(item.text.includes(item.line.slice(-3)));
     const key=[item.slot<6?theme:topic,item.slot,item.line.slice(-3)].join('/');
-    if(explanations.has(key))assert.equal(explanations.get(key),item.text);
-    else explanations.set(key,item.text);
+    assert(item.gloss.length>7&&!/undefined|NaN|[~@]/.test(item.gloss));
+    if(!explanations.has(key))explanations.set(key,new Map());
+    const previous=item.slot===1?lines[0].line:'';
+    const context=previous+'|'+topic;
+    const senses=explanations.get(key);
+    if(senses.has(context))assert.equal(senses.get(context),item.text);
+    else senses.set(context,item.text);
     seen.add(item.line);
    }
   }

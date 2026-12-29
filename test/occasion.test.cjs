@@ -19,7 +19,7 @@ test('六十种书逐条列明取舍，参照书目有传本链接',()=>{
  assert(E.book('san').links.some(a=>a[1].includes('卷06')));
  assert(E.book('meihua').links.some(a=>a[1].includes('遺論')));
 });
-test('十门 × 五题 × 两种篇幅，四个来意逐个复算，同盘同诗，末两条因事而解',()=>{
+test('十门 × 五题 × 两种篇幅，四个来意逐个复算，同盘同诗，字面不变，举例与收句因事而解',()=>{
  for(const m of A.methods)for(const topic of G.topics)for(const size of [4,8]){
   const data={...v,...(m.ask?at:{}),art:m.id,size};
   const a=read(data,topic),effects=new Set();
@@ -29,7 +29,9 @@ test('十门 × 五题 × 两种篇幅，四个来意逐个复算，同盘同诗
    const b=read(data,topic,opt);
    assert.deepEqual(b,read(data,topic,structuredClone(opt)));
    for(const k of ['poem','title','main','dir','overall','period','raw'])assert.deepEqual(b[k],a[k]);
-   assert.deepEqual(a.lines.slice(0,-2),b.lines.slice(0,-2));
+   // 解意可随来意变化，逐句白话、句位和原文必须全部一致。
+   const baseLines=r=>r.lines.map(({gloss,line,tag,slot})=>({gloss,line,tag,slot}));
+   assert.deepEqual(baseLines(a),baseLines(b));
    assert.notEqual(b.lines.at(-1).text,a.lines.at(-1).text);
    assert.equal(b.lines.at(-1).slot,7);
    for(const book of O.citations(b))assert(E.book(book).decision);
