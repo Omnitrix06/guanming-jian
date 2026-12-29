@@ -1,9 +1,9 @@
-@font-face{font-family:Inscription;src:url("assets/inscription.woff2?v=15") format("woff2");font-display:swap}
-@font-face{font-family:TitleInk0;src:url("assets/title0.woff2?v=15") format("woff2");font-display:swap}
-@font-face{font-family:TitleInk1;src:url("assets/title1.woff2?v=15") format("woff2");font-display:swap}
-@font-face{font-family:TitleInk2;src:url("assets/title2.woff2?v=15") format("woff2");font-display:swap}
-@font-face{font-family:TitleInk3;src:url("assets/title3.woff2?v=15") format("woff2");font-display:swap}
-@font-face{font-family:TitleInk4;src:url("assets/title4.woff2?v=15") format("woff2");font-display:swap}
+@font-face{font-family:Inscription;src:url("assets/inscription.woff2") format("woff2");font-display:swap}
+@font-face{font-family:TitleInk0;src:url("assets/title0.woff2") format("woff2");font-display:swap}
+@font-face{font-family:TitleInk1;src:url("assets/title1.woff2") format("woff2");font-display:swap}
+@font-face{font-family:TitleInk2;src:url("assets/title2.woff2") format("woff2");font-display:swap}
+@font-face{font-family:TitleInk3;src:url("assets/title3.woff2") format("woff2");font-display:swap}
+@font-face{font-family:TitleInk4;src:url("assets/title4.woff2") format("woff2");font-display:swap}
 :root{--ink:#153c38;--jade:#215b52;--grey:#655c4c;--red:#a43824;--gold:#ab813f;--line:#d9c9ac;--light:#fffaf0;--song:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;--brush:"Kaiti SC","KaiTi","STKaiti","FangSong",var(--song);--inscription:Inscription,var(--brush);--sans:"Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}
 html{background:#f7ead6}

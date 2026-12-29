@@ -17,7 +17,7 @@ test('预览图和存图原件分离，精简库不会带入整套旧历法',()=
  const html=read('index.html').toString();
  for(const name of ['songhe','qinglv']){
   const src='assets/'+name;
-  assert(html.includes('data-src="'+src+'-view.webp" data-full="'+src+'.webp"'));
+  assert(html.replace(/\?v=\d+/g,'').includes('data-src="'+src+'-view.webp" data-full="'+src+'.webp"'));
   assert(read(src+'-view.webp').length<read(src+'.webp').length/3);
  }
  assert(html.includes(read('assets/dusk-view.webp').toString('base64')));

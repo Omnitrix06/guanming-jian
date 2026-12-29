@@ -1,8 +1,14 @@
 # 观命笺 · 十门会判
 
-[进入系统](https://omnitrix06.github.io/guanming-jian/?v=16)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/?v=16#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/?v=16#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/?v=16#books)
+[进入系统](https://omnitrix06.github.io/guanming-jian/)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/#books)
 
 观命笺是一个可离线使用的中文民俗阅读工具。十门可以分别排盘，也可以就同一件事会判。判词为系统拟作，仅供赏读和自省。传统术数缺乏科学预测依据，请勿用作重要决策的依据。
+
+## 第十七版 · 固定入口
+
+收藏 [观命笺首页](https://omnitrix06.github.io/guanming-jian/) 即可。进入时会自动更新地址中的版本号，旧书签仍可直达示例、门类、会判或典籍。首次收到新版首页时，浏览器直接修正地址，不再下载一次首页。
+
+浏览器复用已缓存的首页时，网页会向本站核对一次 latest.txt。若有更新，自动进入新版本。网络异常或用户已经开始操作时，继续使用当前页面。离线单文件不联网检查版本。
 
 ## 第十六版 · 减少下载量
 
@@ -28,7 +34,7 @@
 
 ## 只题诗
 
-[看一张命笺](https://omnitrix06.github.io/guanming-jian/?v=16#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/?v=16#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/?v=16#shop-verses)
+[看一张命笺](https://omnitrix06.github.io/guanming-jian/#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/#shop-verses)
 
 山水笺上只留题名、判词和印章。四句、八句、古式四句与案头小签均不附白话。打开旧收藏也沿用这一呈现方式。行运另列诗句，排盘、时刻、十门对读与典籍收在笺下，按需展开。
 
@@ -185,14 +191,16 @@ node catalog-guide.cjs
 
 构建脚本用 acorn 分析原库依赖，保留当前页面所需的简体中文历法、星历计算和六壬课表，再用 esbuild 压缩脚本和样式。原库与许可保存在 docs/assets。scripts/check-libraries.cjs 对照原库检查 1901 至 2099 年的公农历、交节、四柱、六壬和成笺结果。替换原始 WebP 后运行 node scripts/previews.cjs，用 sharp 重新生成三张预览图，再构建页面。
 
-另有可选的浏览器回归检查。node scripts/check-v15.cjs 检查空白输入、示例隔离、旧式切换、收藏、手机首屏和动效，可在命令后传入站点地址。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/?v=16 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
+另有可选的浏览器回归检查。node scripts/check-v15.cjs 检查空白输入、示例隔离、旧式切换、收藏、手机首屏和动效，可在命令后传入站点地址。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/ 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
 
-运行 node scripts/check-traffic.cjs https://omnitrix06.github.io/guanming-jian/?v=16 可用独立会话查看首页、单门示例、会判示例和存图各阶段的累计响应体字节数，并检查切换农历、断网存图和会判加载失败后重试。结果不含请求与响应头，实际大小取决于服务器压缩方式。
+运行 node scripts/check-traffic.cjs https://omnitrix06.github.io/guanming-jian/ 可用独立会话查看首页、单门示例、会判示例和存图各阶段的累计响应体字节数，并检查切换农历、断网存图和会判加载失败后重试。结果不含请求与响应头，实际大小取决于服务器压缩方式。
 
 编辑 docs 里的 entry.html、CSS 或源脚本后，请运行 node build.cjs 更新 index.html、library.js、calendar.js、kernel.js、assets/ren.js 与 license.js。静态托管可直接使用 docs 目录。单文件从该目录嵌入使用到的图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
 
 测试包含历法库已知例、[香港天文台 2024 年 2 月历](https://www.hko.gov.hk/en/gts/astron2024/files/2024cal02.pdf)列出的立春分钟和春节日期、晚子时、闰月、时辰不详、十神、句数、关系优先级以及题目切换。测试验证程序执行与历法边界，不验证预测效果。
 
 ## 发布
+
+发布新版时，将 docs/latest.txt 中的整数递增后运行 node build.cjs。构建会把版本号写入页面，脚本、字体与图片的缓存标记按各自文件内容生成。运行 node scripts/check-upgrade.cjs https://omnitrix06.github.io/guanming-jian/ 可验证固定入口和旧书签，脚本还会在本机用浏览器缓存模拟一次换版。
 
 GitHub Pages 从 main 分支的 docs 目录提供静态页面。该目录就是可阅读的前端源代码，不需要后端，也没有远程统计脚本。内置的第三方组件与字体沿用各自的许可，详见 docs/assets。

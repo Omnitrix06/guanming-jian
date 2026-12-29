@@ -87,7 +87,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=16';
+     tag.src=base.urls[name];
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -554,6 +554,10 @@
    if(location.hash==='#methods'&&!drawer.open)methods();
    if(location.hash==='#joint'&&!drawer.open&&await demand('panels'))configure(true);
  };
- window.addEventListener('hashchange',openIndex);
- openIndex();
+ const startRoutes=()=>{
+   window.addEventListener('hashchange',openIndex);
+   openIndex();
+ };
+ if(base.ready)base.ready.then(show=>{if(show)startRoutes()});
+ else startRoutes();
 })();
