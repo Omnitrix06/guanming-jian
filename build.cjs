@@ -10,14 +10,14 @@ const script=code=>'<script>\n'+code.replace(/<\/script/gi,'<\\/script')+'\n</sc
 const methods=require(file('arts.js')).methods.map(({id,rank,name,tip,coins,ask,optional})=>({id,rank,name,tip,coins,ask,optional}));
 const {topics,branches}=require(file('engine.js'));
 const config='window.MingStart='+JSON.stringify({topics,branches,methods})+';';
-const license=['lunar-LICENSE.txt','font-OFL.txt','pixel-OFL.txt','astronomy-LICENSE.txt','liuren-LICENSE.txt'].map(n=>read('assets/'+n)).join('\n\n');
+const license=['lunar-LICENSE.txt','font-OFL.txt','astronomy-LICENSE.txt','liuren-LICENSE.txt'].map(n=>read('assets/'+n)).join('\n\n');
 write('license.js','window.MingLicense = '+JSON.stringify(license)+';');
 write('library.js',join(['catalog.js','evidence.js','shelf.js']));
 write('kernel.js',join(['assets/lunar.js','verses.js','engine.js','gloss.js','arts.js','ink.js','yi-notes.js','insights.js','focus.js','occasion.js','review.js','inquiry.js','studio.js']));
 function page(offline){
  const scripts=offline?['library.js','assets/astronomy.js','assets/liuren.js','kernel.js','license.js']:[];
  const styles=f=>read(f).replace(/(assets\/[\w-]+\.woff2)(?:\?v=\d+)?/g,(src,font)=>
-  offline||font.endsWith('mini.woff2')?data(font,'font/woff2'):src);
+  offline||font.endsWith('inscription.woff2')?data(font,'font/woff2'):src);
  return read('entry.html')
   .replace(/<link rel="stylesheet" href="([\w-]+\.css)(?:\?[^"]*)?">/g,(_,f)=>'<style>'+styles(f)+'</style>')
   .replaceAll('assets/seal.svg',data('assets/seal.svg','image/svg+xml'))

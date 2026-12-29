@@ -17,6 +17,17 @@
 .verseFoot{margin:15px auto 20px;padding:0 4px}
 .verseFoot .newControls{margin:0;padding:3px;background:#fdf6e6;border:1px solid #d8c4a0;border-radius:6px}
 .verseFoot button{font-size:.96rem}
+.formatPicker{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.verseFoot .aboutFormat{font:500 .89rem/1.5 var(--sans);min-height:36px;color:#715033;text-decoration:underline;text-decoration-color:#b38a57;text-underline-offset:4px}
+.verseFoot .aboutFormat:hover{color:var(--red)}
+#drawer:has(.formatInfo){max-width:min(92vw,510px)}
+#body .formatInfo h3{font:600 1.16rem/1.5 var(--song);color:var(--jade);margin-top:16px}
+#body .formatInfo h3:first-child{margin-top:0}
+#body .formatInfo p.fine{border-top:1px solid var(--line);margin:15px 0 0;padding-top:13px}
+@media(max-width:400px){
+ .formatPicker{gap:9px}
+ .formatPicker .newControls button{padding-inline:10px}
+}
 .giftControls{justify-content:center;color:#765133;font-size:.93rem}
 .verseFoot .play,.chartInput .play{color:#1c5b4a;font-weight:600}
 .giftControls [data-action=forgetDetail]{font-weight:400;color:#98482d}

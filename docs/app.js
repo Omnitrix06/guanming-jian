@@ -81,7 +81,7 @@
    if(requests.has(name))return requests.get(name);
    const promise=new Promise((resolve,reject)=>{
      const tag=document.createElement('script');
-     tag.src=name+'.js?v=13';
+     tag.src=name+'.js?v=14';
      tag.onload=()=>window[global]?resolve():reject(Error('missing '+global));
      tag.onerror=()=>reject(Error('load '+name));
      document.head.append(tag);
@@ -441,15 +441,16 @@
     <button type="button" data-action="copy" title="只抄诗句和题款">${icon('copy')}复制判词</button><button class="filled" type="button" data-action="image">${icon('image')}保存图片</button></div></div>
     ${split}<div class="resultGrid">
     <div class="topics verseTopics" role="group" aria-label="切换所问之事">${topics(true)}</div>
-    <section class="paper verse">
+    <section class="paper verse${v.edition===4?' inkTitle':''}">
      <img src="${picture().getAttribute('src')}" alt="">
      <div class="kicker"><b></b>${meta()}${joint?'会判':'判词'}<b></b></div>
      <h2>${r.title}<span class="seal">观命</span></h2>
      <blockquote>${r.poem}</blockquote>
      ${r.occasion?.detail?'<div class="giftVerse"><span>赠联</span><p class="couplet">'+r.occasion.detail.verse.replace('，','，<br>')+'</p></div>':''}
     </section>
-    <div class="verseFoot"><div class="newControls"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
+    <div class="verseFoot"><div class="formatPicker"><div class="newControls" role="group" aria-label="笺式"><button type="button" data-size="4" aria-pressed="${v.edition===4&&v.size===4}">四句</button><button type="button" data-size="8" aria-pressed="${v.edition===4&&v.size===8}">八句</button>
     ${joint?'<button type="button" data-action="jump">十门对读</button>':'<button type="button" data-action="classic" aria-pressed="'+(v.edition!==4)+'">原笺</button>'}</div>
+    <button type="button" class="aboutFormat" data-action="formats" aria-haspopup="dialog">笺式说明</button></div>
     ${window.MingInquiry.panel(r)}
     ${!joint&&!state.returnTo?'<button type="button" class="toJoint" data-action="joint">用这份资料做十门会判</button>':''}</div></div>
     ${S.more(v,r)}${explain(c,r.raw||r)}`;
@@ -472,7 +473,7 @@
    <h3>排盘约定</h3><p>输入北京时间，公历范围为 1901 至 2099 年。公农历切换保留同一天，农历闰月单列。以立春交节换年，十二节交节换月，零时换日。晚子时日柱按当天，时干按次日推。没有校正真太阳时或历史夏令时。交节时刻以本地历法库的计算值为准。</p>
    <p>四柱、禄命与节令可省略时辰。影响结果的节气在所选时段交接时，可切换前后两盘。紫微按农历年排本命，七政采用回归黄道。后五门以问事时间起盘或记录卦爻。各门取法详见判词下方。</p>
    <p class="fine">判词为系统拟作，古籍链接供查考。同盘同问的正诗可重现。补充近况只另题一联，不改变盘面。民俗取象缺乏科学预测依据，请勿据此作重大决定。生辰与近况仅在本机处理，点击收藏才写入当前浏览器。复制判词和存图只保留题款与诗句。「复制排盘」另含时间和适用的爻值。分享前请核对。点击外部书目需联网。</p>
-   <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，题字采用 Ma Shan Zheng。<button type="button" data-action="licenses">查看开源许可</button></p>`);
+   <p class="fine">历法采用 <a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noreferrer">lunar-javascript 1.7.9</a>，招牌与新版笺名采用 Ma Shan Zheng，诗句优先使用设备楷体。<button type="button" data-action="licenses">查看开源许可</button></p>`);
  }
  const clockKey=x=>x?[x.year,x.month,x.day,!!x.lunar,x.hour,x.minute].join('-'):'';
  function key(rec){
@@ -537,7 +538,7 @@
    if(v.yao?.length)lines.push('爻值 · 自下而上　'+v.yao.join('、'));
    if(r.period?.date)lines.push('参看　'+r.period.date+side(r.period.turn,r.period.selected)+
      '　'+(v.sex===1?'男命':v.sex===0?'女命':'不排大运'));
-   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V13');
+   lines.push('所问　'+state.topic+'　'+(v.edition===4?(v.size===8?'八句':'四句'):'原笺')+'　观命笺 V14');
    return lines;
  }
  function textCard(){
@@ -557,8 +558,10 @@
    const r=lineData(), caption=loadingName(state.result.input)+' · '+meta()+'判词';
    try{
    const bg=picture();
-   const lettering=document.body.classList.contains('atStall')?'PixVerse':'Brush';
-   await Promise.all([document.fonts.load('54px '+lettering),bg.decode()]);
+   const lettering=getComputedStyle(reading.querySelector('blockquote')).fontFamily;
+   const titleFace=getComputedStyle(reading.querySelector('.verse h2')).fontFamily;
+   await Promise.all([document.fonts.load('84px '+titleFace,r.title),
+     document.fonts.load('54px '+lettering,r.poem+(r.occasion?.detail?.verse||'')),bg.decode()]);
    const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
    const font=' "Songti SC","STSong","SimSun",serif', sans=' "Microsoft YaHei","PingFang SC",sans-serif';
    const ink='#1a3633',red='#a63b28',dim='#5d5448';
@@ -579,7 +582,7 @@
    ctx.fillStyle=fade;ctx.fillRect(0,0,1080,artHeight+2);
    ctx.strokeStyle='#b69660';ctx.lineWidth=2;ctx.strokeRect(27,27,1026,H-54);ctx.lineWidth=1;ctx.strokeRect(36,36,1008,H-72);
    draw('观命笺   ·   '+caption,540,105,'bold 32px'+font,red);
-   draw(r.title,540,220,'84px '+lettering);
+   draw(r.title,540,220,'84px '+titleFace);
    r.poem.split('\n').forEach((s,i)=>draw(s,777,315+72*i,'54px '+lettering));
    if(gift){
      const y=604+extra;
@@ -603,7 +606,17 @@
    const target=$('afterword');
    target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
  }
- const actions={askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
+ function formats(){
+   const v=state.result.input;
+   const old=resultArt().id==='zi'?'四柱原笺的四句依次看日干、时令、地支关系或日支意象，最后用十神回应所问。':'每句各取本门的一项盘面信息，按旧版的次序成诗。';
+   dialog('笺式说明','<div class="formatInfo">'+
+     '<h3>四句 · 短笺</h3><p>每句七字。前两句写景，后两句照应所问。</p>'+
+     '<h3>八句 · 长笺</h3><p>沿用短笺的起首两句，中间多写四句，末两句可能换词。两种篇幅用的是同一张盘，判断方向相同。</p>'+
+     (v.quest?'<p class="fine">十门会判只提供短笺和长笺。单看一门时也可选原笺。</p>':
+      '<h3>原笺 · 旧版四句</h3><p>“原”指本站早期的写法，诗句由本站拟作。'+old+'</p>'+
+      '<p class="fine">原笺不附赠联。切到原笺会清除本页近况，已经收藏的命笺不受影响。</p>')+'</div>');
+ }
+ const actions={formats,askDetail:()=>window.MingInquiry.ask(lineData(),dialog,applyContext),
    forgetDetail:()=>applyContext(null),
 
    copyChart:()=>copy(true),landscape,home:showHome,sample:()=>openSample(session.art,state.topic),library:()=>window.openCatalog('top'),allBooks:()=>window.openCatalog('all'),usedBooks:()=>window.openCatalog('used'),conventions,history,copy,image:imageCard,favorite,

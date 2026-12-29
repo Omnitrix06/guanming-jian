@@ -1,5 +1,5 @@
-@font-face{font-family:Brush;src:url("assets/brush.woff2?v=6") format("woff2");font-display:swap}
-:root{--ink:#153c38;--jade:#215b52;--grey:#655c4c;--red:#a43824;--gold:#ab813f;--line:#d9c9ac;--light:#fffaf0;--song:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;--brush:Brush,"STKaiti","KaiTi",var(--song);--sans:"Microsoft YaHei","PingFang SC",sans-serif}
+@font-face{font-family:Inscription;src:url("assets/inscription.woff2?v=14") format("woff2");font-display:swap}
+:root{--ink:#153c38;--jade:#215b52;--grey:#655c4c;--red:#a43824;--gold:#ab813f;--line:#d9c9ac;--light:#fffaf0;--song:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;--brush:"Kaiti SC","KaiTi","STKaiti","FangSong",var(--song);--inscription:Inscription,var(--brush);--sans:"Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}
 html{background:#f7ead6}
 body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;color:var(--ink);font:1rem/1.65 var(--sans);isolation:isolate}
@@ -37,7 +37,7 @@ body{position:relative}
 #painting:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff8e880,transparent 54%),radial-gradient(ellipse 30% 26% at 29% 25%,#fff9e999,transparent)}
 header,footer{display:flex;align-items:center}
 header{width:min(91%,1640px);margin:0 auto;justify-content:space-between;padding:clamp(16px,2.8vh,36px) 0 10px}
-.brand{font:400 2.1rem/1.2 var(--brush);letter-spacing:.075em;gap:12px}
+.brand{font:400 2.1rem/1.2 var(--inscription);letter-spacing:.075em;gap:12px}
 .brand img{width:39px;height:39px}
 nav{display:flex;align-items:center;gap:clamp(18px,1.75vw,33px)}
 nav button{font:600 1rem/1.45 var(--song);letter-spacing:.055em;white-space:nowrap;min-height:40px}
@@ -54,7 +54,7 @@ nav span:last-of-type{display:none}
 .kicker b:after{content:"";position:absolute;width:5px;height:5px;right:0;top:-2px;transform:rotate(45deg);background:var(--gold)}
 .kicker b:last-child{transform:scaleX(-1);margin-left:-.44em}
 h1{font:400 clamp(63px,min(7.15vw,12vh),122px)/1.17 var(--brush);letter-spacing:.04em;position:relative;margin:13px 0 16px;color:#103b37}
-.seal{position:absolute;writing-mode:vertical-rl;letter-spacing:.1em;border:1.8px solid var(--red);border-radius:4px 3px 4px 2px;color:var(--red);font:400 .225em/1 var(--brush);padding:.2em .09em .1em;bottom:15%;transform:rotate(4deg);margin-left:.1em}
+.seal{position:absolute;writing-mode:vertical-rl;letter-spacing:.1em;border:1.8px solid var(--red);border-radius:4px 3px 4px 2px;color:var(--red);font:400 .225em/1 var(--inscription);padding:.2em .09em .1em;bottom:15%;transform:rotate(4deg);margin-left:.1em}
 .intro p{font:500 clamp(16px,1.42vw,23px)/1.5 var(--song);letter-spacing:.16em;padding-left:.16em;text-shadow:0 0 6px #fff9eb}
 .paper,dialog{background:var(--page);border:1px solid var(--edge);border-radius:10px;box-shadow:0 8px 40px -15px #5d431e33;position:relative}
 #form,.verse{--inset:8px;box-shadow:var(--elevate)}

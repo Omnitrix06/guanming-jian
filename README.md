@@ -1,12 +1,22 @@
 # 观命笺 · 十门会判
 
-[进入系统](https://omnitrix06.github.io/guanming-jian/?v=13)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/#books)
+[进入系统](https://omnitrix06.github.io/guanming-jian/?v=14)　·　[十门会判](https://omnitrix06.github.io/guanming-jian/#joint)　·　[门类选择](https://omnitrix06.github.io/guanming-jian/#methods)　·　[典籍排行](https://omnitrix06.github.io/guanming-jian/#books)
 
 观命笺是一个可离线使用的中文民俗阅读工具。十门可以分别排盘，也可以就同一件事会判。判词为系统拟作，仅供赏读和自省。传统术数缺乏科学预测依据，请勿用作重要决策的依据。
 
-## 第十三版 · 只题诗
+## 第十四版 · 笺式与题字
 
-[看一张命笺](https://omnitrix06.github.io/guanming-jian/?v=13#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/?v=13#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/?v=13#shop-verses)
+保留像素卦摊和人物。招牌、旗面和新版笺名采用马善政毛笔字。诗句优先用设备上的楷体，缺少楷体时按设备字体回退。保存图片沿用页面的字体，整套中文字库无需下载。
+
+在命笺下点击「笺式说明」可查看写法。三种笺式都使用每句七字的本站拟作。
+
+- **四句**是短笺。前两句起景，后两句回应所问。
+- **八句**是长笺。同盘同题时，与四句共用判断方向、题名和起首两句。中间加四句铺陈，收尾两句的措辞可能改变。篇幅不代表准确程度。
+- **原笺**沿用本站旧版四句的写法，按各门的盘面项目逐句取象。例如四柱原笺依次取日干、时令、地支关系或日支意象、十神与所问。单门可选，十门会判仅有四句和八句。原笺没有赠联，切换时清除本页近况，已保存的收藏不变。
+
+## 只题诗
+
+[看一张命笺](https://omnitrix06.github.io/guanming-jian/?v=14#example)　·　[求职赠联](https://omnitrix06.github.io/guanming-jian/?v=14#job-verses)　·　[开店赠联](https://omnitrix06.github.io/guanming-jian/?v=14#shop-verses)
 
 山水笺上只留题名、判词和印章。四句、八句、原笺与案头小签均不附白话。打开旧收藏也沿用这一呈现方式。行运另列诗句，排盘、时刻、十门对读与典籍收在笺下，按需展开。
 
@@ -147,7 +157,7 @@
 
 网页与单文件使用 review.js 的 compose。reading.js 和 story.js 保留作旧版本的本地回归对照，不打包进页面。
 
-源文件在 docs 下。engine.js 是历法和四柱引擎，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责界面、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。街景和两幅山水使用 imagegen 生成。像素人物、橘猫和摊位由 pixel.js 按整数坐标绘制。像素字体来自 [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) 的简体中文 12 像素字形，采用 OFL 1.1，许可见 assets/pixel-OFL.txt。
+源文件在 docs 下。engine.js 是历法和四柱引擎，verses.js 是四柱句库，arts.js 管理十门排盘与分题，gloss.js 是六十四卦句库，app.js 负责界面、收藏、复制与绘图。assets 含 [lunar-javascript 1.7.9](https://github.com/6tail/lunar-javascript)、[Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)、[liuren-ts-lib 3.1.0](https://github.com/look-fate/liuren-ts-lib) 与 tyme4ts 1.5.7、[Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 字体子集和各自许可。街景和两幅山水使用 imagegen 生成。像素人物、橘猫和摊位由 pixel.js 按整数坐标绘制。网站使用随页面内嵌的 inscription.woff2，修改题字时可用 Python、fontTools 和 Brotli 运行 scripts/inscription.py 从本地 brush.woff2 重新截取。历史像素字体保留在仓库，网页和离线版都不加载。
 
 安装 Node.js 20 或更新版本后，在项目根目录运行以下命令。无须安装 npm 依赖。
 
@@ -157,7 +167,7 @@ node catalog-guide.cjs
 node build.cjs "观命笺.html"
 ```
 
-另有可选的浏览器回归检查。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/?v=13 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
+另有可选的浏览器回归检查。环境已提供 Playwright 和 Chromium 时，在项目根目录运行 node scripts/check-browser.cjs https://omnitrix06.github.io/guanming-jian/?v=14 。本地可传入指向 docs 目录的 HTTP 地址。也可使用环境变量 CHROMIUM_PATH 指定浏览器。脚本用独立上下文和示例输入检查交节传递、会判重排、复制、时分恢复和收藏合并。
 
 编辑 docs 里的 entry.html、CSS 或源脚本后，请运行 node build.cjs 更新 index.html、library.js、kernel.js 与 license.js。静态托管可直接使用 docs 目录。单文件从该目录嵌入全部图片、字体、代码与许可。请优先使用打包后的单文件离线运行，浏览器直接打开多文件源代码时可能限制跨文件图片导出。
 

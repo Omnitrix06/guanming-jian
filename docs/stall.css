@@ -1,16 +1,14 @@
 /* 卦摊与点击范围共用 224 × 196 网格。 */
-@font-face{font-family:Pix;src:url("assets/mini.woff2") format("woff2");font-display:swap}
-@font-face{font-family:PixVerse;src:url("assets/verse.woff2") format("woff2");font-display:swap}
-.atStall.readMode{--brush:PixVerse,Pix,var(--song)}
+#reading .verse.inkTitle h2{font-family:var(--inscription)}
 .atStall.readMode .verse h2{font-size:clamp(32px,3.2vw,48px)}
 .atStall.readMode .verse blockquote{font-size:clamp(24px,2vw,30px);line-height:1.84}
 .atStall.readMode .verse .seal{font-size:.4em}
 #street,.market,.roller{display:none}
 #scenery{display:inline;width:auto;height:auto;background:none}
 #makeCard{font:inherit;letter-spacing:inherit}
-.atStall{--pix:Pix,"Microsoft YaHei",sans-serif;--night:#211531;--plum:#462242;--honey:#ffcc6b;--cream:#fff2cc}
+.atStall{--night:#211531;--plum:#462242;--honey:#ffcc6b;--cream:#fff2cc}
 .atStall:not(.readMode){
- --brush:var(--pix);--viewH:max(718px,100svh);
+ --viewH:max(718px,100svh);
  --frame:clamp(405px,35vw,518px);--column:max(var(--frame) + 6.4vw,42vw);
  --world:min(calc(100vw - var(--column) + 1.5vw),calc(var(--viewH) * 1.16));
  --wx:calc((100vw - var(--column) - var(--world)) / 2 + .75vw);
@@ -25,16 +23,18 @@
 #street:after{content:"";position:absolute;inset:0;background:linear-gradient(#1f1026cc,transparent 16%,transparent 67%,#251635b0 80%,#1d1330 100%);z-index:1}
 #sprites,.wares{position:absolute;top:var(--wy);left:var(--wx);width:var(--world);height:calc(var(--world)*.875)}
 #sprites{image-rendering:pixelated}
+/* 题字中心对应画布上的 (26.5,65)，与像素旗面共用坐标。 */
+.bannerInk{position:absolute;left:calc(var(--wx) + var(--world)*26.5/224);top:calc(var(--wy) + var(--world)*65/224);transform:translate(-50%,-50%);writing-mode:vertical-rl;white-space:nowrap;font:400 calc(var(--world)*18/224)/1 var(--inscription);color:#321731;pointer-events:none}
 #sunDust{position:absolute;inset:7% 0 0;overflow:hidden}
 #sunDust i{position:absolute;width:4px;height:4px;background:#ffeb89;box-shadow:4px 0 #fa8246,0 -4px #ff6040;opacity:0;animation:leaf steps(14) infinite}
 @keyframes leaf{0%{opacity:0}25%,70%{opacity:1}50%{transform:translate(-25px,25px)}to{opacity:0;transform:translate(-5px,70px)}}
 .atStall header button{transition:none}
 .atStall:not(.readMode) header{position:relative;z-index:4;width:94%;padding:15px 0 9px}
-.atStall:not(.readMode) header button{color:var(--cream);text-shadow:2px 2px var(--night)}
+.atStall:not(.readMode) header button{color:var(--cream);text-shadow:0 1px 4px var(--night)}
 .atStall:not(.readMode) .brand{font-size:34px;letter-spacing:.05em;gap:10px;color:#ffe4a0}
 .atStall:not(.readMode) .brand img{background:#ab3923;border:2px solid var(--night);box-shadow:inset 0 0 0 2px #f18c44,0 2px var(--night)}
 .atStall:not(.readMode) nav{gap:24px}
-.atStall:not(.readMode) nav button{font:400 18px var(--pix);letter-spacing:.04em}
+.atStall:not(.readMode) nav button{font:500 17px var(--sans);letter-spacing:.04em}
 .atStall:not(.readMode) nav>span{background:#dfbc7999}
 .atStall:not(.readMode) nav svg{color:var(--honey)}
 .atStall:not(.readMode) .myCards{background:#36203d;border:2px solid #f0a355;border-radius:0;box-shadow:0 0 0 2px var(--night),inset 0 -3px #1a132c}
@@ -48,17 +48,17 @@
 .sticks{left:15.18%;height:35%}
 .luopan{left:48.65%}
 .books{left:81.7%;height:37%}
-.prop span{background:#2b1b39;border:2px solid #ffc161;box-shadow:0 0 0 3px var(--night),0 4px var(--night),inset 0 -3px #562f4a;display:flex;align-items:center;gap:9px;white-space:nowrap;color:#ffe69b;padding:7px 13px;font:400 18px/1.1 var(--pix);letter-spacing:.04em}
+.prop span{background:#2b1b39;border:2px solid #ffc161;box-shadow:0 0 0 3px var(--night),0 4px var(--night),inset 0 -3px #562f4a;display:flex;align-items:center;gap:9px;white-space:nowrap;color:#ffe69b;padding:7px 13px;font:400 20px/1.1 var(--inscription);letter-spacing:.04em}
 .prop span:before,.hostName b:before{content:"";display:inline-block;width:5px;height:5px;background:#fff9c6;box-shadow:0 -4px #ffb343,-4px 0 #ffb343,4px 0 #ffb343,0 4px #ffb343;margin-right:4px}
 .prop:hover span,.prop:focus-visible span{background:#922e42;color:#fffadb;transform:translateY(-3px)}
 .prop:active span{transform:translateY(2px)}
 .host{position:fixed;left:3%;bottom:2.7vh;width:calc(100vw - var(--column) - 6vw);color:#fff2d3;background:#291b3c;box-shadow:0 0 0 3px var(--night),inset 0 0 0 3px #6f4254,inset 0 0 0 5px #342043,0 5px #150f23;border:2px solid #ffd585;z-index:2;padding:21px 24px 15px;min-height:72px}
 .hostName{display:flex;align-items:center;gap:16px}
-.hostName b{position:absolute;top:-19px;left:19px;background:#903340;border:2px solid #ffb853;box-shadow:0 0 0 3px #271533;color:#fff0ad;font:400 19px/1.2 var(--pix);padding:4px 13px 5px 17px;letter-spacing:.06em}
+.hostName b{position:absolute;top:-19px;left:19px;background:#903340;border:2px solid #ffb853;box-shadow:0 0 0 3px #271533;color:#fff0ad;font:400 20px/1.2 var(--inscription);padding:4px 13px 5px 17px;letter-spacing:.06em}
 .hostName b:before{vertical-align:middle;margin:0 14px 4px 0}
-.hostName button{position:absolute;color:#ffda85;right:19px;bottom:15px;min-height:32px;font:400 16px var(--pix)}
+.hostName button{position:absolute;color:#ffda85;right:19px;bottom:15px;min-height:32px;font:400 15px var(--sans)}
 .hostName button:hover{color:#fff}
-#greeting{font:400 clamp(19px,1.72vw,27px)/1.38 var(--pix);padding-right:105px;letter-spacing:.04em}
+#greeting{font:400 clamp(19px,1.72vw,27px)/1.38 var(--brush);padding-right:105px;letter-spacing:.04em}
 .atStall #form{
  width:var(--frame);z-index:2;border-radius:0;border:3px solid #7e4438;
  background:#ffefc6;box-shadow:0 0 0 3px #ffbb5a,0 0 0 6px #2b172e,0 9px 0 3px #331833,inset 0 0 0 4px #ffe096,inset 0 0 0 6px #ce8355;
@@ -66,23 +66,23 @@
 }
 .atStall #form:before{border:0;inset:5px;border-radius:0;background:linear-gradient(#975239 0 0) top left/9px 9px,linear-gradient(#975239 0 0) top right/9px 9px,linear-gradient(#975239 0 0) bottom left/9px 9px,linear-gradient(#975239 0 0) bottom right/9px 9px;background-repeat:no-repeat}
 .atStall #form:after{inset:8px;background-size:3px 3px;--corner:linear-gradient(#fff2a7 0 0)}
-.atStall .hub{font:400 clamp(20px,1.68vw,25px)/1.2 var(--pix);letter-spacing:.025em;margin-bottom:16px;border-bottom:2px solid #e7bb7f}
+.atStall .hub{font:400 clamp(21px,1.8vw,26px)/1.2 var(--inscription);letter-spacing:.025em;margin-bottom:16px;border-bottom:2px solid #e7bb7f}
 .atStall .hub span,.atStall .hub button{padding:5px 0 13px}
 .atStall .hub span:before{height:3px;bottom:-2px;background:#ba4036}
 .atStall .hub span:after{display:none}
 .atStall .hub svg{width:1em;height:1em;stroke-width:1.65}
 .atStall #pick{background:#f5dca6;padding:12px 13px;border:2px solid #b86a48;border-radius:0;box-shadow:inset 0 2px #fff2c5,0 2px #e7b573;gap:12px}
 .atStall #pick:hover{border-color:var(--red)}
-.atStall #pick strong{font:400 23px/1.14 var(--pix);color:#49263a;letter-spacing:.045em}
+.atStall #pick strong{font:600 21px/1.2 var(--song);color:#49263a;letter-spacing:.045em}
 .atStall #pick small{margin-top:4px;letter-spacing:0}
 .atStall #pick>span+span{color:#813331}
-.atStall #form .row>label:first-child{font:400 18px/1.3 var(--pix);letter-spacing:.045em}
+.atStall #form .row>label:first-child{font:500 17px/1.3 var(--sans);letter-spacing:.045em}
 .atStall #form .seg{background:#edcd97;border-radius:0;padding:2px}
 .atStall #form .seg button{border-radius:0}
 .atStall #form small{color:#72503a}
 .atStall #form select,.atStall #form .topics button:not([aria-pressed=true]){background-color:#fff8df;border-radius:0;color:#482b32;box-shadow:0 2px #ddb17b;border-color:#b37b58}
 .atStall #form select{background-image:url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23754b47' d='M0 0h12v2h-2v2H8v2H4V4H2V2H0z'/%3E%3C/svg%3E")}
-.atStall #form .topics button{border-radius:0;font:400 17px/1.25 var(--pix)}
+.atStall #form .topics button{border-radius:0;font:500 16px/1.35 var(--sans)}
 .atStall #form select:hover,.atStall #form .topics button:hover{border-color:#853132}
 .atStall #form .topics button[aria-pressed=true]{background:#1a635d;border-color:#143244;box-shadow:inset 0 2px #62af8d,0 2px #22213b}
 .atStall #form .primary{background:#b83c36;border:2px solid #602135;outline:none;border-radius:0;box-shadow:inset 0 3px #fc8958,inset 0 -4px #902438,0 3px #7e3a38;transition:none;gap:24px}
@@ -90,7 +90,7 @@
 .atStall #form .primary:focus-visible{outline:3px solid #772414;outline-offset:3px}
 .atStall #form .primary span{background:#ffdc6e;width:6px;height:6px;transform:none;box-shadow:-6px 0 #ffc15a,0 -6px #ffc15a,6px 0 #ffc15a,0 6px #ffc15a}
 .atStall #form .primary span:after{display:none}
-.atStall #makeCard{font:400 24px/1.2 var(--pix);letter-spacing:.08em;text-shadow:2px 2px #7e2136}
+.atStall #makeCard{font:400 26px/1.2 var(--inscription);letter-spacing:.08em;text-shadow:0 1px 2px #7e2136}
 .atStall #form .formBottom button{color:#67402f}
 .atStall #form .play{color:#813331}
 .atStall #form .row{margin-top:17px}
@@ -230,5 +230,4 @@
 .readMode.atStall .hostPortrait{border-radius:0;outline:2px solid #542638;background:#f9b462}
 .readMode.atStall .hostPortrait img{width:100%;left:0;top:0;image-rendering:pixelated}
 .atStall #drawer:has(.oracle) .lot{background:#ffeab3;box-shadow:none;outline:2px solid #8c4b36;border:3px solid #e99557}
-.atStall #drawer:has(.oracle) .couplet,.atStall #drawer:has(.oracle) .lot h3{font-family:var(--pix)}
 @media(prefers-reduced-motion:reduce){#sunDust{display:none}}

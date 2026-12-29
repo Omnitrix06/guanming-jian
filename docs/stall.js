@@ -98,7 +98,8 @@ function init({dialog,tell,topic}){
  async function save(index){
   const [title,first,second]=slips[index];
   try{
-   await document.fonts.load('66px Pix');
+   const face=getComputedStyle(document.documentElement).getPropertyValue('--brush').trim();
+   await document.fonts.load('76px '+face,title+first+second);
    const c=document.createElement('canvas'),ctx=c.getContext('2d');
    c.width=900;c.height=900;
    const paper=ctx.createLinearGradient(0,0,890,900);
@@ -110,9 +111,9 @@ function init({dialog,tell,topic}){
    function text(s,y,font,color=ink){
     ctx.textAlign='center';ctx.font=font;ctx.fillStyle=color;ctx.fillText(s,450,y);
    }
-   text('观命笺   ·   松风道人   ·   '+ordinal(index+1),145,'40px Pix',brown);
-   text(title,336,'132px Pix',red);
-   text(first+'，',489,'76px Pix');text(second+'。',602,'76px Pix');
+   text('观命笺   ·   松风道人   ·   '+ordinal(index+1),145,'40px '+face,brown);
+   text(title,336,'132px '+face,red);
+   text(first+'，',489,'76px '+face);text(second+'。',602,'76px '+face);
    ctx.beginPath();ctx.moveTo(160,700);ctx.lineTo(740,700);ctx.stroke();
    text('原创小签   ·   民俗赏读',781,'28px sans-serif',brown);
    const link=document.createElement('a');link.download='观命笺_'+ordinal(index+1)+'_'+title+'.png';
